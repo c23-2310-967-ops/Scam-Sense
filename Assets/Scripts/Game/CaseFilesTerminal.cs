@@ -170,7 +170,7 @@ public class CaseFilesTerminal : MonoBehaviour
         {
             if (tabButtons[i] == null || i >= pages.Count) continue;
             bool on = i == currentPage;
-            UIKit.SetLabel(tabButtons[i], (on ? "›  " : "") + pages[i].title.ToUpperInvariant());
+            UIKit.SetLabel(tabButtons[i], pages[i].title.ToUpperInvariant());
             var label = tabButtons[i].GetComponentInChildren<TMP_Text>(true);
             if (label != null) label.color = on ? UIKit.Accent : UIKit.TextPrimary;
         }

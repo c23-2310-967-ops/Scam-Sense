@@ -239,17 +239,17 @@ public class PauseMenu : MonoBehaviour
         pauseGroup = pauseRoot.gameObject.AddComponent<CanvasGroup>();
         UIKit.Dimmer(pauseRoot, 0.88f);   // opaque enough that an open message can't be read while paused
 
-        mainPanel = MakePanel("Main", 620);
+        mainPanel = MakePanel("Main", 760);
         var title = UIKit.Text(mainPanel, "Title", "PAUSED", UIKit.SizeDisplay, UIKit.TextPrimary, TextAlignmentOptions.Center, bold: true);
         title.characterSpacing = 8f;
         UIKit.Text(mainPanel, "Sub", "The case timer is paused.", UIKit.SizeSmall, UIKit.TextSecondary, TextAlignmentOptions.Center);
         // Controls reminder (the main menu no longer has a How to Play page).
-        var controls = UIKit.Text(mainPanel, "Controls", UIKit.ControlStrip(), 19, UIKit.TextSecondary, TextAlignmentOptions.Center);
+        var controls = UIKit.Text(mainPanel, "Controls", UIKit.ControlStrip(includeTab: false) + $"\n{UIKit.Key("Tab")} Tasks     {UIKit.Key("N")} Notebook     {UIKit.Key("H")} Hint", 19, UIKit.TextSecondary, TextAlignmentOptions.Center);
         controls.lineSpacing = 12f;
-        AddMenuButton(mainPanel, "RESUME GAME", Resume, UIKit.Primary);
-        AddMenuButton(mainPanel, "SETTINGS", OpenSettings, UIKit.Secondary);
-        AddMenuButton(mainPanel, "RETURN TO MAIN MENU", AskMainMenu, UIKit.Secondary);
-        AddMenuButton(mainPanel, "EXIT GAME", AskExit, UIKit.Secondary);
+        AddMenuButton(mainPanel, "RESUME GAME", Resume, true);
+        AddMenuButton(mainPanel, "SETTINGS", OpenSettings, false);
+        AddMenuButton(mainPanel, "RETURN TO MAIN MENU", AskMainMenu, false);
+        AddMenuButton(mainPanel, "EXIT GAME", AskExit, false);
         statusText = UIKit.Text(mainPanel, "Status", "", UIKit.SizeSmall, UIKit.Warning, TextAlignmentOptions.Center);
 
         settingsPanel = MakePanel("Settings", 760);
@@ -261,7 +261,7 @@ public class PauseMenu : MonoBehaviour
         sfxSlider = AddSlider(settingsPanel, "Sound effects", 0f, 1f, OnSfx);
         UIKit.Header(settingsPanel, "Controls");
         sensSlider = AddSlider(settingsPanel, "Mouse sensitivity", 0.1f, 3f, OnSens);
-        AddMenuButton(settingsPanel, "BACK", () => { Click(); ShowPanel(mainPanel); }, UIKit.Primary);
+        AddMenuButton(settingsPanel, "BACK", () => { Click(); ShowPanel(mainPanel); }, true);
 
         confirmPanel = MakePanel("Confirm", 680);
         UIKit.TintPanel(confirmPanel, UIKit.PopupTone.Warning);   // amber strip and border: this asks for a decision
@@ -277,9 +277,8 @@ public class PauseMenu : MonoBehaviour
         var row = UIKit.Rect("Row", confirmPanel);
         UIKit.Horizontal(row, 16);
         UIKit.Size(row, -1, 76);
-        UIKit.Button(row, "CANCEL", () => { Click(); ShowPanel(mainPanel); }, UIKit.Secondary);
-        confirmYes = UIKit.Button(row, "YES", () => { Click(); confirmAction?.Invoke(); },
-            new UIKit.ButtonStyle { background = UIKit.DangerButton, outline = UIKit.Danger, accent = new Color(1, 1, 1, 0.35f) });
+        UIKit.HudButton(row, "CANCEL", () => { Click(); ShowPanel(mainPanel); }, UIKit.HudVariant.Secondary, 26);
+        confirmYes = UIKit.HudButton(row, "YES", () => { Click(); confirmAction?.Invoke(); }, UIKit.HudVariant.Danger, 26);
 
         pauseRoot.gameObject.SetActive(false);
     }
@@ -296,10 +295,11 @@ public class PauseMenu : MonoBehaviour
         return p;
     }
 
-    void AddMenuButton(RectTransform panel, string label, UnityEngine.Events.UnityAction action, UIKit.ButtonStyle style)
+    void AddMenuButton(RectTransform panel, string label, UnityEngine.Events.UnityAction action, bool primary)
     {
-        var b = UIKit.Button(panel, label, action, style);
-        UIKit.Size(b, -1, 76);
+        // Same angled HUD buttons as the main menu and the rest of the game (one button style everywhere).
+        var b = UIKit.HudButton(panel, label, action, primary ? UIKit.HudVariant.Primary : UIKit.HudVariant.Secondary, 26);
+        UIKit.Size(b, -1, 72);
     }
 
     Slider AddSlider(RectTransform panel, string label, float min, float max, UnityEngine.Events.UnityAction<float> onChange) =>

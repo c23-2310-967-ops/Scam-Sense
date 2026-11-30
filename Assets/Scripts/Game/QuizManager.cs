@@ -311,7 +311,7 @@ public class QuizManager : MonoBehaviour
         reminderTimer = 0f;
         if (hud != null) hud.ShowNotification(Current, NeedsComputer(Current) ? (string.IsNullOrEmpty(Current.stationId) ? "Read it at a computer" : $"Flagged on workstation {Current.stationId}")
                                                      : NeedsCaseTerminal(Current) ? "Submit at the final case terminal"
-                                                     : $"Press [{interactKey}] to read");
+                                                     : $"Press {UIKit.Key(InteractionPrompt.KeyName(interactKey))} to read");   // key cap, like every other key hint
         if (hud != null)
         {
             string key = UIKit.Key(InteractionPrompt.KeyName(interactKey));

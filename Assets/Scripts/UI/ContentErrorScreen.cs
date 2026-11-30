@@ -31,7 +31,7 @@ public class ContentErrorScreen : MonoBehaviour
             24f, UIKit.TextPrimary, TextAlignmentOptions.Center);
         if (!string.IsNullOrEmpty(details))
             UIKit.Text(panel, "Details", details, 18f, UIKit.TextSecondary, TextAlignmentOptions.Center);
-        var b = UIKit.Button(panel, "MAIN MENU", () => onMainMenu?.Invoke(), UIKit.Primary);
+        var b = UIKit.HudButton(panel, "MAIN MENU", () => onMainMenu?.Invoke(), UIKit.HudVariant.Primary, 26);
         UIKit.Size(b, 320f, 64f);
         return screen;
     }

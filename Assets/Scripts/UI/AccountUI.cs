@@ -421,6 +421,9 @@ public class AccountUI : MonoBehaviour
         if (accountChip == null || svc == null) return;
         bool show = screen == Screen.None && svc.CurrentMode != CloudAccountService.Mode.None;
         accountChip.gameObject.SetActive(show);
+        // Keep the chip under the menu's panel layer (Settings, Career, Classroom...), or it covers their close buttons.
+        var dim = accountChip.parent != null ? accountChip.parent.Find("PanelDim") : null;
+        if (dim != null && accountChip.GetSiblingIndex() > dim.GetSiblingIndex()) accountChip.SetSiblingIndex(dim.GetSiblingIndex());
         if (show) chipText.text = $"{svc.DisplayName}  <color={UIKit.HexSecondary}>·</color>  <color={StatusHex()}>{svc.StatusText}</color>";
     }
 

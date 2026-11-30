@@ -47,6 +47,13 @@ public class LevelHUD : MonoBehaviour
     private string[] objectives;
     private bool allReviewed;
 
+    // Room search progress (rooms with an investigation)
+    private GameObject searchBlock;
+    private RectTransform searchFill;
+    private TMP_Text searchHeader, searchText, objectivesHeader;
+    private float searchTarget, searchShown, nextSearchPoll;
+    private int passScore;
+
     void Awake()
     {
         Build();
@@ -55,6 +62,7 @@ public class LevelHUD : MonoBehaviour
 
     void Update()
     {
+        UpdateSearch();
         var kb = Keyboard.current;
         // Not while paused, or while the whole HUD is hidden (briefing / results).
         if (kb == null || PauseMenu.IsPaused || !root.gameObject.activeInHierarchy) return;
@@ -90,6 +98,7 @@ public class LevelHUD : MonoBehaviour
     {
         levelTitle.text = $"LEVEL {level.levelNumber}  ·  {level.displayName.ToUpperInvariant()}";
         objectives = level.objectives;
+        passScore = level.minScoreToUnlockNext;
         allReviewed = false;
         RefreshObjectives();
 
@@ -106,7 +115,8 @@ public class LevelHUD : MonoBehaviour
     public void SetProgress(int reviewed, int total, int score, int maxScore)
     {
         reviewedText.text = $"Answered   <color={UIKit.HexAccent}><b>{reviewed} / {total}</b></color>";
-        scoreText.text = $"Score   <color={UIKit.HexAccent}><b>{score}</b></color> / {maxScore}";
+        scoreText.text = $"Score   <color={UIKit.HexAccent}><b>{score}</b></color> / {maxScore}" +
+                         (passScore > 0 ? $"   <color={UIKit.HexSecondary}><size=85%>pass {passScore}</size></color>" : "");
         allReviewed = reviewed >= total && total > 0;
         RefreshObjectives();
     }
@@ -204,6 +214,50 @@ public class LevelHUD : MonoBehaviour
         objectivesText.text = sb.ToString().TrimEnd();
     }
 
+    /// <summary>
+    /// Room search: reads the puzzle director a few times a second and eases the bar toward the new value.
+    /// With an investigation the search goal replaces the generic objectives list (Answered / Score already say it).
+    /// </summary>
+    void UpdateSearch()
+    {
+        if (searchBlock == null) return;
+        if (Time.unscaledTime >= nextSearchPoll)
+        {
+            nextSearchPoll = Time.unscaledTime + 0.3f;
+            var d = PuzzleDirector.Current;
+            var engine = d != null ? d.Engine : null;
+            var set = engine != null ? engine.Set : null;
+            bool on = set != null && set.objectives != null && set.objectives.Count > 0;
+            if (searchBlock.activeSelf != on)
+            {
+                searchBlock.SetActive(on);
+                if (!on) searchShown = 0f;
+            }
+            if (objectivesHeader != null) objectivesHeader.gameObject.SetActive(!on);
+            objectivesText.gameObject.SetActive(!on);
+            if (on)
+            {
+                int total = 0, done = 0;
+                foreach (var o in set.objectives)
+                {
+                    if (o == null) continue;
+                    total++;
+                    if (engine.AllMet(o.completeWhen)) done++;
+                }
+                searchTarget = total > 0 ? (float)done / total : 0f;
+                var current = engine.CurrentObjective();
+                searchHeader.text = $"ROOM SEARCH   <color={UIKit.HexAccent}>{done} / {total}</color>";
+                searchText.text = current != null ? engine.Text(current.text)
+                                                  : $"<color={UIKit.HexSafe}>✓</color>  Room fully searched";
+            }
+        }
+        if (searchFill != null && Mathf.Abs(searchShown - searchTarget) > 0.001f)
+        {
+            searchShown = Mathf.MoveTowards(searchShown, searchTarget, Time.unscaledDeltaTime * 1.5f);   // about 0.35 s per step
+            searchFill.anchorMax = new Vector2(searchShown, 1f);
+        }
+    }
+
     Vector2 HiddenTasksPos() => tasksRest - new Vector2(tasksCard.rect.width + 60f, 0f);
 
     IEnumerator AnimateTasks(bool show)
@@ -278,15 +332,16 @@ public class LevelHUD : MonoBehaviour
         root = UIKit.CreateCanvas(transform, "LevelHUD Canvas", sortingOrder);
 
         // Objectives card (top-left)
+        // Compact on purpose: the room is the game, so the card only says what to do now and how far along you are.
         var card = UIKit.Rect("ObjectivesCard", root);
-        UIKit.Place(card, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -28), new Vector2(560, 0));   // ends before the centred phone banner
+        UIKit.Place(card, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -28), new Vector2(480, 0));   // ends before the centred phone banner
         UIKit.PanelImage(card).raycastTarget = false;
-        var v = UIKit.Vertical(card, 24, 10);
-        v.padding.left = 32;
+        var v = UIKit.Vertical(card, 18, 8);
+        v.padding.left = 26;
         UIKit.FitHeight(card);
         UIKit.AccentStrip(card);
 
-        levelTitle = UIKit.Text(card, "LevelTitle", "LEVEL", 26, UIKit.TextPrimary, bold: true);
+        levelTitle = UIKit.Text(card, "LevelTitle", "LEVEL", 20, UIKit.TextSecondary, bold: true);
         levelTitle.characterSpacing = 2f;
 
         // What to do right now (set by QuizManager): the first thing the eye lands on after the level name.
@@ -294,26 +349,42 @@ public class LevelHUD : MonoBehaviour
         UIKit.Callout(nb, UIKit.PopupTone.Info);
         var nv = UIKit.Vertical(nb, 12, 0);
         nv.padding.left = 16;
-        nextText = UIKit.Text(nb, "Next", "", UIKit.SizeSmall, UIKit.TextPrimary);
+        nextText = UIKit.Text(nb, "Next", "", 21, UIKit.TextPrimary);
         nextText.lineSpacing = 4f;
         nextBlock = nb.gameObject;
         nextBlock.SetActive(false);
 
-        UIKit.Header(card, "Objectives", 21);
-        objectivesText = UIKit.Text(card, "Objectives", "", 25, UIKit.TextPrimary);
-        objectivesText.lineSpacing = 10f;
+        // Room search: a progress bar and the current search goal (rooms with an investigation).
+        var sb = UIKit.Rect("SearchBlock", card);
+        UIKit.Vertical(sb, 0, 6);
+        searchHeader = UIKit.Header(sb, "Room search", 18);
+        var track = UIKit.Rect("SearchTrack", sb);
+        UIKit.Size(track, -1, 8);
+        UIKit.AddImage(track, UIKit.Border, rounded: true).raycastTarget = false;
+        searchFill = UIKit.Rect("Fill", track);
+        searchFill.anchorMin = Vector2.zero;
+        searchFill.anchorMax = new Vector2(0f, 1f);
+        searchFill.offsetMin = searchFill.offsetMax = Vector2.zero;
+        UIKit.AddImage(searchFill, UIKit.Accent, rounded: true).raycastTarget = false;
+        searchText = UIKit.Text(sb, "SearchGoal", "", 20, UIKit.TextPrimary);
+        searchBlock = sb.gameObject;
+        searchBlock.SetActive(false);
+
+        objectivesHeader = UIKit.Header(card, "Objectives", 18);
+        objectivesText = UIKit.Text(card, "Objectives", "", 21, UIKit.TextPrimary);
+        objectivesText.lineSpacing = 8f;
 
         var notesBlock = UIKit.Rect("NotesBlock", card);
-        UIKit.Vertical(notesBlock, 0, 6);
-        UIKit.Header(notesBlock, "Case notes", 21);
-        notesText = UIKit.Text(notesBlock, "Notes", "", UIKit.SizeSmall, UIKit.TextSecondary);
+        UIKit.Vertical(notesBlock, 0, 4);
+        UIKit.Header(notesBlock, "Case notes", 18);
+        notesText = UIKit.Text(notesBlock, "Notes", "", 20, UIKit.TextSecondary);
 
         UIKit.Divider(card);
-        reviewedText = UIKit.Text(card, "Reviewed", "", 25, UIKit.TextPrimary);
-        scoreText = UIKit.Text(card, "Score", "", 25, UIKit.TextPrimary);
-        caseStatusText = UIKit.Text(card, "CaseStatus", "", 21, UIKit.TextSecondary);
+        reviewedText = UIKit.Text(card, "Reviewed", "", 22, UIKit.TextPrimary);
+        scoreText = UIKit.Text(card, "Score", "", 22, UIKit.TextPrimary);
+        caseStatusText = UIKit.Text(card, "CaseStatus", "", 19, UIKit.TextSecondary);
         caseStatusText.gameObject.SetActive(false);
-        UIKit.Text(card, "ToggleHint", "TAB  —  HIDE TASKS", 18, UIKit.TextSecondary, bold: true).characterSpacing = 2f;
+        UIKit.Text(card, "ToggleHint", $"{UIKit.Key("Tab")}  hide", 16, UIKit.TextSecondary).characterSpacing = 1f;
 
         tasksCard = card;
         tasksRest = card.anchoredPosition;

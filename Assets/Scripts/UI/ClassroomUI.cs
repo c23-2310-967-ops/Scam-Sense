@@ -728,9 +728,13 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         {
             var spacer = UIKit.Rect("Spacer", tabBar);
             spacer.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-            var prev = Btn(tabBar, "◀", () => SwitchClass(-1), UIKit.HudVariant.Secondary, 70, 56, 22);
+            // Label the switcher, or "◀ / NEXT ▶" next to the tabs reads like page navigation.
+            var cap = UIKit.Text(tabBar, "ClassSwitchLabel", "CLASS", 18, UIKit.TextSecondary, TMPro.TextAlignmentOptions.MidlineRight, bold: true);
+            cap.characterSpacing = 2f;
+            UIKit.Size(cap, 70, 56);
+            var prev = Btn(tabBar, "◀", () => SwitchClass(-1), UIKit.HudVariant.Secondary, 58, 56, 22);
             prev.name = "PrevClass";
-            var next = Btn(tabBar, "NEXT  ▶", () => SwitchClass(1), UIKit.HudVariant.Secondary, 150, 56, 20);
+            var next = Btn(tabBar, "▶", () => SwitchClass(1), UIKit.HudVariant.Secondary, 58, 56, 22);
             next.name = "NextClass";
         }
 
@@ -1201,7 +1205,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
     void TabButton(string label, Tab t, bool enabled = true)
     {
         bool on = tab == t;
-        var b = Btn(tabBar, (on ? "›  " : "") + label, () => { if (tab == t) return; tab = t; selectedStudent = null; confirmRemove = confirmArchive = confirmDeleteClass = null; confirmLeave = false; openRequestId = null; Render(); },
+        var b = Btn(tabBar, label, () => { if (tab == t) return; tab = t; selectedStudent = null; confirmRemove = confirmArchive = confirmDeleteClass = null; confirmLeave = false; openRequestId = null; Render(); },
                     on ? UIKit.HudVariant.Primary : UIKit.HudVariant.Secondary, Mathf.Max(180f, 50f + label.Length * 16f), 56, 20);
         b.name = "Tab_" + t;
         UIKit.SetInteractable(b, enabled);

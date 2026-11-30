@@ -694,7 +694,7 @@ public class MainMenuUI : MonoBehaviour
     void Tab(string label, int index)
     {
         bool on = careerTab == index;
-        var b = UIKit.HudButton(careerTabs, (on ? "›  " : "") + label, () => ShowCareerTab(index), on ? UIKit.HudVariant.Primary : UIKit.HudVariant.Secondary, 22);
+        var b = UIKit.HudButton(careerTabs, label, () => ShowCareerTab(index), on ? UIKit.HudVariant.Primary : UIKit.HudVariant.Secondary, 22);
         b.name = "Tab_" + index;
         UIKit.Size(b, index == 0 ? 260 : 340, 56);
         AddFx(b);
@@ -794,20 +794,24 @@ public class MainMenuUI : MonoBehaviour
             var row = UIKit.Rect("Cases", careerPanelBody);
             var rh = UIKit.Horizontal(row, 14);
             rh.childForceExpandWidth = true;
-            UIKit.Size(row, -1, 56);
+            UIKit.Size(row, -1, 84);
             foreach (var l in catalog.levels)
             {
                 if (l == null) continue;
                 int best = CareerSystem.CaseXp(LocalDataManager.Peek(l.levelId));
                 var chip = UIKit.Rect("Case_" + l.levelNumber, row);
                 UIKit.AddImage(chip, UIKit.PanelRaised, rounded: true).raycastTarget = false;
-                var ct = UIKit.Text(chip, "Text", $"<color={UIKit.HexAccent}><b>{l.levelNumber:00}</b></color>  {l.displayName}   " +
-                                    (best > 0 ? $"<b>{best} XP</b>" : $"<color={UIKit.HexSecondary}>not played</color>"),
+                // Two separate lines (case, then XP) at one size on every card; a long name ends in "..." on its own line.
+                var le = chip.gameObject.AddComponent<LayoutElement>();
+                le.minWidth = 0f; le.preferredWidth = 0f; le.flexibleWidth = 1f;   // equal cards, whatever the name length
+                var cv = UIKit.Vertical(chip, 0, 2, TextAnchor.MiddleLeft);
+                cv.padding.left = 16; cv.padding.right = 12;
+                var ct = UIKit.Text(chip, "Text", $"<color={UIKit.HexAccent}><b>{l.levelNumber:00}</b></color>  {l.displayName}",
                                     CpLabel, UIKit.TextPrimary, TextAlignmentOptions.MidlineLeft);
-                UIKit.Stretch(ct.rectTransform);
-                ct.margin = new Vector4(16, 0, 12, 0);
                 ct.textWrappingMode = TextWrappingModes.NoWrap;
-                ct.enableAutoSizing = true; ct.fontSizeMin = 15f; ct.fontSizeMax = CpLabel;
+                ct.overflowMode = TextOverflowModes.Ellipsis;
+                UIKit.Text(chip, "Xp", best > 0 ? $"<b>{best} XP</b>" : "Not played", CpLabel - 3f,
+                           best > 0 ? UIKit.TextPrimary : UIKit.TextSecondary, TextAlignmentOptions.MidlineLeft);
             }
         }
     }
