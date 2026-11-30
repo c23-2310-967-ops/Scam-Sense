@@ -365,8 +365,8 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
 
         channelHeader.text = activity ? $"{ActivityView.KindLabel(msg.activity.kind)} investigation" : "Case question";
         questionPrompt.text = "Choose the best answer.";
-        hintText.text = "Read the whole situation, then pick the <b>safest</b> answer.";
-        hintText.gameObject.SetActive(true);
+        hintText.text = "";
+        hintText.gameObject.SetActive(activity);   // activities show the clue-gate status here; plain questions need no extra line
         detailsOpen = false;
         detailsBox.gameObject.SetActive(false);
         detailsMoreHint.gameObject.SetActive(false);
@@ -554,7 +554,9 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         pointsLine.text = $"{ScoringSystem.PointsSummary(r)}   ·   answered in {ScoringSystem.Clock(r.seconds)}";
         // Activities show found / missed clues on their evidence board; other investigated messages list them here.
         bool onBoard = r.message.HasActivity && activityView != null && activityView.IsShowing && activityView.RevealMissed();
-        explanationText.text = UIKit.FeedbackLead(r.message) + r.message.explanation + (onBoard ? EvidenceLine() : MessageInvestigation.FeedbackFor(r.message));
+        // One short takeaway instead of takeaway + full explanation: players skim. The full explanation stays in the Case Review.
+        string why = string.IsNullOrEmpty(r.message.feedback) ? r.message.explanation : r.message.feedback;
+        explanationText.text = why + (onBoard ? EvidenceLine() : MessageInvestigation.FeedbackFor(r.message));
         string outcome = OutcomeLine(r);
         outcomeBox.gameObject.SetActive(outcome.Length > 0);
         outcomeText.text = outcome.TrimEnd();
@@ -862,6 +864,13 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         UIKit.Place(smsSender.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -134), new Vector2(440, 36));
         smsDetail = UIKit.Text(screen, "Detail", "", 21, grey, TextAlignmentOptions.Top);
         UIKit.Place(smsDetail.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -172), new Vector2(440, 28));
+        // A long sender detail ("In the same thread as your real ExampleBank messages") used to wrap onto a second
+        // line and run over the "Text Message · Today" stamp: keep it on its one line, shrinking a little if needed.
+        smsDetail.textWrappingMode = TextWrappingModes.NoWrap;
+        smsDetail.enableAutoSizing = true;
+        smsDetail.fontSizeMin = 14f;
+        smsDetail.fontSizeMax = 21f;
+        smsDetail.overflowMode = TextOverflowModes.Ellipsis;
 
         var line = UIKit.Rect("Divider", screen);
         UIKit.Place(line, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -210), new Vector2(436, 2));

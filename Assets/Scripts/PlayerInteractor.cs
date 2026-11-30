@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 ///     or get told what to do first if it is not available yet;
 ///   - the phone with no message waiting: a short "no new messages" note. (A waiting text is opened by
 ///     QuizManager with the left-hand pocket phone, from anywhere, before this script sees the key.)
+///   - anything implementing IInteractable (escape-room furniture with a PuzzleNode): use it.
 /// Computers, case-file stations and the final case terminal handle their own E press.
 /// Uses the shared look ray (the first collider in front of the camera, so walls block it) and the
 /// InteractionGate (E is used once per frame, and nothing opens while another panel is open).
@@ -39,6 +40,7 @@ public class PlayerInteractor : MonoBehaviour
         var door = hit.distance <= interactDistance ? hit.collider.GetComponentInParent<Door>() : null;
         if (door != null)
         {
+            if (door.IsMoving) { InteractionPrompt.Clear(this); return; }   // let the swing finish first
             InteractionPrompt.Set(this, key, door.IsOpen ? "Close door" : "Open door", priority: 1);
             if (pressed) { InteractionGate.ConsumeInteract(); door.Toggle(); }
             return;
@@ -54,6 +56,21 @@ public class PlayerInteractor : MonoBehaviour
             {
                 InteractionGate.ConsumeInteract();
                 item.Interact(Hud);
+            }
+            return;
+        }
+
+        // Anything else that implements IInteractable (escape-room furniture: PuzzleNode). The prompt is registered
+        // with the target as owner so InteractHighlighter glows that object.
+        var target = hit.collider.GetComponentInParent<IInteractable>();
+        if (target != null && target.CanFocus && hit.distance <= target.InteractDistance)
+        {
+            InteractionPrompt.Clear(this);
+            InteractionPrompt.Set(target, key, target.PromptText, priority: 2, secondary: target.PromptSecondary);
+            if (pressed)
+            {
+                InteractionGate.ConsumeInteract();
+                target.Interact();
             }
             return;
         }

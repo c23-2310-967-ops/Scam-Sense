@@ -33,6 +33,7 @@ public class DocumentReaderUI : MonoBehaviour
     int page, openedFrame;
     LevelAudio levelAudio;
     LevelHUD hud;
+    PopupAnimator panelAnimator;
 
     /// <summary>
     /// Opens a document. Returns false (and opens nothing) if another panel is already open, so two interfaces
@@ -80,6 +81,8 @@ public class DocumentReaderUI : MonoBehaviour
         page = 0;
         openedFrame = Time.frameCount;   // the E press that opened it must not close it in the same frame
         root.gameObject.SetActive(true);
+        if (panelAnimator != null) panelAnimator.Open();   // fade and settle in, like the other pop-ups (not an instant pop)
+        if (Camera.main != null) FurnitureSounds.Play(FurnitureSounds.Kind.PaperRustle, Camera.main.transform.position, 0.5f);
         InteractionGate.Acquire(this);
         InteractionGate.PushEscapeHandler(this, () => { Close(); return true; });
         if (levelAudio == null) levelAudio = FindFirstObjectByType<LevelAudio>();
@@ -132,6 +135,7 @@ public class DocumentReaderUI : MonoBehaviour
         UIKit.Dimmer(root, 0.8f);
 
         var panel = UIKit.Rect("Panel", root);
+        panelAnimator = panel.gameObject.AddComponent<PopupAnimator>();
         UIKit.Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1180, 820));
         UIKit.PanelImage(panel);
         UIKit.AccentStrip(panel, null, 8f);

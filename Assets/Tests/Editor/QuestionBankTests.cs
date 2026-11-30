@@ -100,7 +100,7 @@ public class QuestionBankTests
     public void Resolving_NeverChangesTheLevelAsset()
     {
         var bank = Bank();
-        bank.questions.RemoveAll(q => q.levelId == "level_2" && q.questionId != "E07");
+        bank.questions.RemoveAll(q => q.levelId == "level_2" && q.questionId != "E09");
         string before = JsonUtility.ToJson(Asset("level_2"));
         var r = Play(bank, "level_2");
         Assert.AreEqual(1, r.level.MessageCount);
@@ -117,16 +117,19 @@ public class QuestionBankTests
         var legacy = CurriculumQuestionsImporter.Load();
         foreach (var room in legacy.rooms)
             foreach (var q in room.questions)
-                AssertSame(q, bank, room.tutorial, Catalog.levels.Single(l => AssetDatabase.GetAssetPath(l) == room.levelAsset).levelId);
+                AssertSame(q, bank, room.tutorial, Catalog.levels.Single(l => AssetDatabase.GetAssetPath(l) == room.levelAsset).levelId, mayBeInReserve: true);
         foreach (var q in legacy.reserve) AssertSame(q, bank, false, "");
-        Assert.AreEqual(4, bank.questions.Count(q => q.isActive && q.levelId == ""), "4 validated reserve questions");
+        foreach (var id in new[] { "E01", "E04", "E05", "E06" })
+            Assert.AreEqual("", bank.questions.Single(q => q.questionId == id).levelId, id + " is one of the 4 validated reserve questions");
     }
 
-    static void AssertSame(CurriculumQuestionsImporter.QuestionData q, QuestionBankFile bank, bool tutorial, string levelId)
+    /// <param name="mayBeInReserve">Rooms were shortened to 3 questions (2026-11-29): a room question may now sit in the
+    /// reserve instead, unchanged, so it can be switched back on.</param>
+    static void AssertSame(CurriculumQuestionsImporter.QuestionData q, QuestionBankFile bank, bool tutorial, string levelId, bool mayBeInReserve = false)
     {
         var rec = bank.questions.SingleOrDefault(x => x.questionId == q.id);
         Assert.IsNotNull(rec, q.id + " is missing from the bank");
-        Assert.AreEqual(levelId, rec.levelId, q.id + " level");
+        if (!(mayBeInReserve && rec.levelId == "")) Assert.AreEqual(levelId, rec.levelId, q.id + " level");
         Assert.IsTrue(rec.isActive, q.id);
         Assert.AreEqual(q.difficulty, rec.difficulty, q.id);
         Assert.AreEqual(q.learningObjective, rec.learningObjective, q.id);
@@ -169,21 +172,24 @@ public class QuestionBankTests
     [Test]
     public void AddingAQuestion_MakesItAppearInTheGame()
     {
+        // Counts are relative to the room's current size, so adding content to the bank never breaks this test.
+        const string L = "level_4";
         var bank = Bank();
-        bank.questions.Add(NewVerdictQuestion("T01", "level_2"));
-        var l = Play(bank, "level_2").level;
-        Assert.AreEqual(7, l.MessageCount);
+        int before = Play(bank, L).level.MessageCount, n = before + 1;
+        bank.questions.Add(NewVerdictQuestion("T01", L));
+        var l = Play(bank, L).level;
+        Assert.AreEqual(n, l.MessageCount);
         var m = l.messages.Single(x => x.id == "T01");
         Assert.AreEqual("Congratulations! You won a phone. Claim it at the link today.", m.body);
         Assert.AreEqual(MessageTrigger.NearPhone, m.trigger, "default rule: phone messages arrive near the phone");
         // Scores, briefing and the classroom count follow the new size.
-        LevelContentRules.ApplyThresholds(ScriptableObjectCopy("level_2", out var expected), 7);
+        LevelContentRules.ApplyThresholds(ScriptableObjectCopy(L, out var expected), n);
         Assert.AreEqual(expected.minScoreToUnlockNext, l.minScoreToUnlockNext);
-        Assert.Greater(l.minScoreToUnlockNext, Asset("level_2").minScoreToUnlockNext);
-        StringAssert.Contains("7 questions", l.briefingText);
-        StringAssert.Contains("Answer all 7 questions", l.objectives[0]);
+        Assert.AreNotEqual(Asset(L).minScoreToUnlockNext, l.minScoreToUnlockNext, "the unlock score is recalculated for the new size");
+        StringAssert.Contains($"{n} questions", l.briefingText);
+        StringAssert.Contains($"Answer all {n} questions", l.objectives[0]);
         QuestionBankRepository.UseForTesting(bank);
-        Assert.AreEqual(7, LevelContentResolver.QuestionCount(Asset("level_2")));
+        Assert.AreEqual(n, LevelContentResolver.QuestionCount(Asset(L)));
     }
 
     LevelDefinition ScriptableObjectCopy(string levelId, out LevelDefinition copy)
@@ -219,22 +225,22 @@ public class QuestionBankTests
         {
             var scoring = go.AddComponent<ScoringSystem>();
 
-            // Choice question: E08's right answer moves to another choice.
+            // Choice question: CC2's right answer moves to another choice.
             var bank = Bank();
-            var q = bank.questions.Single(x => x.questionId == "E08");
+            var q = bank.questions.Single(x => x.questionId == "CC2");
             int oldRight = q.correctChoice, newRight = (q.correctChoice + 1) % q.choices.Length;
-            var before = Play(bank, "level_2").level;
+            var before = Play(bank, "level_3").level;
             q.correctChoice = newRight;
-            var after = Play(bank, "level_2").level;
+            var after = Play(bank, "level_3").level;
 
             scoring.Configure(before); scoring.ResetRun();
-            Assert.IsTrue(scoring.TryRecordChoice(before.messages.Single(m => m.id == "E08"), oldRight, 5f, out var r1));
+            Assert.IsTrue(scoring.TryRecordChoice(before.messages.Single(m => m.id == "CC2"), oldRight, 5f, out var r1));
             Assert.IsTrue(r1.isCorrect, "before the edit the original answer is right");
             scoring.ResetRun();
-            Assert.IsTrue(scoring.TryRecordChoice(after.messages.Single(m => m.id == "E08"), oldRight, 5f, out var r2));
+            Assert.IsTrue(scoring.TryRecordChoice(after.messages.Single(m => m.id == "CC2"), oldRight, 5f, out var r2));
             Assert.IsFalse(r2.isCorrect, "after the edit the original answer is wrong");
             scoring.ResetRun();
-            Assert.IsTrue(scoring.TryRecordChoice(after.messages.Single(m => m.id == "E08"), newRight, 5f, out var r3));
+            Assert.IsTrue(scoring.TryRecordChoice(after.messages.Single(m => m.id == "CC2"), newRight, 5f, out var r3));
             Assert.IsTrue(r3.isCorrect, "after the edit the new answer is right");
             Assert.Greater(r3.points, r2.points);
 
@@ -253,17 +259,19 @@ public class QuestionBankTests
     public void DeactivatingAQuestion_StopsItAppearing()
     {
         var bank = Bank();
-        bank.questions.Single(x => x.questionId == "M06").isActive = false;
+        int n = Play(bank, "level_3").level.MessageCount - 1;
+        bank.questions.Single(x => x.questionId == "M04").isActive = false;
         var l = Play(bank, "level_3").level;
-        Assert.AreEqual(5, l.MessageCount);
-        Assert.IsFalse(l.messages.Any(m => m.id == "M06"));
-        StringAssert.Contains("5 questions", l.briefingText);
+        Assert.AreEqual(n, l.MessageCount);
+        Assert.IsFalse(l.messages.Any(m => m.id == "M04"));
+        StringAssert.Contains($"{n} questions", l.briefingText);
     }
 
     [Test]
     public void Questions_CanBeAssignedToDifferentLevels()
     {
         var bank = Bank();
+        int l5Before = Play(bank, "level_5").level.MessageCount;
         bank.questions.Single(x => x.questionId == "M08").levelId = "level_5";   // move a question
         bank.questions.Single(x => x.questionId == "E04").levelId = "level_2";   // use a reserve question
         var l3 = Play(bank, "level_3").level;
@@ -271,12 +279,12 @@ public class QuestionBankTests
         var l2 = Play(bank, "level_2").level;
         Assert.IsFalse(l3.messages.Any(m => m.id == "M08"));
         Assert.IsTrue(l5.messages.Any(m => m.id == "M08"));
-        Assert.AreEqual(7, l5.MessageCount);
+        Assert.AreEqual(l5Before + 1, l5.MessageCount);
         Assert.IsTrue(l2.messages.Any(m => m.id == "E04"));
         // The play order follows "order" before the per-attempt shuffle.
         var b2 = Bank();
-        b2.questions.Single(x => x.questionId == "M02").order = -1;
-        Assert.AreEqual("M02", Play(b2, "level_2").level.messages[0].id);
+        b2.questions.Single(x => x.questionId == "M01").order = -1;
+        Assert.AreEqual("M01", Play(b2, "level_2").level.messages[0].id);
     }
 
     [Test]
@@ -340,14 +348,16 @@ public class QuestionBankTests
     public void AnInvalidQuestion_IsLeftOut_AndTheRestPlays()
     {
         var bank = Bank();
-        bank.questions.Single(x => x.questionId == "E07").correctChoice = 9;
-        bank.questions.Single(x => x.questionId == "E08").messageType = "Carrier pigeon";
-        bank.questions.Single(x => x.questionId == "E10").explanation = "";
-        var r = Play(bank, "level_2");
-        Assert.AreEqual(3, r.level.MessageCount);
-        Assert.IsTrue(r.issues.Any(i => i.IsError && i.where == "E07" && i.message.Contains("correctChoice")));
-        Assert.IsTrue(r.issues.Any(i => i.IsError && i.where == "E08" && i.message.Contains("messageType")));
-        Assert.IsTrue(r.issues.Any(i => i.IsError && i.where == "E10" && i.message.Contains("explanation")));
+        bank.questions.Add(NewVerdictQuestion("T01", "level_3"));   // so one good question remains after breaking three
+        int n = Play(bank, "level_3").level.MessageCount - 3;
+        bank.questions.Single(x => x.questionId == "CC2").correctChoice = 9;
+        bank.questions.Single(x => x.questionId == "M08").messageType = "Carrier pigeon";
+        bank.questions.Single(x => x.questionId == "M04").explanation = "";
+        var r = Play(bank, "level_3");
+        Assert.AreEqual(n, r.level.MessageCount);
+        Assert.IsTrue(r.issues.Any(i => i.IsError && i.where == "CC2" && i.message.Contains("correctChoice")));
+        Assert.IsTrue(r.issues.Any(i => i.IsError && i.where == "M08" && i.message.Contains("messageType")));
+        Assert.IsTrue(r.issues.Any(i => i.IsError && i.where == "M04" && i.message.Contains("explanation")));
     }
 
     [Test]

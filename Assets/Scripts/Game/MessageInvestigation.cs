@@ -301,7 +301,6 @@ public class MessageInvestigation : MonoBehaviour
         string Names(List<MessageEvidence> l) => string.Join(", ", l.ConvertAll(c => c.title));
         var sb = new StringBuilder();
         sb.Append($"\n\n<color={UIKit.HexAccent}><b>CLUES YOU FOUND</b></color>   <b>{r.found.Count} of {r.KeyTotal}</b> key clues");
-        if (r.found.Count > 0) sb.Append($"\n<color={UIKit.HexSafe}>✓ Found:</color> {Names(r.found)}");
         if (r.missed.Count > 0) sb.Append($"\n<color={UIKit.HexDanger}>✗ Missed:</color> {Names(r.missed)}");
         return sb.ToString();
     }

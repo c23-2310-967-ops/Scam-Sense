@@ -39,7 +39,7 @@ public class LevelHUD : MonoBehaviour
     private TMP_Text levelTitle, objectivesText, notesText, reviewedText, scoreText, caseStatusText, toastText, nextText;
     private GameObject nextBlock;
     private RectTransform phoneBanner, emailToast;
-    private TMP_Text phoneSender, phonePreview, phoneHint, emailSender, emailSubject, emailHint;
+    private TMP_Text phoneSender, phonePreview, phoneHint, emailSender, emailSubject, emailHint, emailApp;
     private CanvasGroup phoneGroup, emailGroup, toastGroup;
     private Coroutine toastRoutine, bannerRoutine, nudgeRoutine;
     private Vector2 phoneRest, emailRest;
@@ -142,6 +142,12 @@ public class LevelHUD : MonoBehaviour
         }
         else
         {
+            // The same toast serves emails, web pages and case questions: name what actually arrived.
+            if (emailApp != null)
+                emailApp.text = msg.channel == MessageChannel.Question ? "CASE FILE  ·  New question"
+                              : msg.channel == MessageChannel.Website ? "BROWSER  ·  New page to check"
+                              : msg.channel == MessageChannel.Case ? "CASE FILE  ·  Final case"
+                              : "MAIL  ·  New email";
             emailSender.text = msg.sender;
             emailSubject.text = msg.subject;
             emailHint.text = hint;
@@ -360,7 +366,7 @@ public class LevelHUD : MonoBehaviour
         var mailIcon = UIKit.Rect("MailIcon", emailToast);
         UIKit.Place(mailIcon, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -22), new Vector2(36, 28));
         UIKit.AddImage(mailIcon, UIKit.Link, rounded: true).raycastTarget = false;
-        var mailApp = UIKit.Text(emailToast, "AppName", "MAIL  ·  New email", 20, UIKit.TextSecondary, bold: true);
+        var mailApp = emailApp = UIKit.Text(emailToast, "AppName", "MAIL  ·  New email", 20, UIKit.TextSecondary, bold: true);
         UIKit.Place(mailApp.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(72, -22), new Vector2(500, 30));
         emailSender = UIKit.Text(emailToast, "Sender", "", 26, UIKit.TextPrimary, bold: true);
         emailSender.textWrappingMode = TextWrappingModes.NoWrap;

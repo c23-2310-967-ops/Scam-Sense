@@ -16,7 +16,12 @@ public class BriefingUI : MonoBehaviour
 
     private RectTransform root;
     private CanvasGroup group;
-    private TMP_Text title, subtitle, body, notes, objectives, rules, goal;
+    private TMP_Text title, subtitle, body, notes, objectives, rules, goal, controls;
+
+    /// <summary>The controls lines; rooms with an investigation also list the Notebook and hint keys.</summary>
+    static string ControlsText(bool investigation) =>
+        $"{UIKit.Key("W A S D")} Move     {UIKit.Key("E")} Use / open     " +
+        (investigation ? $"{UIKit.Key("N")} Notebook     " : "") + $"{UIKit.Key("H")} Hint     {UIKit.Key("Esc")} Pause";
     private GameObject notesBlock;
     private Button beginButton;
     private Action onBegin;
@@ -55,19 +60,28 @@ public class BriefingUI : MonoBehaviour
             notes.text = sb.ToString().TrimEnd();
         }
 
-        // Mission = the objectives as short numbered steps.
+        // Mission = the objectives as short numbered steps (plus the room search, in rooms with an investigation).
+        bool investigation = PuzzleDirector.Current != null && PuzzleDirector.Current.Set != null;
         var ob = new StringBuilder();
+        int step = 0;
         if (level.objectives != null)
             for (int i = 0; i < level.objectives.Length; i++)
-                ob.AppendLine(UIKit.Step(i + 1, level.objectives[i]));
+            {
+                // The score target already has its own GOAL line below; don't say it twice.
+                if (level.objectives[i].StartsWith("Score ")) continue;
+                ob.AppendLine(UIKit.Step(++step, level.objectives[i]));
+            }
+        if (investigation) ob.AppendLine(UIKit.Step(++step, "Search the furniture for clues."));
         objectives.text = ob.ToString().TrimEnd();
+        if (controls != null) controls.text = ControlsText(investigation);
 
         // One goal line the player must not miss, then the scoring rules in small print.
         bool last = string.IsNullOrEmpty(level.nextLevelId);
         goal.text = $"<b>GOAL</b>   Score <color={UIKit.HexAccent}><b>{level.minScoreToUnlockNext}</b></color> of {maxScore} points to " +
                     (last ? "finish the investigation." : "unlock the next room.");
-        rules.text = level.scoring != null ? level.scoring.Summary() : "";
-        rules.gameObject.SetActive(!string.IsNullOrEmpty(rules.text));
+        // The scoring small print is left out: players skim, and the goal line is the part that matters.
+        rules.text = "";
+        rules.gameObject.SetActive(false);
 
         UIKit.SetInteractable(beginButton, true);
         group.blocksRaycasts = true;
@@ -156,10 +170,8 @@ public class BriefingUI : MonoBehaviour
         objectives.lineSpacing = 12f;
 
         UIKit.Header(panel, "Controls");
-        UIKit.Text(panel, "Controls",
-            UIKit.ControlStrip() + "\n" +
-            $"<color={UIKit.HexSecondary}>Texts open on your <b>phone</b>. Emails open on a <b>computer</b>: look at the screen and press {UIKit.Key("E")}.</color>",
-            UIKit.SizeSmall, UIKit.TextPrimary).lineSpacing = 12f;
+        controls = UIKit.Text(panel, "Controls", ControlsText(false), UIKit.SizeSmall, UIKit.TextPrimary);
+        controls.lineSpacing = 12f;
 
         // Goal: the one line the player must not miss, with the scoring rules under it in small print.
         var gb = UIKit.Rect("GoalBlock", panel);

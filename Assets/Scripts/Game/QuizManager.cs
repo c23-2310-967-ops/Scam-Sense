@@ -69,9 +69,15 @@ public class QuizManager : MonoBehaviour
     private IMessagePresenter current;
 
     private int Total => level != null ? level.MessageCount : 0;
-    // Questions are asked in this attempt's shuffled order (built once in Begin).
-    private ScamMessage Current => level.messages[shuffle != null && index < shuffle.MessageOrder.Count ? shuffle.MessageOrder[index] : index];
+    // Questions are asked in this attempt's shuffled order (built once in Begin). With escape-room puzzles in the
+    // room, a question whose puzzle gate is still closed is passed over: the first open one moves up to the current
+    // slot (see SelectOpenQuestion), so `order` can be re-arranged from `index` onwards.
+    private ScamMessage Current => level.messages[index < order.Count ? order[index] : index];
     private QuestionShuffle shuffle;
+    private readonly System.Collections.Generic.List<int> order = new System.Collections.Generic.List<int>();
+    /// <summary>The room's puzzles (null in rooms without them: questions arrive exactly as before).</summary>
+    private PuzzleDirector puzzles;
+    private bool waitingForPuzzle;
 
     /// <summary>
     /// Original choice indices in the order a presenter shows them this attempt (position 0 = "A").
@@ -105,8 +111,60 @@ public class QuizManager : MonoBehaviour
     void OnDisable()
     {
         if (hud != null) hud.NotificationClicked -= OnNotificationClicked;
+        if (puzzles != null) { puzzles.GatesOpened -= OnGatesOpened; puzzles.Progressed -= OnPuzzleProgress; }
         Unsubscribe();
         InteractionGate.Release(this);
+    }
+
+    // ---------- Escape-room puzzles ----------
+
+    void BindPuzzles()
+    {
+        if (puzzles != null) { puzzles.GatesOpened -= OnGatesOpened; puzzles.Progressed -= OnPuzzleProgress; }
+        puzzles = PuzzleDirector.Current;
+        waitingForPuzzle = false;
+        if (puzzles == null) return;
+        puzzles.GatesOpened += OnGatesOpened;
+        puzzles.Progressed += OnPuzzleProgress;
+        // Questions that are not in this room's content (inactive / removed by a teacher) never hold a gate shut.
+        var ids = new System.Collections.Generic.HashSet<string>();
+        if (level != null) foreach (var m in level.messages) if (m != null) ids.Add(m.id);
+        puzzles.SetActiveQuestions(ids);
+    }
+
+    bool IsOpen(ScamMessage m) => puzzles == null || m == null || puzzles.IsQuestionOpen(m.id);
+
+    /// <summary>
+    /// Makes the current slot hold the first unanswered question (in shuffled order) whose puzzle gate is open.
+    /// Returns false when every remaining question is still behind a puzzle.
+    /// </summary>
+    bool SelectOpenQuestion()
+    {
+        if (puzzles == null || index >= order.Count) return true;
+        for (int p = index; p < order.Count; p++)
+        {
+            if (!IsOpen(level.messages[order[p]])) continue;
+            if (p != index) { int pick = order[p]; order.RemoveAt(p); order.Insert(index, pick); }
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Keeps the NEXT line on the current investigation goal while every remaining question waits.</summary>
+    void OnPuzzleProgress()
+    {
+        if (phase == Phase.Waiting && waitingForPuzzle && hud != null) hud.SetNextStep(puzzles.NextStepText());
+    }
+
+    /// <summary>A puzzle step just opened question gates: an "Immediate" one arrives now if the player is waiting.</summary>
+    void OnGatesOpened(System.Collections.Generic.IReadOnlyList<string> ids)
+    {
+        if (phase != Phase.Waiting || level == null || !SelectOpenQuestion()) return;
+        bool immediate = false;
+        foreach (var id in ids) if (id == Current.id && puzzles.ArrivesImmediately(id)) immediate = true;
+        if (immediate || waitingForPuzzle) waitTarget = Mathf.Min(waitTarget, waitTimer + 1.5f);
+        waitingForPuzzle = false;
+        if (hud != null) hud.SetNextStep("Something new is on its way. Keep investigating.");
     }
 
     // ---------- Lifecycle ----------
@@ -124,6 +182,10 @@ public class QuizManager : MonoBehaviour
         int pin = level != null && level.tutorial && !string.IsNullOrEmpty(level.tutorialFirstQuestion)
             ? level.messages.FindIndex(m => m != null && m.id == level.tutorialFirstQuestion) : -1;
         shuffle = level != null ? new QuestionShuffle(level.messages, level.levelId, new System.Random(), pin) : null;
+        order.Clear();
+        if (shuffle != null) order.AddRange(shuffle.MessageOrder);
+        else if (level != null) for (int i = 0; i < level.MessageCount; i++) order.Add(i);
+        BindPuzzles();
         if (scoring != null) { scoring.Configure(level); scoring.ResetRun(); }
         if (popup != null) popup.Hide();
         if (hud != null) hud.HideNotification();
@@ -226,6 +288,18 @@ public class QuizManager : MonoBehaviour
             lastPlayerPos = player.position;
         }
 
+        // Escape-room rooms: every remaining question is behind a puzzle - point the player at the investigation.
+        if (!SelectOpenQuestion())
+        {
+            if (!waitingForPuzzle)
+            {
+                waitingForPuzzle = true;
+                if (hud != null) hud.SetNextStep(puzzles.NextStepText());
+            }
+            return;
+        }
+        if (waitingForPuzzle) { waitingForPuzzle = false; waitTarget = Mathf.Min(waitTarget, waitTimer + 1.5f); }
+
         bool activityReady = waitTimer >= level.minimumActivityDelay && ActivityMet(Current.trigger);
         if (waitTimer >= waitTarget || activityReady)
             Notify();
@@ -245,6 +319,7 @@ public class QuizManager : MonoBehaviour
                           : NeedsComputer(Current) ? (string.IsNullOrEmpty(Current.stationId)
                                 ? $"New {MessageChannels.Noun(Current.channel)}! Look at a computer screen and press {key}."
                                 : $"Go to workstation <b>{Current.stationId}</b>, look at the screen and press {key}.")
+                          : Current.channel == MessageChannel.Question ? $"New case question! Press {key} to open it."
                           : $"New message on your phone! Press {key} to read it.");
         }
         OfferFirstTimeTip();
@@ -383,6 +458,7 @@ public class QuizManager : MonoBehaviour
     void AfterFirstAnswer(ScoringSystem.AnswerResult result)
     {
         RecordEvidence();
+        if (puzzles != null) puzzles.MarkAnswered(Current.id);   // right or wrong: a wrong answer never blocks a room
         int max = scoring.MaxScoreFor(Total);
         if (levelAudio != null) levelAudio.PlayAnswer(result.isCorrect);
         current.ShowFeedback(result, scoring.TotalScore, max, index + 1, Total);

@@ -83,6 +83,8 @@ public static class LocalDataManager
     public static string ProfileId => profileId;
     /// <summary>True when there are local results Cloud Save hasn't confirmed yet.</summary>
     public static bool PendingSync => Data.pendingSync;
+    /// <summary>UTC ticks of the last RESET PROGRESS (0 = never). Older escape-room puzzle saves are ignored.</summary>
+    public static long ResetUtc => Data.resetUtc;
     /// <summary>Increases on every local change; lets the sync tell if something changed mid-upload.</summary>
     public static int Revision { get; private set; }
 

@@ -1,0 +1,233 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 821cbfbe2c7085b4d8a14fccd5d52e1a, type: 3}
+  m_Name: Level1_PuzzleSet
+  m_EditorClassIdentifier: 
+  levelId: level_1
+  summary: 'Tutorial: find a key, open the keepsake chest, find the PIN behind the
+    photo, unlock the computer to read an email.'
+  introTip: 'Your computer is locked and you forgot the new PIN. Look around your
+    room: press E on furniture. N opens your Notebook.'
+  items:
+  - id: brass_key
+    displayName: brass key
+    description: Small and old. It fits a box, not a door.
+    icon: {fileID: 0}
+  elements:
+  - id: bed
+    kind: 0
+    displayName: bed
+    prompt: 
+    flavourText: Neatly made. Nothing hidden under the pillow.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: coat_rack
+    kind: 3
+    displayName: jacket on the coat rack
+    prompt: Check the jacket pocket
+    flavourText: 'In your school jacket pocket: a library slip. "Reserved: 1 book,
+      Riverside Public Library, Monday."'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: library_slip
+      title: Library slip
+      body: You reserved one book at Riverside Public Library on Monday.
+    hints:
+    - 
+    - 
+    - 
+  - id: bedside_drawer
+    kind: 1
+    displayName: drawer cabinet
+    prompt: 
+    flavourText: Chargers, a torch, your online-shopping order list... and a small
+      brass key on top of a sticky note.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 0
+      id: brass_key
+      title: 
+      body: 
+    - type: 3
+      id: sticky_note
+      title: Sticky note
+      body: '"New computer PIN: I wrote it on the back of the bedroom photo."'
+    - type: 2
+      id: orders
+      title: Your order list
+      body: 'Online orders this month: <b>none</b>. Last order: two months ago (delivered).'
+    hints:
+    - 
+    - Drawers often hold more than pens.
+    - Open the drawer cabinet next to your desk.
+  - id: keepsake_chest
+    kind: 1
+    displayName: keepsake chest
+    prompt: 
+    flavourText: 
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 1
+      itemId: brass_key
+      consumeItem: 1
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: calendar
+      title: Your printed calendar
+      body: '<b>Monday</b>   Reserved a book at Riverside Public Library.
+
+        <b>Saturday
+        9:00</b>   Park clean-up. Sam is the organiser.
+
+
+        <i>Remember: check
+        who a message is really from before you trust it.</i>'
+    hints:
+    - 
+    - A small key fits a small lock.
+    - The brass key from the drawer cabinet opens the keepsake chest by the bed.
+  - id: bedroom_photo
+    kind: 3
+    displayName: bedroom photo
+    prompt: Check behind the photo
+    flavourText: 'A photo from last year''s clean-up. Taped to the back: <b>"Computer
+      PIN {secret:computer_pin}"</b>.'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - People hide notes behind pictures.
+    - Look behind the photo frame above the bed.
+  - id: home_computer
+    kind: 4
+    displayName: computer
+    prompt: 
+    flavourText: The computer unlocks. An email is waiting.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 2
+      itemId: 
+      consumeItem: 0
+      secretId: computer_pin
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 1
+      id: computer_unlocked
+      title: 
+      body: 
+    hints:
+    - 
+    - The sticky note said where the PIN is.
+    - The PIN is on the back of the bedroom photo. Check your Notebook (N), then
+      press E at the computer.
+  secrets:
+  - id: computer_pin
+    displayName: Computer PIN
+    value: 0614
+    randomizePerAttempt: 0
+    length: 4
+    charset: 0123456789
+    fragments:
+    - index: -1
+      elementId: bedroom_photo
+      label: 
+      text: 'PIN on the back of the bedroom photo: <b>{secret:computer_pin}</b>'
+  gates:
+  - questionId: L01
+    requires:
+    - type: 1
+      id: computer_unlocked
+    arrival: 1
+    arrivalNote: The computer is unlocked. A new email is waiting.
+  objectives:
+  - id: find_key
+    text: Find the key to the keepsake chest.
+    completeWhen:
+    - type: 0
+      id: brass_key
+    focusElements:
+    - bedside_drawer
+  - id: open_chest
+    text: Open the keepsake chest.
+    completeWhen:
+    - type: 2
+      id: keepsake_chest
+    focusElements:
+    - keepsake_chest
+  - id: unlock_computer
+    text: Find the PIN and unlock your computer.
+    completeWhen:
+    - type: 1
+      id: computer_unlocked
+    focusElements:
+    - bedroom_photo
+    - home_computer
+  hints:
+    subtleSeconds: 25
+    nudgeSeconds: 50
+    allowSkip: 1
+    skipAfterSeconds: 30

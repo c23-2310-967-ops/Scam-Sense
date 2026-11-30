@@ -20,17 +20,14 @@ MonoBehaviour:
     just for you, risky app permissions and which risk to fix first.
   previewImage: {fileID: 21300000, guid: 868639aac13a5e34aab9a889c77ee51d, type: 3}
   briefingTitle: 'LEVEL 4: DIGITAL FORENSICS LAB'
-  briefingText: 'In this room: pressure from ''important'' people, booby-trapped
-    files, emails written just for you, risky app permissions and which risk to fix
-    first.
+  briefingText: 'In this room: a caller pretending to be the dean, a booby-trapped
+    file, and a real credit card statement.
 
-    You''ll get 6 questions with answer choices (A-D). Take your time
-    and read each one carefully.'
+    <b>3 questions</b> to solve.'
   caseNotes: []
   objectives:
-  - Answer all 6 questions.
-  - Read the whole situation before you choose. Stuck? Press HINT.
-  - Score 730+ to unlock the next room.
+  - Answer all 3 questions.
+  - Score 365+ to unlock the next room.
   messages:
   - id: M09
     channel: 5
@@ -261,471 +258,82 @@ MonoBehaviour:
         text: ENABLE CONTENT
       minClues: 2
       outcomes: []
-  - id: H01
-    channel: 5
-    sender: Case Review
-    senderDetail: 
-    subject: Identify the Threat
-    body: 'You''re your student org''s treasurer. <b>Email from:</b> "Prof. L. Santos"
-      <noparse><</noparse>lsantos.adviser@freemail.example<noparse>></noparse>
-
-      "Hi!
-      As we discussed at Tuesday''s meeting, please send the venue deposit for the
-      <b>Sept 14 Acquaintance Party</b> to our new account before 3 PM today. Thanks!"
-
-      <b>Case
-      file:</b> The meeting, the date and the event were all posted on the org''s
-      public page. The adviser''s school address is lsantos@uphsl-binan.example.'
+  - id: CC3
+    channel: 1
+    sender: Card Services
+    senderDetail: statements@cards.yourbank.example
+    subject: Your November credit card statement is ready
+    body: "Good day! Your statement for the card ending 4821 is ready. Total amount
+      due: \u20B13,215.40, due on December 20. To view it, open your bank's app or
+      type the bank's web address yourself. We will never ask for your PIN, OTP or
+      CVV by email, text or phone."
     link: 
-    correctVerdict: 0
-    scenarioContext: 
-    explanation: 'The scammer studied your org''s public page first, then wrote an
-      email just for you. That is <b>spear phishing</b>: a fake message aimed at
-      one person. Real details don''t prove a real sender. The giveaways: a free-mail
-      address, a "new account" and a same-day deadline.'
-    trigger: 0
+    correctVerdict: 1
+    scenarioContext: "Your bank's real domain is yourbank.example. Statements usually
+      arrive in the second week of the month, and \u20B13,215.40 matches what you
+      spent."
+    explanation: This one is real. It comes from the bank's own domain (<b>cards.yourbank.example</b>),
+      the amount matches your spending, it has no link or attachment, and it doesn't
+      ask you for anything. It even tells you to open the app yourself. Real messages
+      give information; scams demand action.
+    trigger: 2
     readingSeconds: 0
     stationId: 
     requestedAction: 
     linkNote: 
     clues: []
     inspectables:
-    - id: freemail
-      field: 5
-      match: freemail.example
+    - id: domain
+      field: 1
+      match: 
       label: Sender address
-      finding: A free-mail address, not the adviser's school address in the case
-        file.
+      finding: cards.yourbank.example belongs to your bank's real domain.
       linkAddress: 
-      clueId: freemail
-      part: from
-    - id: details
-      field: 5
-      match: Tuesday's meeting
-      label: Real details
-      finding: Real names, dates and events make the email convincing - and gathering
-        them takes research.
-      linkAddress: 
-      clueId: recon
-      part: body
-    - id: public
-      field: 5
-      match: posted on the org's public page
-      label: Where the details came from
-      finding: Everything the attacker 'knew' was public. That's reconnaissance before
-        a targeted attack.
-      linkAddress: 
-      clueId: recon
-      part: case1
-    - id: school
-      field: 5
-      match: lsantos@uphsl-binan.example
-      label: Adviser's real address
-      finding: 'Compare it with the sender: the real adviser writes from the school
-        domain.'
-      linkAddress: 
-      clueId: freemail
-      part: case2
-    - id: account
-      field: 5
-      match: our new account
-      label: New account
-      finding: A sudden change of bank account is a classic sign of payment fraud.
-      linkAddress: 
-      clueId: newacct
-      part: body
-    - id: deadline
-      field: 5
-      match: before 3 PM today
-      label: Deadline
-      finding: A same-day deadline leaves no time to check with the real adviser.
-      linkAddress: 
-      clueId: deadline
-      part: body
-    evidence:
-    - id: recon
-      title: Built from public information
-      whyItMatters: Research aimed at one person = spear phishing.
-      supportsVerdict: 1
-    - id: freemail
-      title: Free-mail sender
-      whyItMatters: Not the adviser's school address.
-      supportsVerdict: 1
-    - id: newacct
-      title: '"New account"'
-      whyItMatters: Payment details changed by email.
-      supportsVerdict: 1
-    - id: deadline
-      title: Same-day deadline
-      whyItMatters: Pressure to pay before checking.
-      supportsVerdict: 1
-    consequence:
-      kind: 4
-      alertTitle: 
-      alertBody: 
-      overlookedClue: 
-      followUp: 1
-      recheckDetails: []
-    choices:
-    - Random spam sent to thousands of people
-    - Clone phishing (a copy of an earlier real email)
-    - Spear phishing built from public information gathered beforehand
-    - Ransomware
-    correctChoice: 2
-    feedback: Spear phishing! They read your <b>public page</b> first. Real details
-      don't mean a real sender.
-    curriculumRef: "Advanced Cybersecurity Strategies (BIT4233) \u2014 Advanced Pen
-      Testing (reconnaissance) and APT Defense (TTPs)"
-    hint: Every detail in the email was on a public page. Was it sent to everyone,
-      or written for you?
-    activity:
-      kind: 1
-      title: "Treasurer's inbox  \xB7  with case file"
-      instruction: Compare the email with the case file. What did the scammer look
-        up?
-      items:
-      - key: from
-        role: 0
-        label: From
-        text: Prof. L. Santos <lsantos.adviser@freemail.example>
-      - key: body
-        role: 1
-        label: 
-        text: Hi! As we discussed at Tuesday's meeting, please send the venue deposit
-          for the Sept 14 Acquaintance Party to our new account before 3 PM today.
-          Thanks!
-      - key: case1
-        role: 6
-        label: case file
-        text: The meeting, the date and the event were all posted on the org's public
-          page.
-      - key: case2
-        role: 6
-        label: case file
-        text: The adviser's school address is lsantos@uphsl-binan.example.
-      minClues: 2
-      outcomes: []
-  - id: H02
-    channel: 5
-    sender: Case Review
-    senderDetail: 
-    subject: Scenario-Based
-    body: "You open a \"shared document\" link. It takes you to the <b>real</b> NovaCloud
-      sign-in page (novacloud.example). After you sign in, a screen appears:\n\"<b>DocuView
-      Plus</b> (unverified publisher) wants to: \u2022 Read, send and delete your
-      mail \u2022 Access your files at any time \u2022 Keep access when you're not
-      using it\""
-    link: 
-    correctVerdict: 0
-    scenarioContext: 
-    explanation: 'This trick doesn''t steal your password. It gets <b>you</b> to
-      give a fake app full access to your mail. A document viewer has no reason to
-      send or delete emails. Changing your password later won''t remove the app:
-      you have to remove it from your account.'
-    trigger: 0
-    readingSeconds: 0
-    stationId: 
-    requestedAction: 
-    linkNote: 
-    clues: []
-    inspectables:
-    - id: real
-      field: 5
-      match: novacloud.example
-      label: The address
-      finding: 'This really is NovaCloud. The real sign-in page is part of the trick:
-        the attack is the permission request, not your password.'
-      linkAddress: 
-      clueId: trick
-      part: addr
-    - id: unverified
-      field: 5
-      match: unverified publisher
-      label: Publisher
-      finding: Nobody has verified who made this app.
-      linkAddress: 
-      clueId: unverified
-      part: app
-    - id: mail
-      field: 5
-      match: send and delete your mail
-      label: Mail access
-      finding: A document viewer has no reason to send or delete your mail.
-      linkAddress: 
-      clueId: overreach
-      part: p1
-    - id: files
-      field: 5
-      match: at any time
-      label: File access
-      finding: Access at any time, not just to open one document.
-      linkAddress: 
-      clueId: overreach
-      part: p2
-    - id: keep
-      field: 5
-      match: Keep access
-      label: Lasting access
-      finding: This access stays even after you change your password - until you
-        remove the app from your account.
-      linkAddress: 
-      clueId: persist
-      part: p3
-    - id: allow
-      field: 5
-      match: ALLOW
-      label: Allow
-      finding: 'Clicking this would grant the access. (Simulated: nothing is granted.)'
-      linkAddress: 
-      clueId: 
-      part: allow
-    evidence:
-    - id: trick
-      title: The real page is part of the trick
-      whyItMatters: Consent phishing doesn't need your password.
-      supportsVerdict: 1
-    - id: overreach
-      title: Asks for far too much
-      whyItMatters: A viewer doesn't need to send or delete mail.
-      supportsVerdict: 1
-    - id: persist
-      title: Access that lasts
-      whyItMatters: A password change doesn't remove it.
-      supportsVerdict: 1
-    - id: unverified
-      title: Unverified publisher
-      whyItMatters: Nobody vouches for this app.
-      supportsVerdict: 1
-    consequence:
-      kind: 4
-      alertTitle: 
-      alertBody: 
-      overlookedClue: 
-      followUp: 1
-      recheckDetails: []
-    choices:
-    - Cancel. It's a trick to get app permissions (consent phishing). Report it and
-      check your connected apps
-    - Accept, because the sign-in page was real
-    - Accept, then change your password afterwards to be safe
-    - Accept just this once
-    correctChoice: 0
-    feedback: Cancel! The sign-in was real, but the <b>permissions</b> were the trap.
-      A viewer doesn't need to send your mail.
-    curriculumRef: "Advanced Cybersecurity Strategies (BIT4233) \u2014 Cloud Security
-      (\"identity management\" in SaaS)"
-    hint: The sign-in page was real. Now read what the app wants permission to do.
-    activity:
-      kind: 2
-      title: "NovaCloud  \xB7  app permissions"
-      instruction: Check what the app is asking for, then choose.
-      items:
-      - key: addr
-        role: 0
-        label: Address
-        text: https://novacloud.example/consent
-      - key: app
-        role: 0
-        label: App
-        text: DocuView Plus (unverified publisher)
-      - key: p1
-        role: 6
-        label: wants to
-        text: Read, send and delete your mail
-      - key: p2
-        role: 6
-        label: wants to
-        text: Access your files at any time
-      - key: p3
-        role: 6
-        label: wants to
-        text: Keep access when you're not using it
-      - key: allow
-        role: 7
-        label: 
-        text: ALLOW
-      minClues: 2
-      outcomes:
-      - The app gets nothing. You report it and review your connected apps in case
-        anything else slipped through.
-      - DocuView Plus can now read, send and delete your mail. The real sign-in page
-        didn't make the app safe.
-      - The app keeps its access even after your password changes. It can still read
-        your mail until you remove it.
-      - 'Once is enough: the app keeps access even when you''re not using it.'
-  - id: H03
-    channel: 5
-    sender: Case Review
-    senderDetail: 
-    subject: What Should You Do?
-    body: "An email comes from the finance director's <b>real</b> address in an existing
-      thread, and it <b>passes</b> all email authentication checks: \"Our supplier
-      changed banks. Please pay today's invoice (\u20B1480,000) to the new account
-      below. I'm in meetings all day, so don't call, just reply here.\""
-    link: 
-    correctVerdict: 0
-    scenarioContext: 
-    explanation: The director's account may be controlled by a scammer, so the email
-      passes every check. Replying just reaches the scammer. <b>Zero trust</b> means
-      "never trust, always check", especially when bank details change. "Don't call"
-      is a warning sign.
-    trigger: 0
-    readingSeconds: 0
-    stationId: 
-    requestedAction: 
-    linkNote: 
-    clues: []
-    inspectables:
-    - id: auth
-      field: 5
-      match: "SPF pass  \xB7  DKIM pass  \xB7  DMARC pass"
-      label: Authentication
-      finding: These checks prove the email came from the director's account - not
-        who is using it. If the account was taken over, every check still passes.
-      linkAddress: 
-      clueId: passes
-      part: auth
-    - id: thread
-      field: 5
-      match: existing email thread
-      label: Thread
-      finding: Whoever controls the account can reply in real threads too.
-      linkAddress: 
-      clueId: 
-      part: thread
-    - id: banks
-      field: 5
-      match: Our supplier changed banks
-      label: The request
-      finding: A change of bank details is exactly what business email compromise
-        looks for. Always verify it.
-      linkAddress: 
-      clueId: bank
-      part: body
+      clueId: domain
+      part: 
     - id: amount
-      field: 5
-      match: "\u20B1480,000"
+      field: 3
+      match: "\u20B13,215.40"
       label: Amount
-      finding: A large, same-day payment raises the stakes - and the pressure.
+      finding: It matches what you actually spent.
       linkAddress: 
-      clueId: 
-      part: body
-    - id: nocall
-      field: 5
-      match: don't call, just reply here
-      label: '"Don''t call"'
-      finding: Blocking a call-back is a warning sign in itself. A reply goes to
-        whoever controls the account.
+      clueId: expected
+      part: 
+    - id: nolink
+      field: 3
+      match: open your bank's app or type the bank's web address yourself
+      label: No link
+      finding: It sends you to the app instead of a link.
       linkAddress: 
-      clueId: nocall
-      part: body
+      clueId: nolink
+      part: 
     evidence:
-    - id: passes
-      title: Checks pass, but prove little
-      whyItMatters: A taken-over account passes every check.
+    - id: domain
+      title: Bank's real domain
+      whyItMatters: The sender matches your bank.
       supportsVerdict: 1
-    - id: bank
-      title: Bank details changed
-      whyItMatters: Verify every change through a channel you already trust.
+    - id: expected
+      title: Expected details
+      whyItMatters: The amount and timing make sense.
       supportsVerdict: 1
-    - id: nocall
-      title: '"Don''t call"'
-      whyItMatters: It blocks the one check that works.
+    - id: nolink
+      title: No link, no request
+      whyItMatters: Nothing to click or give away.
       supportsVerdict: 1
     consequence:
-      kind: 4
+      kind: 0
       alertTitle: 
       alertBody: 
       overlookedClue: 
       followUp: 1
       recheckDetails: []
-    choices:
-    - Pay it, since the email passed authentication and came from the real address
-    - Reply to the email asking the director to confirm
-    - Pay half now and half after confirming
-    - Call the director and the supplier on numbers you already have before changing
-      any bank details
-    correctChoice: 3
-    feedback: Check by <b>phone, on a number you already have</b>. A real account
-      can still be used by a scammer.
-    curriculumRef: "Advanced Cybersecurity Strategies (BIT4233) \u2014 Secure Network
-      Design (\"zero-trust models\")"
-    hint: If the director's account was taken over, would a reply to that same email
-      reach the real director?
-    activity:
-      kind: 1
-      title: "Finance  \xB7  existing thread"
-      instruction: Check the email and its checks. Does 'passed' mean safe?
-      items:
-      - key: from
-        role: 0
-        label: From
-        text: "Finance Director  \xB7  the director's real address"
-      - key: auth
-        role: 0
-        label: Checks
-        text: "SPF pass  \xB7  DKIM pass  \xB7  DMARC pass"
-      - key: thread
-        role: 8
-        label: 
-        text: This message is a reply in an existing email thread.
-      - key: body
-        role: 1
-        label: 
-        text: "Our supplier changed banks. Please pay today's invoice (\u20B1480,000)
-          to the new account below. I'm in meetings all day, so don't call, just
-          reply here."
-      minClues: 2
-      outcomes:
-      - "\u20B1480,000 goes to the attacker's account. Passing the checks didn't
-        prove who was typing."
-      - Your reply goes straight to whoever controls the account - and they 'confirm'
-        it.
-      - Half the money still goes to the attacker before anyone checks.
-      - A call on the directory number and the supplier's number on file shows whether
-        the request is real - before any money or bank details change.
-  - id: H04
-    channel: 5
-    sender: Case Review
-    senderDetail: 
-    subject: Multiple Choice
-    body: After many phishing emails hit the campus, IT finds four problems. <b>Which
-      should be fixed first?</b>
-    link: 
-    correctVerdict: 0
-    scenarioContext: 
-    explanation: Fix first the problem that is <b>most likely</b> to happen and would
-      do the <b>most damage</b>. The admin password is already public and has no
-      MFA, so breaking in is easy, and that account controls everyone's email. The
-      others matter, but they are less urgent.
-    trigger: 0
-    readingSeconds: 0
-    stationId: 
-    requestedAction: 
-    linkNote: 
-    clues: []
-    inspectables: []
-    evidence: []
-    consequence:
-      kind: 4
-      alertTitle: 
-      alertBody: 
-      overlookedClue: 
-      followUp: 1
-      recheckDetails: []
-    choices:
-    - Lab PCs are one month behind on non-security feature updates
-    - The email administrator account has no MFA, and its password appears in a public
-      breach list
-    - The spam filter sometimes flags newsletters by mistake
-    - Some staff haven't attended this year's awareness seminar yet
-    correctChoice: 1
-    feedback: 'Admin account first: <b>public password + no MFA + full control</b>
-      = most likely and most harmful.'
-    curriculumRef: "Information Assurance in Security 1 (BIT1101) \u2014 Weeks 13\u201314:
-      Vulnerabilities and Risk Management (\"conduct a basic risk assessment\")"
-    hint: Look for the problem an attacker could use most easily that would also
-      do the most damage.
+    choices: []
+    correctChoice: 0
+    feedback: Legitimate! Real domain, expected amount, no link and no request.
+    curriculumRef: "Information Assurance in Security 1 (BIT1101) \u2014 Weeks 7\u20138:
+      Principles of Information Assurance (authentication)"
+    hint: Check the sender's domain, whether the amount makes sense, and whether
+      it asks you to do anything risky.
     activity:
       kind: 0
       title: 
@@ -817,7 +425,7 @@ MonoBehaviour:
     body: No extra records are needed in this room. Everything you need is in each
       question.
   - title: How This Room Works
-    body: '1. 6 questions arrive one at a time, in a new order each attempt.
+    body: '1. 3 questions arrive one at a time, in a new order each attempt.
 
 
       2.
@@ -833,7 +441,7 @@ MonoBehaviour:
 
 
       Goal:
-      score 730+ to unlock the next room.'
+      score 365+ to unlock the next room.'
   firstMessageDelay: 10
   delayBetweenMessages: {x: 10, y: 20}
   minimumActivityDelay: 5
@@ -853,20 +461,17 @@ MonoBehaviour:
     overtimePenaltyPerStep: 10
     maxTimePenalty: 50
     minCorrectPoints: 200
-  oneStarScore: 495
-  twoStarScore: 730
-  threeStarScore: 1500
-  minScoreToUnlockNext: 730
+  oneStarScore: 130
+  twoStarScore: 365
+  threeStarScore: 750
+  minScoreToUnlockNext: 365
   nextLevelId: level_5
   nextSceneName: Room5_MacLab
   lessons:
   - Follow the checking steps, even when someone important is rushing you.
   - Don't click "Enable Content" on unexpected attachments.
-  - Know that personal details can come from public pages and don't prove who sent
-    a message.
-  - Read what an app asks for before you click Allow.
-  - Double-check risky requests another way, even from trusted accounts.
-  - Fix risks by how likely and how harmful they are.
+  - 'Recognise a genuine bank message: right domain, expected details, no link and
+    no request.'
   learningSummary: 
   performanceHigh: Outstanding forensic work! Every conclusion was backed by the
     evidence.

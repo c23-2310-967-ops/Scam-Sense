@@ -1148,7 +1148,7 @@ public class MainMenuUI : MonoBehaviour
 
         // Footer: saved progress + offline note
         progressChip = UIKit.Text(root, "Progress", "", 22, UIKit.TextSecondary, TextAlignmentOptions.BottomLeft);
-        var offline = UIKit.Text(root, "Offline", "Offline training  ·  all messages are fictional  ·  no real links",
+        var offline = UIKit.Text(root, "Offline", "Safe training simulation  ·  all messages are fictional  ·  no real links",
                                  20, new Color(1, 1, 1, 0.55f), TextAlignmentOptions.BottomRight);
         LayoutFooter(progressChip, offline);
 

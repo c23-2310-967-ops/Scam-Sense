@@ -1,0 +1,344 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 821cbfbe2c7085b4d8a14fccd5d52e1a, type: 3}
+  m_Name: Level2_PuzzleSet
+  m_EditorClassIdentifier: 
+  levelId: level_2
+  summary: Dana is out sick. Search Dana's desk area for evidence, open the filing
+    cabinet, and work out Dana's weak password.
+  introTip: You're covering for Dana, who is out sick. Dana's computer is locked.
+    Search the office for evidence (E), and check your Notebook (N).
+  items:
+  - id: cabinet_key
+    displayName: filing-cabinet key
+    description: Tagged "Cabinet 2".
+    icon: {fileID: 0}
+  elements:
+  - id: wall_clock
+    kind: 0
+    displayName: wall clock
+    prompt: 
+    flavourText: 9:40. Dana usually starts at 8:00.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: bookshelf
+    kind: 0
+    displayName: shelf
+    prompt: 
+    flavourText: 'Binders: "Security Awareness", "Privacy Basics", "Incident Reports".'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: dana_jacket
+    kind: 1
+    displayName: Dana's jacket
+    prompt: Check the jacket pockets
+    flavourText: 'Dana left a jacket on the coat stand. In the pocket: a small key
+      tagged "Cabinet 2".'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 0
+      id: cabinet_key
+      title: 
+      body: 
+    hints:
+    - 
+    - People leave things in their pockets.
+    - Check the pockets of Dana's jacket on the coat stand.
+  - id: filing_cabinet
+    kind: 1
+    displayName: filing cabinet
+    prompt: 
+    flavourText: 
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 1
+      itemId: cabinet_key
+      consumeItem: 1
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: ticket_log
+      title: IT help-desk log
+      body: '<b>09:14</b>   You asked NovaCloud for a password reset ("Forgot password").
+
+        <b>09:20</b>  
+        Dana''s account: 3 failed sign-ins from an unknown device.
+
+
+        Trusted
+        domain for NovaCloud: <b>novacloud.example</b>'
+    - type: 1
+      id: ticket_log_read
+      title: 
+      body: 
+    hints:
+    - 
+    - A tagged key belongs to a numbered cabinet.
+    - Use the key from Dana's jacket on the middle filing cabinet (east wall).
+  - id: cat_photo
+    kind: 3
+    displayName: photo on Dana's desk
+    prompt: 
+    flavourText: A grey cat in a box. The frame says <b>"Mochi"</b>.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: wall_calendar
+    kind: 3
+    displayName: wall calendar
+    prompt: 
+    flavourText: 'Dana circled a date: <b>"Mochi''s adoption day - 2019!"</b>'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: dana_computer
+    kind: 4
+    displayName: Dana's computer
+    prompt: 
+    flavourText: It worked. A pet's name plus a year is easy to guess for anyone
+      who sees the desk.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 3
+      itemId: 
+      consumeItem: 0
+      secretId: dana_password
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 1
+      id: computer_unlocked
+      title: 
+      body: 
+    - type: 3
+      id: weak_password
+      title: Lesson
+      body: 'Dana''s password was a pet''s name and a year: easy to guess. Strong
+        passwords are long and not about you.'
+    hints:
+    - 
+    - People often use a pet's name and a year.
+    - 'The cat''s name is on the photo on the desk; the year is on the wall calendar.
+      Type them together: name then year.'
+  - id: printer_cabinet
+    kind: 3
+    displayName: printer tray
+    prompt: 
+    flavourText: 'The last printout is an office notice: "Dana is out sick today.
+      Please check Dana''s desk for anything urgent."'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: office_notice
+      title: Office notice
+      body: Dana is out sick today. You are covering Dana's desk and messages.
+    hints:
+    - 
+    - 
+    - 
+  - id: waste_bin
+    kind: 3
+    displayName: bin
+    prompt: Look in the bin
+    flavourText: A torn mall raffle form. Dana stopped filling it in halfway and
+      threw it away.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: raffle_form
+      title: Torn raffle form
+      body: A mall raffle form. Dana stopped halfway through and tore it up.
+    hints:
+    - 
+    - 
+    - 
+  - id: comms_desk
+    kind: 3
+    displayName: your to-do list
+    prompt: Read the to-do list on the side desk
+    flavourText: 'Your own to-do list: "DONE: GCash ID verification (in the app,
+      last year).  DONE: NovaCloud password reset request (this morning)."'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: todo
+      title: Your to-do list
+      body: 'GCash ID verification: done in the app last year.
+
+        NovaCloud
+        password: reset requested this morning.'
+    hints:
+    - 
+    - 
+    - 
+  secrets:
+  - id: dana_password
+    displayName: Dana's password
+    value: Mochi2019
+    randomizePerAttempt: 0
+    length: 9
+    charset: 
+    fragments:
+    - index: -1
+      elementId: cat_photo
+      label: 
+      text: Dana's cat is called <b>Mochi</b>.
+    - index: -1
+      elementId: wall_calendar
+      label: 
+      text: Mochi was adopted in <b>2019</b>.
+  gates:
+  - questionId: E09
+    requires:
+    - type: 1
+      id: computer_unlocked
+    arrival: 1
+    arrivalNote: Dana's computer is unlocked. Something is happening on the screen.
+  - questionId: M01
+    requires:
+    - type: 1
+      id: computer_unlocked
+    - type: 1
+      id: ticket_log_read
+    arrival: 1
+    arrivalNote: 
+  objectives:
+  - id: find_key
+    text: Find the key to Dana's filing cabinet.
+    completeWhen:
+    - type: 0
+      id: cabinet_key
+    focusElements:
+    - dana_jacket
+  - id: open_cabinet
+    text: Open the filing cabinet.
+    completeWhen:
+    - type: 2
+      id: filing_cabinet
+    focusElements:
+    - filing_cabinet
+  - id: unlock_computer
+    text: Work out Dana's password from the desk.
+    completeWhen:
+    - type: 1
+      id: computer_unlocked
+    focusElements:
+    - cat_photo
+    - wall_calendar
+    - dana_computer
+  hints:
+    subtleSeconds: 35
+    nudgeSeconds: 70
+    allowSkip: 1
+    skipAfterSeconds: 40

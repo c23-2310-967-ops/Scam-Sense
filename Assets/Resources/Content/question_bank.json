@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "contentVersion": "2026-11-28.1",
+    "contentVersion": "2026-11-30.1",
     "source": "Migrated from Assets/Editor/CurriculumQuestions.json (Docs/Curriculum_Question_Bank.md), the level assets and the Level 3-5 content builders",
     "categories": [
         "Phishing",
@@ -18,9 +18,9 @@
     "levels": [
         {
             "levelId": "level_1",
-            "intro": "In this room: a fake delivery text, a phishing email, and two real emails that are safe.",
+            "intro": "In this room: a fake delivery text, a fake school-mailbox warning, and a real email that is safe.",
             "briefingTitle": "WELCOME, INVESTIGATOR",
-            "briefing": "You just joined the Cybercrime Investigation Unit. Your job: catch fake texts, emails and posts before they steal money, passwords or personal details.\n\nThis is your training case. A guide will walk you through your first question.",
+            "briefing": "Welcome to the Cybercrime Unit! Your job: spot fake texts and emails.\nA guide will help you with the first question.",
             "objectives": [
                 "Follow the guide on your first question.",
                 "Answer all {count} questions.",
@@ -28,14 +28,12 @@
             ],
             "caseNotes": [
                 "You have not ordered anything this month.",
-                "You reserved a book at Riverside Public Library on Monday.",
-                "You signed up for Saturday's park clean-up. Sam is the volunteer team's organiser."
+                "You reserved a book at Riverside Public Library on Monday."
             ],
             "lessons": [
                 "Spot a fake delivery text: unexpected, rushed, a small fee and a strange link.",
                 "Name phishing and spot a fake look-alike address.",
-                "Recognise a real notice: it matches something you did, gives you time and asks for nothing secret.",
-                "Know that not every message is a scam: a real one from someone you know just shares details."
+                "Recognise a real notice: it matches something you did, gives you time and asks for nothing secret."
             ],
             "learningSummary": "",
             "tutorial": true,
@@ -44,7 +42,7 @@
         },
         {
             "levelId": "level_2",
-            "intro": "In this room: protecting your personal data and accounts, fake virus pop-ups, what to do after a scam, and a message that is real.",
+            "intro": "In this room: a fake virus pop-up, a fake GCash verification text, and a real password-reset email.",
             "briefingTitle": "",
             "briefing": "",
             "objectives": [],
@@ -53,12 +51,9 @@
                 "One minute before this email arrived, you clicked \"Forgot password\" on NovaCloud yourself. Trusted domain (case files): novacloud.example"
             ],
             "lessons": [
-                "Share personal data only when it's really needed and the reason is explained.",
-                "Protect first the account that unlocks all the others.",
                 "Know where real security alerts come from.",
-                "Save proof before doing anything else.",
                 "Real messages exist too: check the facts before calling something a scam.",
-                "Find the real website in a link by reading right to left."
+                "Spot fake e-wallet texts that use threats and look-alike links."
             ],
             "learningSummary": "",
             "tutorial": false,
@@ -215,7 +210,7 @@
         },
         {
             "levelId": "level_3",
-            "intro": "In this room: what the padlock means, impostors asking for money, owning up to a mistake, second login checks, fake Wi-Fi and fake bank texts.",
+            "intro": "In this room: a fake bank text, a \"family member\" asking for money, and a caller who wants your OTP.",
             "briefingTitle": "",
             "briefing": "",
             "objectives": [],
@@ -223,12 +218,9 @@
                 "Trusted domain (case files): examplebank.example"
             ],
             "lessons": [
-                "Know that a padlock doesn't mean a site is real.",
                 "Spot scams that use feelings and rush you, and check through a number you know.",
-                "Report a security mistake quickly and honestly.",
-                "Pick the protection that fits the problem.",
-                "Spot fake Wi-Fi hotspots, and know what a VPN can't do.",
-                "Know that the name on your phone doesn't prove who sent a text."
+                "Know that the name on your phone doesn't prove who sent a text.",
+                "Never share an OTP, PIN or CVV, even with someone who says they are from your bank."
             ],
             "learningSummary": "",
             "tutorial": false,
@@ -385,7 +377,7 @@
         },
         {
             "levelId": "level_4",
-            "intro": "In this room: pressure from 'important' people, booby-trapped files, emails written just for you, risky app permissions and which risk to fix first.",
+            "intro": "In this room: a caller pretending to be the dean, a booby-trapped file, and a real credit card statement.",
             "briefingTitle": "",
             "briefing": "",
             "objectives": [],
@@ -393,10 +385,7 @@
             "lessons": [
                 "Follow the checking steps, even when someone important is rushing you.",
                 "Don't click \"Enable Content\" on unexpected attachments.",
-                "Know that personal details can come from public pages and don't prove who sent a message.",
-                "Read what an app asks for before you click Allow.",
-                "Double-check risky requests another way, even from trusted accounts.",
-                "Fix risks by how likely and how harmful they are."
+                "Recognise a genuine bank message: right domain, expected details, no link and no request."
             ],
             "learningSummary": "",
             "tutorial": false,
@@ -504,7 +493,7 @@
         },
         {
             "levelId": "level_5",
-            "intro": "In this room: keeping evidence safe, the hidden checks inside an email, identity-theft forms, ransomware, fake QR codes and the right way to report.",
+            "intro": "In this room: an identity-theft scholarship form, a fake canteen QR code, and what to do when GCash money is stolen.",
             "briefingTitle": "",
             "briefing": "",
             "objectives": [],
@@ -513,12 +502,9 @@
                 "The canteen's \"Scan to pay with PayLite\" poster looks normal, but up close the QR code is a sticker placed on top of the printed one."
             ],
             "lessons": [
-                "Keep evidence complete, unchanged and recorded.",
-                "Trust an email's hidden checks, not just what it shows.",
                 "Tell a normal data request from identity theft.",
-                "Know the first steps: stop the spread, keep the evidence, report.",
                 "Treat QR codes like links, and look for stickers placed on top.",
-                "Report wrongdoing without causing more harm."
+                "Respond to an unauthorised e-wallet transfer: report through official channels and secure the account."
             ],
             "learningSummary": "",
             "tutorial": false,
@@ -984,7 +970,7 @@
         },
         {
             "questionId": "L02",
-            "levelId": "level_1",
+            "levelId": "",
             "order": 40,
             "isActive": true,
             "category": "Phishing",
@@ -1089,11 +1075,11 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_1 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "E07",
-            "levelId": "level_2",
+            "levelId": "",
             "order": 10,
             "isActive": true,
             "category": "Data Privacy",
@@ -1270,11 +1256,11 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_2 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "E08",
-            "levelId": "level_2",
+            "levelId": "",
             "order": 20,
             "isActive": true,
             "category": "Account Security",
@@ -1324,7 +1310,7 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_2 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "E09",
@@ -1447,7 +1433,7 @@
         },
         {
             "questionId": "E10",
-            "levelId": "level_2",
+            "levelId": "",
             "order": 40,
             "isActive": true,
             "category": "Online Scams",
@@ -1587,7 +1573,7 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_2 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "M01",
@@ -1700,7 +1686,7 @@
         },
         {
             "questionId": "M02",
-            "levelId": "level_2",
+            "levelId": "",
             "order": 60,
             "isActive": true,
             "category": "Fake Websites",
@@ -1833,11 +1819,11 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_2 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "M03",
-            "levelId": "level_3",
+            "levelId": "",
             "order": 10,
             "isActive": true,
             "category": "Fake Websites",
@@ -1966,7 +1952,7 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_3 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "M04",
@@ -2125,7 +2111,7 @@
         },
         {
             "questionId": "M05",
-            "levelId": "level_3",
+            "levelId": "",
             "order": 30,
             "isActive": true,
             "category": "Incident Response",
@@ -2265,11 +2251,11 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_3 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "M06",
-            "levelId": "level_3",
+            "levelId": "",
             "order": 40,
             "isActive": true,
             "category": "Account Security",
@@ -2319,11 +2305,11 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_3 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "M07",
-            "levelId": "level_3",
+            "levelId": "",
             "order": 50,
             "isActive": true,
             "category": "Network Security",
@@ -2457,7 +2443,7 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_3 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "M08",
@@ -2857,7 +2843,7 @@
         },
         {
             "questionId": "H01",
-            "levelId": "level_4",
+            "levelId": "",
             "order": 30,
             "isActive": true,
             "category": "Phishing",
@@ -3018,11 +3004,11 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_4 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "H02",
-            "levelId": "level_4",
+            "levelId": "",
             "order": 40,
             "isActive": true,
             "category": "Phishing",
@@ -3200,11 +3186,11 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_4 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "H03",
-            "levelId": "level_4",
+            "levelId": "",
             "order": 50,
             "isActive": true,
             "category": "Phishing",
@@ -3354,11 +3340,11 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_4 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "H04",
-            "levelId": "level_4",
+            "levelId": "",
             "order": 60,
             "isActive": true,
             "category": "Incident Response",
@@ -3408,11 +3394,11 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_4 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "H05",
-            "levelId": "level_5",
+            "levelId": "",
             "order": 10,
             "isActive": true,
             "category": "Incident Response",
@@ -3574,11 +3560,11 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_5 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "H06",
-            "levelId": "level_5",
+            "levelId": "",
             "order": 20,
             "isActive": true,
             "category": "Phishing",
@@ -3749,7 +3735,7 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_5 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "H07",
@@ -3888,7 +3874,7 @@
         },
         {
             "questionId": "H08",
-            "levelId": "level_5",
+            "levelId": "",
             "order": 40,
             "isActive": true,
             "category": "Malware",
@@ -4060,7 +4046,7 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_5 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "H09",
@@ -4163,7 +4149,7 @@
         },
         {
             "questionId": "H10",
-            "levelId": "level_5",
+            "levelId": "",
             "order": 60,
             "isActive": true,
             "category": "Incident Response",
@@ -4325,7 +4311,7 @@
                 "followUp": "",
                 "recheckClues": []
             },
-            "notes": ""
+            "notes": "Moved from level_5 to reserve 2026-11-29 (3 questions per room)."
         },
         {
             "questionId": "E01",
@@ -6338,6 +6324,629 @@
                 "recheckClues": []
             },
             "notes": "Pre-curriculum message from the old level_5 content builder. Inactive: review it before turning it on."
+        },
+        {
+            "questionId": "GC1",
+            "levelId": "level_2",
+            "order": 70,
+            "isActive": true,
+            "category": "Smishing",
+            "difficulty": "Easy",
+            "questionType": "Scam or Legitimate",
+            "messageType": "SMS",
+            "sender": "+63 966 214 7730",
+            "senderDetail": "Not in your contacts",
+            "subject": "",
+            "message": "GCash: Your account is TEMPORARILY RESTRICTED due to incomplete verification. Verify within 24 hours to avoid permanent deactivation:",
+            "link": "gcash-verify-account.example/kyc",
+            "scenarioContext": "You use GCash every week. You finished its ID verification in the app last year.",
+            "isScam": true,
+            "choices": [],
+            "correctChoice": 0,
+            "explanation": "GCash doesn't send links by text to \"verify\" your account. A random mobile number, a 24-hour threat and a look-alike link (<b>gcash-verify-account.example</b>) are the signs. Open the GCash app yourself to check, and never type your MPIN or OTP on a web page.",
+            "feedback": "Scam! A random number + a deadline + a link = a fake GCash text. <b>Check inside the app.</b>",
+            "hint": "Who sent it, how fast does it want you to act, and where does the link go?",
+            "learningObjective": "Spot fake e-wallet texts that use threats and look-alike links.",
+            "curriculumRef": "Cyber Forensics (BIT2226) — Mobile Device Forensics",
+            "trigger": "",
+            "readingSeconds": 0.0,
+            "stationId": "",
+            "requestedAction": "",
+            "linkNote": "",
+            "detailNotes": [],
+            "clues": [
+                {
+                    "id": "sender",
+                    "field": "Sender",
+                    "match": "",
+                    "label": "Sender",
+                    "finding": "A random mobile number, not GCash's official sender name.",
+                    "linkAddress": "",
+                    "indicatorId": "sender",
+                    "part": ""
+                },
+                {
+                    "id": "deadline",
+                    "field": "Body",
+                    "match": "within 24 hours",
+                    "label": "Deadline",
+                    "finding": "A short deadline pushes you to act before you check.",
+                    "linkAddress": "",
+                    "indicatorId": "urgent",
+                    "part": ""
+                },
+                {
+                    "id": "threat",
+                    "field": "Body",
+                    "match": "permanent deactivation",
+                    "label": "Threat",
+                    "finding": "Fear of losing your account is the hook.",
+                    "linkAddress": "",
+                    "indicatorId": "urgent",
+                    "part": ""
+                },
+                {
+                    "id": "link",
+                    "field": "Link",
+                    "match": "",
+                    "label": "Link",
+                    "finding": "gcash-verify-account.example is not GCash. Real checks happen inside the app.",
+                    "linkAddress": "gcash-verify-account.example/kyc",
+                    "indicatorId": "domain",
+                    "part": ""
+                }
+            ],
+            "indicators": [
+                {
+                    "id": "sender",
+                    "title": "Unknown sender",
+                    "whyItMatters": "Real GCash texts come from GCash's official sender.",
+                    "isKeyClue": true
+                },
+                {
+                    "id": "urgent",
+                    "title": "Threat and deadline",
+                    "whyItMatters": "Pressure stops you from checking.",
+                    "isKeyClue": true
+                },
+                {
+                    "id": "domain",
+                    "title": "Look-alike link",
+                    "whyItMatters": "Verify only inside the official app.",
+                    "isKeyClue": true
+                }
+            ],
+            "activity": {
+                "kind": "",
+                "title": "",
+                "instruction": "",
+                "items": [],
+                "minClues": 1,
+                "outcomes": []
+            },
+            "consequence": {
+                "kind": "",
+                "alertTitle": "",
+                "alertBody": "",
+                "overlookedClue": "",
+                "followUp": "",
+                "recheckClues": []
+            },
+            "notes": ""
+        },
+        {
+            "questionId": "CC1",
+            "levelId": "",
+            "order": 80,
+            "isActive": true,
+            "category": "Smishing",
+            "difficulty": "Easy",
+            "questionType": "Scam or Legitimate",
+            "messageType": "SMS",
+            "sender": "+63 917 830 5521",
+            "senderDetail": "Not in your contacts",
+            "subject": "",
+            "message": "[CARD ALERT] Your credit card ending 4821 was charged ₱18,450.00 at ONLINESHOP-PH. If this was NOT you, cancel within 30 minutes:",
+            "link": "card-dispute-ph.example/cancel",
+            "scenarioContext": "Your parent gave you a supplementary credit card ending 4821. You haven't used it this week.",
+            "isScam": true,
+            "choices": [],
+            "correctChoice": 0,
+            "explanation": "A big, scary charge makes you panic and tap the link. Real card alerts come from your bank's official sender, and to dispute a charge you call the number <b>printed on the back of your card</b>, not a link from a random number. The fake page would ask for your card number, CVV and OTP.",
+            "feedback": "Scam! Panic + a 30-minute deadline + a link. <b>Call the number on the back of the card</b> instead.",
+            "hint": "If you were worried about a charge, how would you contact the bank safely?",
+            "learningObjective": "Handle a worrying card alert by contacting the bank through a number you trust.",
+            "curriculumRef": "Cyber Forensics (BIT2226) — Mobile Device Forensics",
+            "trigger": "",
+            "readingSeconds": 0.0,
+            "stationId": "",
+            "requestedAction": "",
+            "linkNote": "",
+            "detailNotes": [],
+            "clues": [
+                {
+                    "id": "sender",
+                    "field": "Sender",
+                    "match": "",
+                    "label": "Sender",
+                    "finding": "A random mobile number, not your bank's official sender name.",
+                    "linkAddress": "",
+                    "indicatorId": "sender",
+                    "part": ""
+                },
+                {
+                    "id": "amount",
+                    "field": "Body",
+                    "match": "₱18,450.00",
+                    "label": "Scary amount",
+                    "finding": "A large charge you didn't make is meant to make you panic.",
+                    "linkAddress": "",
+                    "indicatorId": "urgent",
+                    "part": ""
+                },
+                {
+                    "id": "deadline",
+                    "field": "Body",
+                    "match": "within 30 minutes",
+                    "label": "Deadline",
+                    "finding": "30 minutes leaves no time to call the bank and check.",
+                    "linkAddress": "",
+                    "indicatorId": "urgent",
+                    "part": ""
+                },
+                {
+                    "id": "link",
+                    "field": "Link",
+                    "match": "",
+                    "label": "Link",
+                    "finding": "card-dispute-ph.example is not a bank. It is a page made to collect card details.",
+                    "linkAddress": "card-dispute-ph.example/cancel",
+                    "indicatorId": "domain",
+                    "part": ""
+                }
+            ],
+            "indicators": [
+                {
+                    "id": "sender",
+                    "title": "Unknown sender",
+                    "whyItMatters": "Banks use their official sender name.",
+                    "isKeyClue": true
+                },
+                {
+                    "id": "urgent",
+                    "title": "Panic and deadline",
+                    "whyItMatters": "Fear plus a timer stops you checking.",
+                    "isKeyClue": true
+                },
+                {
+                    "id": "domain",
+                    "title": "Link to a fake page",
+                    "whyItMatters": "Dispute charges by calling the number on the card.",
+                    "isKeyClue": true
+                }
+            ],
+            "activity": {
+                "kind": "",
+                "title": "",
+                "instruction": "",
+                "items": [],
+                "minClues": 1,
+                "outcomes": []
+            },
+            "consequence": {
+                "kind": "",
+                "alertTitle": "",
+                "alertBody": "",
+                "overlookedClue": "",
+                "followUp": "",
+                "recheckClues": []
+            },
+            "notes": "Moved from level_2 to reserve 2026-11-29 (3 questions per room)."
+        },
+        {
+            "questionId": "CC2",
+            "levelId": "level_3",
+            "order": 70,
+            "isActive": true,
+            "category": "Vishing",
+            "difficulty": "Medium",
+            "questionType": "What Should You Do?",
+            "messageType": "Question",
+            "sender": "Case Review",
+            "senderDetail": "",
+            "subject": "What Should You Do?",
+            "message": "<b>A phone call:</b> \"Good afternoon, this is the Fraud Department of your bank. We see a suspicious ₱25,000 purchase on your card ending 4821. To block it, please read me the 6-digit OTP we just sent to your phone.\" The caller already knows your full name. <b>What should you do?</b>",
+            "link": "",
+            "scenarioContext": "",
+            "isScam": true,
+            "choices": [
+                "Read the OTP so they can block the purchase",
+                "Hang up and call the number printed on the back of your card",
+                "Give your card's CVV instead of the OTP",
+                "Ask them to email you the request first"
+            ],
+            "correctChoice": 1,
+            "explanation": "An OTP is a one-time key: whoever has it can <b>approve</b> a payment, not block one. Real bank staff never ask for your OTP, PIN or CVV. Knowing your name proves nothing, because leaked personal data is easy to buy. Hang up and call the official number on your card.",
+            "feedback": "Hang up! No real bank asks for your OTP. <b>Call the number on the back of your card.</b>",
+            "hint": "What does an OTP actually let someone do? How can you reach the real bank?",
+            "learningObjective": "Never share an OTP, PIN or CVV, even with someone who says they are from your bank.",
+            "curriculumRef": "Computer Security (BIT1225) — Authentication and Access Control",
+            "trigger": "",
+            "readingSeconds": 0.0,
+            "stationId": "",
+            "requestedAction": "",
+            "linkNote": "",
+            "detailNotes": [],
+            "clues": [
+                {
+                    "id": "otp",
+                    "field": "Body",
+                    "match": "read me the 6-digit OTP",
+                    "label": "The request",
+                    "finding": "An OTP approves payments. Anyone who asks for it wants to use it.",
+                    "linkAddress": "",
+                    "indicatorId": "otp",
+                    "part": ""
+                },
+                {
+                    "id": "name",
+                    "field": "Body",
+                    "match": "already knows your full name",
+                    "label": "Knows your name",
+                    "finding": "Scammers buy leaked data. Knowing your name proves nothing.",
+                    "linkAddress": "",
+                    "indicatorId": "trust",
+                    "part": ""
+                },
+                {
+                    "id": "fear",
+                    "field": "Body",
+                    "match": "suspicious ₱25,000 purchase",
+                    "label": "Scary purchase",
+                    "finding": "Fear of losing money makes you obey quickly.",
+                    "linkAddress": "",
+                    "indicatorId": "fear",
+                    "part": ""
+                }
+            ],
+            "indicators": [
+                {
+                    "id": "otp",
+                    "title": "Asks for your OTP",
+                    "whyItMatters": "Banks never ask for it.",
+                    "isKeyClue": true
+                },
+                {
+                    "id": "trust",
+                    "title": "Uses personal details to seem real",
+                    "whyItMatters": "Leaked data is cheap.",
+                    "isKeyClue": true
+                },
+                {
+                    "id": "fear",
+                    "title": "Creates panic",
+                    "whyItMatters": "Panic skips checking.",
+                    "isKeyClue": true
+                }
+            ],
+            "activity": {
+                "kind": "",
+                "title": "",
+                "instruction": "",
+                "items": [],
+                "minClues": 1,
+                "outcomes": []
+            },
+            "consequence": {
+                "kind": "",
+                "alertTitle": "",
+                "alertBody": "",
+                "overlookedClue": "",
+                "followUp": "",
+                "recheckClues": []
+            },
+            "notes": ""
+        },
+        {
+            "questionId": "GC2",
+            "levelId": "",
+            "order": 80,
+            "isActive": true,
+            "category": "Online Scams",
+            "difficulty": "Medium",
+            "questionType": "What Should You Do?",
+            "messageType": "Question",
+            "sender": "Case Review",
+            "senderDetail": "",
+            "subject": "What Should You Do?",
+            "message": "<b>A text from an unknown number:</b> \"You have received ₱2,500.00 from J. DELA CRUZ. Ref No. 7012 3345.\" A minute later: \"Hala sorry po, napadala ko sa maling number! Pakibalik po sa 0917 555 0123, pambayad ko po sa ospital.\" <b>What should you do first?</b>\n<i>In English: \"Oh no, sorry, I sent it to the wrong number! Please send it back to 0917 555 0123, it's for my hospital bill.\"</i>",
+            "link": "",
+            "scenarioContext": "",
+            "isScam": true,
+            "choices": [
+                "Send ₱2,500 back to the number in the text right away",
+                "Open the GCash app and check your real transaction history before doing anything",
+                "Keep the money and block the number",
+                "Send back half of it to be fair"
+            ],
+            "correctChoice": 1,
+            "explanation": "The \"You have received\" text came from an ordinary mobile number, so it can be fake. Check your real balance and history <b>inside the GCash app</b>. If nothing arrived, it's a scam: don't send anything, and report the number. If money really did arrive by mistake, let GCash return it through the app's Help Center, not a stranger's request.",
+            "feedback": "Check first! Your <b>real history in the app</b> shows whether any money arrived.",
+            "hint": "Did the money really arrive? Where can you check that for sure?",
+            "learningObjective": "Check e-wallet notifications inside the official app before sending money.",
+            "curriculumRef": "Information Assurance in Security 1 (BIT1101) — Weeks 10–11: Cybersecurity Threats and Attack Landscape",
+            "trigger": "",
+            "readingSeconds": 0.0,
+            "stationId": "",
+            "requestedAction": "",
+            "linkNote": "",
+            "detailNotes": [],
+            "clues": [
+                {
+                    "id": "notice",
+                    "field": "Body",
+                    "match": "You have received ₱2,500.00",
+                    "label": "\"You have received\"",
+                    "finding": "Anyone can type a text that looks like a GCash notification.",
+                    "linkAddress": "",
+                    "indicatorId": "fake",
+                    "part": ""
+                },
+                {
+                    "id": "return",
+                    "field": "Body",
+                    "match": "Pakibalik po sa 0917 555 0123",
+                    "label": "Send it to another number",
+                    "finding": "The \"return\" goes to a different number from the one that sent the money.",
+                    "linkAddress": "",
+                    "indicatorId": "return",
+                    "part": ""
+                },
+                {
+                    "id": "pity",
+                    "field": "Body",
+                    "match": "pambayad ko po sa ospital",
+                    "label": "Sad story",
+                    "finding": "A hospital bill makes you feel guilty and rush.",
+                    "linkAddress": "",
+                    "indicatorId": "pity",
+                    "part": ""
+                }
+            ],
+            "indicators": [
+                {
+                    "id": "fake",
+                    "title": "Notification from a normal number",
+                    "whyItMatters": "Real alerts are in the app.",
+                    "isKeyClue": true
+                },
+                {
+                    "id": "return",
+                    "title": "Return to a different number",
+                    "whyItMatters": "That is the scammer's account.",
+                    "isKeyClue": true
+                },
+                {
+                    "id": "pity",
+                    "title": "Emotional story",
+                    "whyItMatters": "Guilt makes you hurry.",
+                    "isKeyClue": true
+                }
+            ],
+            "activity": {
+                "kind": "",
+                "title": "",
+                "instruction": "",
+                "items": [],
+                "minClues": 1,
+                "outcomes": []
+            },
+            "consequence": {
+                "kind": "",
+                "alertTitle": "",
+                "alertBody": "",
+                "overlookedClue": "",
+                "followUp": "",
+                "recheckClues": []
+            },
+            "notes": "Moved from level_3 to reserve 2026-11-29 (3 questions per room)."
+        },
+        {
+            "questionId": "CC3",
+            "levelId": "level_4",
+            "order": 70,
+            "isActive": true,
+            "category": "Phishing",
+            "difficulty": "Hard",
+            "questionType": "Scam or Legitimate",
+            "messageType": "Email",
+            "sender": "Card Services",
+            "senderDetail": "statements@cards.yourbank.example",
+            "subject": "Your November credit card statement is ready",
+            "message": "Good day! Your statement for the card ending 4821 is ready. Total amount due: ₱3,215.40, due on December 20. To view it, open your bank's app or type the bank's web address yourself. We will never ask for your PIN, OTP or CVV by email, text or phone.",
+            "link": "",
+            "scenarioContext": "Your bank's real domain is yourbank.example. Statements usually arrive in the second week of the month, and ₱3,215.40 matches what you spent.",
+            "isScam": false,
+            "choices": [],
+            "correctChoice": 0,
+            "explanation": "This one is real. It comes from the bank's own domain (<b>cards.yourbank.example</b>), the amount matches your spending, it has no link or attachment, and it doesn't ask you for anything. It even tells you to open the app yourself. Real messages give information; scams demand action.",
+            "feedback": "Legitimate! Real domain, expected amount, no link and no request.",
+            "hint": "Check the sender's domain, whether the amount makes sense, and whether it asks you to do anything risky.",
+            "learningObjective": "Recognise a genuine bank message: right domain, expected details, no link and no request.",
+            "curriculumRef": "Information Assurance in Security 1 (BIT1101) — Weeks 7–8: Principles of Information Assurance (authentication)",
+            "trigger": "",
+            "readingSeconds": 0.0,
+            "stationId": "",
+            "requestedAction": "",
+            "linkNote": "",
+            "detailNotes": [],
+            "clues": [
+                {
+                    "id": "domain",
+                    "field": "SenderDetail",
+                    "match": "",
+                    "label": "Sender address",
+                    "finding": "cards.yourbank.example belongs to your bank's real domain.",
+                    "linkAddress": "",
+                    "indicatorId": "domain",
+                    "part": ""
+                },
+                {
+                    "id": "amount",
+                    "field": "Body",
+                    "match": "₱3,215.40",
+                    "label": "Amount",
+                    "finding": "It matches what you actually spent.",
+                    "linkAddress": "",
+                    "indicatorId": "expected",
+                    "part": ""
+                },
+                {
+                    "id": "nolink",
+                    "field": "Body",
+                    "match": "open your bank's app or type the bank's web address yourself",
+                    "label": "No link",
+                    "finding": "It sends you to the app instead of a link.",
+                    "linkAddress": "",
+                    "indicatorId": "nolink",
+                    "part": ""
+                }
+            ],
+            "indicators": [
+                {
+                    "id": "domain",
+                    "title": "Bank's real domain",
+                    "whyItMatters": "The sender matches your bank.",
+                    "isKeyClue": true
+                },
+                {
+                    "id": "expected",
+                    "title": "Expected details",
+                    "whyItMatters": "The amount and timing make sense.",
+                    "isKeyClue": true
+                },
+                {
+                    "id": "nolink",
+                    "title": "No link, no request",
+                    "whyItMatters": "Nothing to click or give away.",
+                    "isKeyClue": true
+                }
+            ],
+            "activity": {
+                "kind": "",
+                "title": "",
+                "instruction": "",
+                "items": [],
+                "minClues": 1,
+                "outcomes": []
+            },
+            "consequence": {
+                "kind": "",
+                "alertTitle": "",
+                "alertBody": "",
+                "overlookedClue": "",
+                "followUp": "",
+                "recheckClues": []
+            },
+            "notes": ""
+        },
+        {
+            "questionId": "GC3",
+            "levelId": "level_5",
+            "order": 70,
+            "isActive": true,
+            "category": "Incident Response",
+            "difficulty": "Hard",
+            "questionType": "What Should You Do?",
+            "messageType": "Question",
+            "sender": "Case Review",
+            "senderDetail": "",
+            "subject": "What Should You Do?",
+            "message": "You open GCash and see <b>₱4,800 sent to a number you don't know</b>, one hour ago. You didn't send it. Earlier today you typed your MPIN on a \"GCash rewards\" page you found on social media. <b>What should you do first?</b>",
+            "link": "",
+            "scenarioContext": "",
+            "isScam": true,
+            "choices": [
+                "Report it right away through the GCash app's Help Center and change your MPIN",
+                "Post the unknown number on Facebook to warn others",
+                "Text the unknown number and ask for your money back",
+                "Wait a day to see if the money comes back"
+            ],
+            "correctChoice": 0,
+            "explanation": "Act fast through official channels: report the unauthorised transfer in the <b>GCash app's Help Center</b> (or the official hotline) so they can try to stop the money, and change your MPIN because it was stolen. Keep screenshots as evidence and report to the police or NBI cybercrime units. Messaging the scammer or waiting only wastes time.",
+            "feedback": "Report it now and change your MPIN. <b>Speed matters</b> when money is stolen.",
+            "hint": "Who can actually stop or trace the money, and what was stolen that you need to change?",
+            "learningObjective": "Respond to an unauthorised e-wallet transfer: report through official channels and secure the account.",
+            "curriculumRef": "Computer Security (BIT1225) — Incident Response and Forensics",
+            "trigger": "",
+            "readingSeconds": 0.0,
+            "stationId": "",
+            "requestedAction": "",
+            "linkNote": "",
+            "detailNotes": [],
+            "clues": [
+                {
+                    "id": "mpin",
+                    "field": "Body",
+                    "match": "typed your MPIN",
+                    "label": "What leaked",
+                    "finding": "Your MPIN was typed on a fake page, so someone else can use your account.",
+                    "linkAddress": "",
+                    "indicatorId": "mpin",
+                    "part": ""
+                },
+                {
+                    "id": "unknown",
+                    "field": "Body",
+                    "match": "sent to a number you don't know",
+                    "label": "The transfer",
+                    "finding": "An unauthorised transfer needs reporting to GCash straight away.",
+                    "linkAddress": "",
+                    "indicatorId": "report",
+                    "part": ""
+                },
+                {
+                    "id": "rewards",
+                    "field": "Body",
+                    "match": "\"GCash rewards\" page",
+                    "label": "How it happened",
+                    "finding": "Fake promo pages on social media collect MPINs.",
+                    "linkAddress": "",
+                    "indicatorId": "mpin",
+                    "part": ""
+                }
+            ],
+            "indicators": [
+                {
+                    "id": "mpin",
+                    "title": "Your MPIN was stolen",
+                    "whyItMatters": "Change it right away.",
+                    "isKeyClue": true
+                },
+                {
+                    "id": "report",
+                    "title": "Report through official channels",
+                    "whyItMatters": "Only GCash can try to stop the money.",
+                    "isKeyClue": true
+                }
+            ],
+            "activity": {
+                "kind": "",
+                "title": "",
+                "instruction": "",
+                "items": [],
+                "minClues": 1,
+                "outcomes": []
+            },
+            "consequence": {
+                "kind": "",
+                "alertTitle": "",
+                "alertBody": "",
+                "overlookedClue": "",
+                "followUp": "",
+                "recheckClues": []
+            },
+            "notes": ""
         }
     ]
 }

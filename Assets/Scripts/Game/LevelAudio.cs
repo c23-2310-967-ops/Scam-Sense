@@ -35,6 +35,10 @@ public class LevelAudio : MonoBehaviour
     private AudioSource sfx;
     private AudioSource ambience;
 
+    /// <summary>The SFX mixer group (room sounds such as furniture use it so Settings > Sound effects applies).</summary>
+    public AudioMixerGroup SfxGroup => sfxGroup;
+    public float SfxVolume => sfxVolume;
+
     void Awake()
     {
         sfx = gameObject.AddComponent<AudioSource>();

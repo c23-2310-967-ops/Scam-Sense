@@ -128,11 +128,11 @@ public class LevelDataTests
     }
 
     [Test]
-    public void Level1_IsAShortIntroduction_TwoScamsTwoReal()
+    public void Level1_IsAShortIntroduction_TwoScamsOneReal()
     {
         var level = Levels().Single(l => l.levelId == "level_1");
-        Assert.AreEqual(4, level.MessageCount, "Level 1 has 4 messages");
-        Assert.AreEqual(2, level.messages.Count(m => m.correctVerdict == MessageVerdict.Legitimate && !m.HasChoices), "2 legitimate messages");
+        Assert.AreEqual(3, level.MessageCount, "Level 1 has 3 messages");
+        Assert.AreEqual(1, level.messages.Count(m => m.correctVerdict == MessageVerdict.Legitimate && !m.HasChoices), "1 legitimate message");
         Assert.AreEqual(2, level.messages.Count(m => m.correctVerdict == MessageVerdict.Scam), "2 scams");
         Assert.IsTrue(level.messages.All(m => !string.IsNullOrWhiteSpace(m.explanation) && !string.IsNullOrWhiteSpace(m.feedback)), "every message explains its answer");
         Assert.IsFalse(level.inboxExtras.Any(m => m.subject != null && m.subject.Contains("desk lamp")),
@@ -140,7 +140,7 @@ public class LevelDataTests
         foreach (var l in Levels())
             Assert.AreEqual(l.lessons.Length, l.lessons.Distinct().Count(), $"{l.name}: 'What you learned' lists the same lesson twice");
         var sizes = Levels().Where(l => l.levelId != "level_1").Select(l => l.MessageCount);
-        Assert.IsTrue(sizes.All(n => n > level.MessageCount), "the introduction is the shortest room");
+        Assert.IsTrue(sizes.All(n => n >= level.MessageCount), "no room is shorter than the introduction");
     }
 
     [Test]
@@ -268,10 +268,15 @@ public class LevelDataTests
     static List<ScamMessage> CurriculumMessages() =>
         Levels().SelectMany(l => l.messages).Where(m => CurriculumIds.Contains(m.id)).ToList();
 
+    /// <summary>All 30 validated questions as the game plays them, whether they are in a room or in the reserve.</summary>
+    static List<ScamMessage> AllCurriculumMessages() =>
+        QuestionBankTools.LoadBankFile().questions.Where(q => q.isActive && CurriculumIds.Contains(q.questionId))
+            .Select(q => QuestionMapper.ToMessage(q, q.levelId == "level_1")).ToList();
+
     [Test]
     public void All30CurriculumQuestions_AreInARoomOrTheReserve_Once()
     {
-        var reserve = QuestionBankTools.LoadBankFile().questions.Where(q => q.isActive && string.IsNullOrEmpty(q.levelId)).Select(q => q.questionId);
+        var reserve = QuestionBankTools.LoadBankFile().questions.Where(q => q.isActive && string.IsNullOrEmpty(q.levelId) && CurriculumIds.Contains(q.questionId)).Select(q => q.questionId);
         var ids = CurriculumMessages().Select(m => m.id).Concat(reserve).ToList();
         CollectionAssert.AreEquivalent(CurriculumIds, ids, "a validated question is missing, or is both in a room and in the reserve");
     }
@@ -281,7 +286,7 @@ public class LevelDataTests
     {
         var problems = new List<string>();
         int count = 0;
-        foreach (var m in CurriculumMessages())
+        foreach (var m in AllCurriculumMessages())   // rooms and reserve: a reserve question can be switched back on
         {
             problems.AddRange(InvestigationSession.Validate(m).Select(p => $"{m.id}: {p}"));
             if (!m.HasActivity) continue;

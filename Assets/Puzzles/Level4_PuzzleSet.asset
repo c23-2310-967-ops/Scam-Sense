@@ -1,0 +1,299 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 821cbfbe2c7085b4d8a14fccd5d52e1a, type: 3}
+  m_Name: Level4_PuzzleSet
+  m_EditorClassIdentifier: 
+  levelId: level_4
+  summary: Handle evidence properly (stamp the custody form, open the locker), analyse
+    a USB safely, and play a voicemail.
+  introTip: 'Evidence has to be handled properly here: stamp the custody form first,
+    then open the evidence locker. E to search, N for your Notebook.'
+  items:
+  - id: stamp
+    displayName: evidence stamp
+    description: '"RECEIVED - FORENSICS LAB".'
+    icon: {fileID: 0}
+  - id: stamped_form
+    displayName: stamped custody form
+    description: Signed and stamped. The evidence locker accepts it.
+    icon: {fileID: 0}
+  - id: usb_drive
+    displayName: seized USB drive
+    description: Never plug evidence into your own computer.
+    icon: {fileID: 0}
+  elements:
+  - id: equipment_rack
+    kind: 0
+    displayName: equipment rack
+    prompt: 
+    flavourText: Imaging drives, labelled and sealed.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: evidence_stamp
+    kind: 2
+    displayName: evidence stamp
+    prompt: 
+    flavourText: 
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 0
+      id: stamp
+      title: 
+      body: 
+    hints:
+    - 
+    - 
+    - 
+  - id: custody_form
+    kind: 2
+    displayName: custody form
+    prompt: Stamp the custody form
+    flavourText: 
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 5
+      itemId: stamp
+      consumeItem: 1
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 0
+      id: stamped_form
+      title: 
+      body: 
+    - type: 3
+      id: custody
+      title: Chain of custody
+      body: Evidence is logged (who, when, where) before anyone opens it.
+    hints:
+    - 
+    - Paperwork first.
+    - Pick up the stamp on the workbench, then stamp the custody form on the light
+      table.
+  - id: evidence_locker
+    kind: 1
+    displayName: evidence locker
+    prompt: 
+    flavourText: 
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 5
+      itemId: stamped_form
+      consumeItem: 1
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 0
+      id: usb_drive
+      title: 
+      body: 
+    - type: 2
+      id: seized_items
+      title: Seized items
+      body: 'A USB drive found on a student treasurer''s desk, with a note: "Grades
+        file from the professor?"'
+    hints:
+    - 
+    - Lockers only open with the right paperwork.
+    - Hand the stamped custody form to the middle evidence locker.
+  - id: sandbox_laptop
+    kind: 4
+    displayName: analysis laptop
+    prompt: Plug the USB into the analysis laptop
+    flavourText: 'The offline analysis laptop opens the drive safely. One file stands
+      out: <b>Grades_Final.docm</b>.'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 5
+      itemId: usb_drive
+      consumeItem: 1
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - Evidence is opened on a safe, separate machine.
+    - Use the analysis laptop on the workbench with the USB from the locker.
+  - id: archive_cabinet
+    kind: 1
+    displayName: records cabinet
+    prompt: 
+    flavourText: 
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: card_records
+      title: Card account records
+      body: 'Your bank''s real domain: <b>yourbank.example</b>.
+
+        Card ending
+        4821: statements usually arrive in the second week of the month.'
+    hints:
+    - 
+    - 
+    - 
+  - id: staff_directory
+    kind: 3
+    displayName: staff directory
+    prompt: 
+    flavourText: 'Lab phone extensions. Next to "Voicemail" someone wrote: <b>ext.
+      {secret:voicemail_ext}</b>.'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - Phones need a number.
+    - Read the staff directory by the door.
+  - id: lab_phone
+    kind: 4
+    displayName: lab desk phone
+    prompt: 
+    flavourText: 
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 2
+      itemId: 
+      consumeItem: 0
+      secretId: voicemail_ext
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: voicemail
+      title: Voicemail transcript
+      body: '"Hi, this is the help desk. A caller said he was Dean Reyes and needed
+        his password reset in five minutes. He was in a hurry. Please follow up."'
+    hints:
+    - 
+    - A voicemail is waiting on the lab phone.
+    - Dial the voicemail extension from the staff directory on the lab phone (light
+      table).
+  secrets:
+  - id: voicemail_ext
+    displayName: Voicemail extension
+    value: 
+    randomizePerAttempt: 1
+    length: 3
+    charset: 123456789
+    fragments:
+    - index: -1
+      elementId: staff_directory
+      label: 
+      text: 'Voicemail extension: <b>{secret:voicemail_ext}</b>'
+  gates:
+  - questionId: M10
+    requires:
+    - type: 2
+      id: sandbox_laptop
+    arrival: 1
+    arrivalNote: The analysis laptop found a suspicious file.
+  - questionId: M09
+    requires:
+    - type: 2
+      id: lab_phone
+    arrival: 1
+    arrivalNote: 
+  objectives:
+  - id: custody
+    text: 'Log the evidence: stamp the custody form.'
+    completeWhen:
+    - type: 0
+      id: stamped_form
+    focusElements:
+    - evidence_stamp
+    - custody_form
+  - id: locker
+    text: Open the evidence locker.
+    completeWhen:
+    - type: 2
+      id: evidence_locker
+    focusElements:
+    - evidence_locker
+  - id: usb
+    text: Analyse the USB drive safely.
+    completeWhen:
+    - type: 2
+      id: sandbox_laptop
+    focusElements:
+    - sandbox_laptop
+  - id: voicemail
+    text: Play the voicemail on the lab phone.
+    completeWhen:
+    - type: 2
+      id: lab_phone
+    focusElements:
+    - staff_directory
+    - lab_phone
+  hints:
+    subtleSeconds: 40
+    nudgeSeconds: 80
+    allowSkip: 1
+    skipAfterSeconds: 45

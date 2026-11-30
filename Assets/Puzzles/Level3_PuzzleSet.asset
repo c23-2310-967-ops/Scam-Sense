@@ -1,0 +1,321 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 821cbfbe2c7085b4d8a14fccd5d52e1a, type: 3}
+  m_Name: Level3_PuzzleSet
+  m_EditorClassIdentifier: 
+  levelId: level_3
+  summary: A two-factor locker needs your badge (something you have) and a 3-digit
+    PIN from three places by the door (something you know).
+  introTip: Strange calls have been coming in. The two-factor locker holds the call
+    log. Find your badge and the 3 digits hidden on the south wall (E). N = Notebook.
+  items:
+  - id: staff_badge
+    displayName: staff badge
+    description: 'Your OPS-WS3 badge: something you HAVE.'
+    icon: {fileID: 0}
+  elements:
+  - id: server_rack
+    kind: 0
+    displayName: server rack
+    prompt: 
+    flavourText: Humming quietly. Every light is green.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: archive_box
+    kind: 1
+    displayName: archive box
+    prompt: 
+    flavourText: Old reports... and your new staff badge, still in its sleeve.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 0
+      id: staff_badge
+      title: 
+      body: 
+    hints:
+    - 
+    - New staff badges get left in boxes.
+    - Open the archive boxes in the south-west corner.
+  - id: awareness_poster
+    kind: 3
+    displayName: awareness poster
+    prompt: Lift the poster's corner
+    flavourText: 'Pencilled behind the poster: <b>"1st digit: {secret:locker_pin:0}"</b>.'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - Someone hid digits on the south wall.
+    - Lift the corner of the awareness poster by the door.
+  - id: coffee_cabinet
+    kind: 3
+    displayName: coffee cabinet
+    prompt: 
+    flavourText: 'Under the mugs, a sticky note: <b>"2nd digit: {secret:locker_pin:1}"</b>.'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - Check where people take their breaks.
+    - Look inside the coffee cabinet on the south wall.
+  - id: wall_clock
+    kind: 3
+    displayName: wall clock
+    prompt: Look behind the clock
+    flavourText: 'Written on the back of the clock: <b>"3rd digit: {secret:locker_pin:2}"</b>.'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - Time to look at the clock.
+    - Look behind the wall clock above the poster.
+  - id: mfa_locker
+    kind: 1
+    displayName: two-factor locker
+    prompt: 
+    flavourText: 
+    zone: 
+    requires:
+    - type: 0
+      id: staff_badge
+    requiresHint: The badge reader is waiting. You need a staff badge first (something
+      you HAVE).
+    lockSpec:
+      type: 2
+      itemId: 
+      consumeItem: 0
+      secretId: locker_pin
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: call_log
+      title: Front desk call log
+      body: '<b>10:02</b>   Caller said: "Bank Fraud Department." Asked staff for
+        "the code sent to your phone".
+
+        <b>10:15</b>   Same caller again.
+        Knew staff members'' full names.
+
+        <b>10:16</b>   Staff told to report
+        these calls.'
+    - type: 2
+      id: signin_alert
+      title: Sign-in alert printout
+      body: '<b>03:12</b>   New sign-in to a staff account from an unknown device.
+
+        <b>03:13</b>  
+        Password accepted.
+
+        <b>03:14</b>   Session ended by IT for review.'
+    hints:
+    - 
+    - 'Two checks: something you have and something you know.'
+    - Scan your badge, then enter the 3 digits from the poster, coffee cabinet and
+      clock, in order.
+  - id: shelf_box
+    kind: 3
+    displayName: box on the top shelf
+    prompt: 
+    flavourText: 'A binder label inside: "Bank text messages - forwarded by staff
+      this week: 4".'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: forwarded_texts
+      title: Forwarded texts
+      body: Staff forwarded 4 bank text messages to the security team this week.
+    hints:
+    - 
+    - 
+    - 
+  - id: network_cabinet
+    kind: 1
+    displayName: network cabinet
+    prompt: 
+    flavourText: 
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: wifi_labels
+      title: Wi-Fi access point labels
+      body: 'Two cafe access points were seized for analysis:
+
+        <b>Kape_FreeWiFi</b>
+        and <b>Kape_Free_WiFi</b>.'
+    hints:
+    - 
+    - 
+    - 
+  - id: family_photo
+    kind: 3
+    displayName: family photo
+    prompt: 
+    flavourText: 'A photo on your desk: your family at Mom''s birthday. Your cousin
+      Migs is waving at the camera.'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  secrets:
+  - id: locker_pin
+    displayName: Locker PIN
+    value: 
+    randomizePerAttempt: 1
+    length: 3
+    charset: 123456789
+    fragments:
+    - index: 0
+      elementId: awareness_poster
+      label: 
+      text: 
+    - index: 1
+      elementId: coffee_cabinet
+      label: 
+      text: 
+    - index: 2
+      elementId: wall_clock
+      label: 
+      text: 
+  gates:
+  - questionId: CC2
+    requires:
+    - type: 2
+      id: mfa_locker
+    arrival: 1
+    arrivalNote: The call log is in your evidence.
+  - questionId: M04
+    requires:
+    - type: 2
+      id: family_photo
+    arrival: 1
+    arrivalNote: 
+  objectives:
+  - id: find_badge
+    text: Find your staff badge.
+    completeWhen:
+    - type: 0
+      id: staff_badge
+    focusElements:
+    - archive_box
+  - id: find_digits
+    text: Find the 3 digits of the locker PIN (south wall).
+    completeWhen:
+    - type: 2
+      id: awareness_poster
+    - type: 2
+      id: coffee_cabinet
+    - type: 2
+      id: wall_clock
+    focusElements:
+    - awareness_poster
+    - coffee_cabinet
+    - wall_clock
+  - id: open_locker
+    text: Open the two-factor locker.
+    completeWhen:
+    - type: 2
+      id: mfa_locker
+    focusElements:
+    - mfa_locker
+  hints:
+    subtleSeconds: 40
+    nudgeSeconds: 80
+    allowSkip: 1
+    skipAfterSeconds: 45

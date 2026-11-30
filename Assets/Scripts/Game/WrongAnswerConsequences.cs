@@ -175,11 +175,11 @@ public class WrongAnswerConsequences : MonoBehaviour
             alertCaption.color = tone;
         }
 
-        whyHeader.text = "Here's why";
+        whyHeader.text = "Your answer";
         whyText.text = r.IsChoice
-            ? $"You chose <b>{m.ChoiceText(r.chosenChoice)}</b>. The best answer is <color={UIKit.HexSafe}><b>{m.ChoiceText(m.correctChoice)}</b></color>. {m.explanation}"
+            ? $"You chose <b>{m.ChoiceText(r.chosenChoice)}</b>. The best answer is <color={UIKit.HexSafe}><b>{m.ChoiceText(m.correctChoice)}</b></color>."
             : $"You chose <b>{UIKit.VerdictWord(r.chosen)}</b>, but this {noun} is " +
-              $"<color={(scam ? UIKit.HexDanger : UIKit.HexSafe)}><b>{UIKit.VerdictWord(m.correctVerdict)}</b></color>. {m.explanation}";
+              $"<color={(scam ? UIKit.HexDanger : UIKit.HexSafe)}><b>{UIKit.VerdictWord(m.correctVerdict)}</b></color>.";
 
         if (r.IsChoice)
         {

@@ -41,18 +41,12 @@ public static class LevelContentRules
     public static void ApplyTexts(LevelDefinition level, LevelContentRecord room)
     {
         int n = level.MessageCount;
-        int choiceCount = 0;
-        foreach (var m in level.messages) if (m != null && m.HasChoices) choiceCount++;
-        int verdictCount = n - choiceCount;
-        string mix = verdictCount == 0 ? $"{n} questions with answer choices (A-D)"
-                   : choiceCount == 0 ? $"{n} messages to judge as SCAM or LEGITIMATE"
-                   : $"{n} questions: {choiceCount} with answer choices (A-D) and {verdictCount} to judge as SCAM or LEGITIMATE";
-        level.briefingText = $"{room.intro}\nYou'll get {mix}. Take your time and read each one carefully.";
+        // Kept short on purpose: players skim, so the briefing is the room in one line plus the question count.
+        level.briefingText = $"{room.intro}\n<b>{n} questions</b> to solve.";
         bool last = string.IsNullOrEmpty(level.nextLevelId);
         level.objectives = new[]
         {
             $"Answer all {n} questions.",
-            "Read the whole situation before you choose. Stuck? Press HINT.",
             last ? $"Score {level.minScoreToUnlockNext}+ to finish the investigation."
                  : $"Score {level.minScoreToUnlockNext}+ to unlock the next room."
         };

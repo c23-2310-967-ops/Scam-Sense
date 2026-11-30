@@ -1,0 +1,267 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 821cbfbe2c7085b4d8a14fccd5d52e1a, type: 3}
+  m_Name: Level5_PuzzleSet
+  m_EditorClassIdentifier: 
+  levelId: level_5
+  summary: 'Finale: collect evidence by the entrance (fake QR sticker, scholarship
+    post, lost-and-found); their 3 digits open the incident drop box.'
+  introTip: The campus network has been hit. Evidence near the entrance carries the
+    3 digits of the incident drop-box PIN. N = Notebook.
+  items:
+  - id: id_card
+    displayName: spare ID card
+    description: A thin plastic card. Useful for lifting a sticker edge.
+    icon: {fileID: 0}
+  elements:
+  - id: printer
+    kind: 0
+    displayName: printer
+    prompt: 
+    flavourText: Out of paper. Someone printed 40 copies of a "scholarship" form.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: lost_found
+    kind: 1
+    displayName: lost-and-found box
+    prompt: 
+    flavourText: 'Umbrellas, a water bottle... Taped inside the lid: <b>"3rd digit:
+      {secret:dropbox_pin:2}"</b>.'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - Lost things end up near the door.
+    - Open the lost-and-found box by the entrance.
+  - id: supply_cabinet
+    kind: 1
+    displayName: supply cabinet
+    prompt: 
+    flavourText: Printer paper and a spare plastic ID card.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 0
+      id: id_card
+      title: 
+      body: 
+    hints:
+    - 
+    - 
+    - 
+  - id: qr_poster
+    kind: 3
+    displayName: canteen QR poster
+    prompt: Look closely at the QR code
+    flavourText: 'You lift the edge with the ID card: the QR code is a <b>sticker</b>
+      on top of the printed one. Under it, in marker: <b>"1st digit: {secret:dropbox_pin:0}"</b>.'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 5
+      itemId: id_card
+      consumeItem: 1
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: qr_sticker
+      title: QR sticker
+      body: The canteen's "Scan to pay with PayLite" poster has a QR sticker placed
+        over the printed code.
+    hints:
+    - 
+    - Something about that QR code feels raised.
+    - Use the spare ID card from the supply cabinet to lift the QR code on the canteen
+      poster.
+  - id: notice_board
+    kind: 3
+    displayName: student notice board
+    prompt: 
+    flavourText: 'A printout of a student-group post: "Scholarship Grant 2027 - apply
+      today!" It uses the school logo. Pencilled in the corner: <b>"2nd digit: {secret:dropbox_pin:1}"</b>.'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: scholarship_post
+      title: Scholarship post
+      body: A "Scholarship Grant 2027" form shared in a student group, with the school
+        logo.
+    hints:
+    - 
+    - Notice boards hold more than notices.
+    - Read the student notice board by the entrance.
+  - id: records_cabinet
+    kind: 1
+    displayName: records cabinet
+    prompt: 
+    flavourText: 
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: helpdesk_notes
+      title: Help-desk notes
+      body: Several students reported "GCash rewards" pages shared on social media
+        this week.
+    hints:
+    - 
+    - 
+    - 
+  - id: drop_box
+    kind: 1
+    displayName: incident drop box
+    prompt: 
+    flavourText: 
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 2
+      itemId: 
+      consumeItem: 0
+      secretId: dropbox_pin
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: incident_report
+      title: Incident report
+      body: A student found money missing from their GCash account an hour after
+        typing their MPIN on a "rewards" page.
+    hints:
+    - 
+    - Every piece of evidence by the entrance carried a digit.
+    - Enter the digits from the QR poster, notice board and lost-and-found box, in
+      order (1st to 3rd).
+  secrets:
+  - id: dropbox_pin
+    displayName: Drop-box PIN
+    value: 
+    randomizePerAttempt: 1
+    length: 3
+    charset: 123456789
+    fragments:
+    - index: 0
+      elementId: qr_poster
+      label: 
+      text: 
+    - index: 1
+      elementId: notice_board
+      label: 
+      text: 
+    - index: 2
+      elementId: lost_found
+      label: 
+      text: 
+  gates:
+  - questionId: H09
+    requires:
+    - type: 2
+      id: qr_poster
+    arrival: 1
+    arrivalNote: 
+  - questionId: GC3
+    requires:
+    - type: 2
+      id: drop_box
+    arrival: 1
+    arrivalNote: The incident report is in your evidence.
+  objectives:
+  - id: entrance
+    text: Search the area by the entrance.
+    completeWhen:
+    - type: 0
+      id: id_card
+    - type: 2
+      id: notice_board
+    - type: 2
+      id: lost_found
+    focusElements:
+    - supply_cabinet
+    - notice_board
+    - lost_found
+  - id: qr
+    text: Check the canteen QR poster.
+    completeWhen:
+    - type: 2
+      id: qr_poster
+    focusElements:
+    - qr_poster
+  - id: dropbox
+    text: Open the incident drop box with the 3 digits.
+    completeWhen:
+    - type: 2
+      id: drop_box
+    focusElements:
+    - drop_box
+  hints:
+    subtleSeconds: 45
+    nudgeSeconds: 90
+    allowSkip: 1
+    skipAfterSeconds: 50

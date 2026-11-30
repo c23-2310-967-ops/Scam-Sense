@@ -33,7 +33,7 @@ public class QuestionEditorTests
 
         bank.questions.Add(q);
         var r = LevelContentResolver.Resolve(Asset("level_2"), new LoadedQuestionBank { data = bank, source = ContentSource.CloudCache, issues = QuestionBankValidator.Validate(bank) });
-        try { Assert.IsTrue(r.level.messages.Any(m => m.id == "T01")); Assert.AreEqual(7, r.level.MessageCount); }
+        try { Assert.IsTrue(r.level.messages.Any(m => m.id == "T01")); Assert.AreEqual(Asset("level_2").MessageCount + 1, r.level.MessageCount); }
         finally { Object.DestroyImmediate(r.level); }
     }
 
@@ -116,10 +116,10 @@ public class QuestionEditorTests
     [Test]
     public void RowJson_HasTheColumns_AndTheRecordAsContent()
     {
-        var q = QuestionEditing.Copy(Bank().questions.Single(x => x.questionId == "E07"));
+        var q = QuestionEditing.Copy(Bank().questions.Single(x => x.questionId == "CC2"));
         string row = QuestionEditing.ToRowJson(q);
-        StringAssert.Contains("\"question_id\":\"E07\"", row);
-        StringAssert.Contains("\"level_id\":\"level_2\"", row);
+        StringAssert.Contains("\"question_id\":\"CC2\"", row);
+        StringAssert.Contains("\"level_id\":\"level_3\"", row);
         StringAssert.Contains("\"is_active\":true", row);
         StringAssert.Contains("\"message_type\":\"Question\"", row);
         StringAssert.DoesNotContain("\"question_id\"", QuestionEditing.ToRowJson(q, includeId: false), "updates never change the id");

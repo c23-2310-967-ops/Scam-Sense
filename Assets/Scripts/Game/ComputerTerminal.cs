@@ -105,6 +105,8 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
 
     // Screen UI
     private Canvas canvas;
+    /// <summary>The world-space canvas fitted on the monitor (a scene-root object; built in Awake).</summary>
+    public Canvas ScreenCanvas => canvas;
     private GraphicRaycaster raycaster;
     private RectTransform inboxList, pane, emptyPane, decisionBar, feedbackBox, reviewBox;
     private TMP_Text unreadText, clockText, toastText, paneSubject, paneFrom, paneMeta, paneBody, paneLink;
@@ -342,7 +344,8 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
             answerText.text = $"You chose {UIKit.VerdictWord(r.chosen)}. This {MessageChannels.Noun(r.message.channel)} is <color={hex}><b>{word}</b></color>.";
         }
         pointsText.text = $"{ScoringSystem.PointsSummary(r)}   ·   answered in {ScoringSystem.Clock(r.seconds)}";
-        explanationText.text = UIKit.FeedbackLead(r.message) + r.message.explanation + MessageInvestigation.FeedbackFor(r.message);   // + selected / missed evidence
+        // One short takeaway (the full explanation stays in the review); + missed evidence.
+        explanationText.text = (string.IsNullOrEmpty(r.message.feedback) ? r.message.explanation : r.message.feedback) + MessageInvestigation.FeedbackFor(r.message);
         scoreText.text = $"Score {score} / {maxScore}  ·  Reviewed {reviewed}/{total}";
         UIKit.SetLabel(backButton, reviewed >= total ? "Finish case" : "Back to inbox");
         UIKit.SetInteractable(backButton, true);

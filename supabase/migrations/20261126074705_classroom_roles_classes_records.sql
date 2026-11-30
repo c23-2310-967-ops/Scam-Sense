@@ -99,11 +99,11 @@ create table if not exists public.questions (
 );
 
 insert into public.activities (level_id, level_number, title, question_count, max_score, pass_score) values
-  ('level_1', 1, 'The First Case', 4, 400, 230),
-  ('level_2', 2, 'The Investigation', 6, 900, 450),
-  ('level_3', 3, 'The Digital Trap', 6, 1320, 590),
-  ('level_4', 4, 'Digital Forensics Lab', 6, 1650, 730),
-  ('level_5', 5, 'The Compromised Campus Network', 6, 1980, 870)
+  ('level_1', 1, 'The First Case', 3, 300, 150),
+  ('level_2', 2, 'The Investigation', 3, 450, 225),
+  ('level_3', 3, 'The Digital Trap', 3, 660, 295),
+  ('level_4', 4, 'Digital Forensics Lab', 3, 825, 365),
+  ('level_5', 5, 'The Compromised Campus Network', 3, 990, 435)
 on conflict (level_id) do update set
   level_number = excluded.level_number, title = excluded.title, question_count = excluded.question_count,
   max_score = excluded.max_score, pass_score = excluded.pass_score;
@@ -140,7 +140,14 @@ insert into public.questions (id, level_id, course, topic, learning_objective) v
   ('H07', 'level_5', 'Social and Professional Issues (BIT2105)', 'Week 15: Data Privacy Act (RA 10173)', 'Tell a normal data request from identity theft.'),
   ('H08', 'level_5', 'Computer Security (BIT1225)', 'Incident Response and Forensics', 'Know the first steps: stop the spread, keep the evidence, report.'),
   ('H09', 'level_5', 'Information Assurance in Security 1 (BIT1101)', 'Week 17: Real-World Applications and Case Studies', 'Treat QR codes like links, and look for stickers placed on top.'),
-  ('H10', 'level_5', 'Social and Professional Issues (BIT2105)', 'Week 16: Professional Organization and ACM Code of Ethics', 'Report wrongdoing without causing more harm.')
+  ('H10', 'level_5', 'Social and Professional Issues (BIT2105)', 'Week 16: Professional Organization and ACM Code of Ethics', 'Report wrongdoing without causing more harm.'),
+  -- Credit card and e-wallet (GCash) scams, added 2026-11-29
+  ('GC1', 'level_2', 'Cyber Forensics (BIT2226)', 'Mobile Device Forensics', 'Spot fake e-wallet texts that use threats and look-alike links.'),
+  ('CC1', 'level_2', 'Cyber Forensics (BIT2226)', 'Mobile Device Forensics', 'Handle a worrying card alert by contacting the bank through a number you trust.'),
+  ('CC2', 'level_3', 'Computer Security (BIT1225)', 'Authentication and Access Control', 'Never share an OTP, PIN or CVV, even with someone who says they are from your bank.'),
+  ('GC2', 'level_3', 'Information Assurance in Security 1 (BIT1101)', 'Weeks 10-11: Cybersecurity Threats and Attack Landscape', 'Check e-wallet notifications inside the official app before sending money.'),
+  ('CC3', 'level_4', 'Information Assurance in Security 1 (BIT1101)', 'Weeks 7-8: Principles of Information Assurance (authentication)', 'Recognise a genuine bank message: right domain, expected details, no link and no request.'),
+  ('GC3', 'level_5', 'Computer Security (BIT1225)', 'Incident Response and Forensics', 'Respond to an unauthorised e-wallet transfer: report through official channels and secure the account.')
 on conflict (id) do update set
   level_id = excluded.level_id, course = excluded.course, topic = excluded.topic, learning_objective = excluded.learning_objective;
 
