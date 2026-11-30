@@ -290,11 +290,14 @@ public class PocketPhone : MonoBehaviour
         Block(model, "VolumeButton", new Vector3(-bw * 0.5f - 0.008f, 0.22f, depth * 0.5f), new Vector3(0.012f, 0.14f, 0.025f), Vector3.zero, edge);
         Block(model, "PowerButton", new Vector3(bw * 0.5f + 0.008f, 0.25f, depth * 0.5f), new Vector3(0.012f, 0.09f, 0.025f), Vector3.zero, edge);
 
-        // Screen canvas, just in front of the body's face
-        var cgo = new GameObject("Screen", typeof(RectTransform), typeof(Canvas));
+        // Screen canvas, just in front of the body's face. It needs its own GraphicRaycaster and event camera,
+        // or the EventSystem never sends clicks to it and the message's underlined details can't be inspected
+        // (the computers' screen canvases are set up the same way).
+        var cgo = new GameObject("Screen", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.GraphicRaycaster));
         cgo.transform.SetParent(model, false);
         var canvas = cgo.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
+        canvas.worldCamera = cam;
         ScreenRoot = (RectTransform)cgo.transform;
         ScreenRoot.sizeDelta = new Vector2(ScreenUnitsW, ScreenUnitsH);
         ScreenRoot.localPosition = new Vector3(0f, 0f, -0.002f);
