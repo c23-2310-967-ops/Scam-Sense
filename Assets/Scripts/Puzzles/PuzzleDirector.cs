@@ -194,7 +194,8 @@ public class PuzzleDirector : MonoBehaviour
             case PuzzleEngine.Outcome.Locked:
                 if (node.Openable != null) node.Openable.Rattle();
                 if (levelAudio != null) levelAudio.PlayWarning();
-                Toast(r.message);
+                // The prompt already shows the lock status under the key; only toast a different message.
+                if (r.message != Engine.LockStatus(e.id)) Toast(r.message);
                 break;
             case PuzzleEngine.Outcome.NeedsInput:
                 OpenLockPanel(node, e);
@@ -318,7 +319,7 @@ public class PuzzleDirector : MonoBehaviour
             sb.Append($"<b>{ev.title}</b> added to Evidence. ");
             if (evidenceTracker != null) evidenceTracker.Record(ev.title);
         }
-        if (r.newNotes.Count > 0) sb.Append("Written in your Notebook (N).");
+        if (r.newNotes.Count > 0) sb.Append($"Written in your Notebook {UIKit.Key("N")}.");
         if (r.openedGates.Count > 0)
         {
             foreach (var q in r.openedGates)
@@ -438,7 +439,7 @@ public class PuzzleDirector : MonoBehaviour
     {
         var o = Engine != null ? Engine.CurrentObjective() : null;
         string goal = o != null && !string.IsNullOrEmpty(o.text) ? Engine.Text(o.text) : "Search the room for clues.";
-        return $"Investigate: <b>{goal}</b>   {UIKit.Key("N")} Notebook";
+        return $"Investigate: <b>{goal}</b>";   // the Notebook key is on screen already (top right)
     }
 
     /// <summary>Tell the puzzles a question was answered (right or wrong).</summary>

@@ -247,8 +247,11 @@ public class LevelHUD : MonoBehaviour
                 searchTarget = total > 0 ? (float)done / total : 0f;
                 var current = engine.CurrentObjective();
                 searchHeader.text = $"ROOM SEARCH   <color={UIKit.HexAccent}>{done} / {total}</color>";
-                searchText.text = current != null ? engine.Text(current.text)
-                                                  : $"<color={UIKit.HexSafe}>✓</color>  Room fully searched";
+                string goal = current != null ? engine.Text(current.text) : "";
+                searchText.text = current != null ? goal : $"<color={UIKit.HexSafe}>✓</color>  Room fully searched";
+                // NEXT often already says "Investigate: <goal>"; don't print the same goal twice.
+                bool inNext = current != null && nextBlock != null && nextBlock.activeSelf && nextText.text.Contains(goal);
+                searchText.gameObject.SetActive(!inNext);
             }
         }
         if (searchFill != null && Mathf.Abs(searchShown - searchTarget) > 0.001f)

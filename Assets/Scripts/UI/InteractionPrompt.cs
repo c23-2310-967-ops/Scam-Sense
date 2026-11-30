@@ -133,7 +133,10 @@ public class InteractionPrompt : MonoBehaviour
         var kh = keyBox.gameObject.AddComponent<HorizontalLayoutGroup>();
         kh.padding = new RectOffset(14, 14, 4, 4);
         kh.childControlWidth = kh.childControlHeight = true;
-        UIKit.Size(keyBox, -1, 46).minWidth = 46;
+        kh.childForceExpandWidth = false;
+        var keySize = UIKit.Size(keyBox, -1, 46);
+        keySize.minWidth = 46;
+        keySize.flexibleWidth = 0f;   // a wide second line must not stretch the key cap into a bar
         keyText = UIKit.Text(keyBox, "KeyText", "E", 28, UIKit.Background, TextAlignmentOptions.Center, bold: true);
         keyText.textWrappingMode = TextWrappingModes.NoWrap;
 
