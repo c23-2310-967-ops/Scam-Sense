@@ -13,15 +13,11 @@ MonoBehaviour:
   m_Name: Level2_PuzzleSet
   m_EditorClassIdentifier: 
   levelId: level_2
-  summary: Dana is out sick. Search Dana's desk area for evidence, open the filing
-    cabinet, and work out Dana's weak password.
-  introTip: You're covering for Dana, who is out sick. Dana's computer is locked.
-    Search the office for evidence (E), and check your Notebook (N).
-  items:
-  - id: cabinet_key
-    displayName: filing-cabinet key
-    description: Tagged "Cabinet 2".
-    icon: {fileID: 0}
+  summary: Dana is out sick. Guess Dana's weak password from what's on the desk,
+    then judge what arrives. Each piece of evidence backs up one message.
+  introTip: You're covering for Dana, who is out sick, and Dana's computer is locked.
+    People often use what they love as a password. Look around Dana's desk (E).
+  items: []
   elements:
   - id: wall_clock
     kind: 0
@@ -65,12 +61,12 @@ MonoBehaviour:
     - 
     - 
     - 
-  - id: dana_jacket
-    kind: 1
-    displayName: Dana's jacket
-    prompt: Check the jacket pockets
-    flavourText: 'Dana left a jacket on the coat stand. In the pocket: a small key
-      tagged "Cabinet 2".'
+  - id: waste_bin
+    kind: 0
+    displayName: bin
+    prompt: 
+    flavourText: A torn mall raffle form. Dana stopped filling it in halfway and
+      threw it away.
     zone: 
     requires: []
     requiresHint: 
@@ -82,51 +78,11 @@ MonoBehaviour:
       caseSensitive: 0
       sequence: []
       instruction: 
-    rewards:
-    - type: 0
-      id: cabinet_key
-      title: 
-      body: 
+    rewards: []
     hints:
     - 
-    - People leave things in their pockets.
-    - Check the pockets of Dana's jacket on the coat stand.
-  - id: filing_cabinet
-    kind: 1
-    displayName: filing cabinet
-    prompt: 
-    flavourText: 
-    zone: 
-    requires: []
-    requiresHint: 
-    lockSpec:
-      type: 1
-      itemId: cabinet_key
-      consumeItem: 1
-      secretId: 
-      caseSensitive: 0
-      sequence: []
-      instruction: 
-    rewards:
-    - type: 2
-      id: ticket_log
-      title: IT help-desk log
-      body: '<b>09:14</b>   You asked NovaCloud for a password reset ("Forgot password").
-
-        <b>09:20</b>  
-        Dana''s account: 3 failed sign-ins from an unknown device.
-
-
-        Trusted
-        domain for NovaCloud: <b>novacloud.example</b>'
-    - type: 1
-      id: ticket_log_read
-      title: 
-      body: 
-    hints:
     - 
-    - A tagged key belongs to a numbered cabinet.
-    - Use the key from Dana's jacket on the middle filing cabinet (east wall).
+    - 
   - id: cat_photo
     kind: 3
     displayName: photo on Dana's desk
@@ -146,8 +102,8 @@ MonoBehaviour:
     rewards: []
     hints:
     - 
-    - 
-    - 
+    - What does Dana love?
+    - Look at the photo on Dana's desk.
   - id: wall_calendar
     kind: 3
     displayName: wall calendar
@@ -167,8 +123,8 @@ MonoBehaviour:
     rewards: []
     hints:
     - 
-    - 
-    - 
+    - Important dates end up on calendars.
+    - Read the wall calendar behind Dana's desk.
   - id: dana_computer
     kind: 4
     displayName: Dana's computer
@@ -201,12 +157,47 @@ MonoBehaviour:
     - People often use a pet's name and a year.
     - 'The cat''s name is on the photo on the desk; the year is on the wall calendar.
       Type them together: name then year.'
+  - id: filing_cabinet
+    kind: 1
+    displayName: filing cabinet
+    prompt: 
+    flavourText: A folder marked "IT tickets - today".
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: ticket_log
+      title: IT help-desk log
+      body: '<b>09:14</b>   You asked NovaCloud for a password reset ("Forgot password").
+
+        <b>09:20</b>  
+        Dana''s account: 3 failed sign-ins from an unknown device.
+
+
+        Trusted
+        domain for NovaCloud: <b>novacloud.example</b>'
+    - type: 1
+      id: ticket_log_read
+      title: 
+      body: 
+    hints:
+    - 
+    - IT keeps today's tickets close by.
+    - Open the middle filing cabinet on the east wall.
   - id: printer_cabinet
     kind: 3
     displayName: printer tray
     prompt: 
-    flavourText: 'The last printout is an office notice: "Dana is out sick today.
-      Please check Dana''s desk for anything urgent."'
+    flavourText: The last printout is an IT bulletin pinned for all staff.
     zone: 
     requires: []
     requiresHint: 
@@ -220,35 +211,13 @@ MonoBehaviour:
       instruction: 
     rewards:
     - type: 2
-      id: office_notice
-      title: Office notice
-      body: Dana is out sick today. You are covering Dana's desk and messages.
-    hints:
-    - 
-    - 
-    - 
-  - id: waste_bin
-    kind: 3
-    displayName: bin
-    prompt: Look in the bin
-    flavourText: A torn mall raffle form. Dana stopped filling it in halfway and
-      threw it away.
-    zone: 
-    requires: []
-    requiresHint: 
-    lockSpec:
-      type: 0
-      itemId: 
-      consumeItem: 0
-      secretId: 
-      caseSensitive: 0
-      sequence: []
-      instruction: 
-    rewards:
-    - type: 2
-      id: raffle_form
-      title: Torn raffle form
-      body: A mall raffle form. Dana stopped halfway through and tore it up.
+      id: it_bulletin
+      title: IT security bulletin
+      body: 'Real security warnings come from <b>your antivirus app</b>, not from
+        web pages.
+
+        Never call a phone number shown on a pop-up. Close the
+        browser and tell IT.'
     hints:
     - 
     - 
@@ -258,7 +227,7 @@ MonoBehaviour:
     displayName: your to-do list
     prompt: Read the to-do list on the side desk
     flavourText: 'Your own to-do list: "DONE: GCash ID verification (in the app,
-      last year).  DONE: NovaCloud password reset request (this morning)."'
+      last year)."'
     zone: 
     requires: []
     requiresHint: 
@@ -274,10 +243,7 @@ MonoBehaviour:
     - type: 2
       id: todo
       title: Your to-do list
-      body: 'GCash ID verification: done in the app last year.
-
-        NovaCloud
-        password: reset requested this morning.'
+      body: 'GCash ID verification: <b>done in the app last year</b>.'
     hints:
     - 
     - 
@@ -314,22 +280,8 @@ MonoBehaviour:
     arrival: 1
     arrivalNote: 
   objectives:
-  - id: find_key
-    text: Find the key to Dana's filing cabinet.
-    completeWhen:
-    - type: 0
-      id: cabinet_key
-    focusElements:
-    - dana_jacket
-  - id: open_cabinet
-    text: Open the filing cabinet.
-    completeWhen:
-    - type: 2
-      id: filing_cabinet
-    focusElements:
-    - filing_cabinet
   - id: unlock_computer
-    text: Work out Dana's password from the desk.
+    text: Guess Dana's password from the desk.
     completeWhen:
     - type: 1
       id: computer_unlocked
@@ -337,6 +289,25 @@ MonoBehaviour:
     - cat_photo
     - wall_calendar
     - dana_computer
+  - id: tickets
+    text: Check today's IT tickets in the filing cabinet.
+    completeWhen:
+    - type: 2
+      id: filing_cabinet
+    focusElements:
+    - filing_cabinet
+  citations:
+  - questionId: GC1
+    evidenceKey: todo
+    why: You already finished GCash ID verification in the app last year, so this
+      "verify now" text is fake.
+  - questionId: E09
+    evidenceKey: it_bulletin
+    why: Real warnings come from your antivirus app, never from a web page with a
+      phone number to call.
+  - questionId: M01
+    evidenceKey: ticket_log
+    why: You asked for this reset yourself at 09:14, and it comes from novacloud.example.
   hints:
     subtleSeconds: 35
     nudgeSeconds: 70

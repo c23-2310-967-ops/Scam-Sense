@@ -43,10 +43,7 @@
             "briefingTitle": "",
             "briefing": "",
             "objectives": [],
-            "caseNotes": [
-                "While browsing, a full-screen red page appeared and started beeping.",
-                "One minute before this email arrived, you clicked \"Forgot password\" on NovaCloud yourself. Trusted domain (case files): novacloud.example"
-            ],
+            "caseNotes": [],
             "lessons": [
                 "Know where real security alerts come from.",
                 "Real messages exist too: check the facts before calling something a scam.",

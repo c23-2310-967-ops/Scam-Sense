@@ -24,10 +24,7 @@ MonoBehaviour:
     and a real password-reset email.
 
     <b>3 questions</b> to solve.'
-  caseNotes:
-  - While browsing, a full-screen red page appeared and started beeping.
-  - 'One minute before this email arrived, you clicked "Forgot password" on NovaCloud
-    yourself. Trusted domain (case files): novacloud.example'
+  caseNotes: []
   objectives:
   - Answer all 3 questions.
   - Score 225+ to unlock the next room.
@@ -428,9 +425,8 @@ MonoBehaviour:
       outcomes: []
   caseFiles:
   - title: Case Notes
-    body: "\u2022 While browsing, a full-screen red page appeared and started beeping.\n\u2022
-      One minute before this email arrived, you clicked \"Forgot password\" on NovaCloud
-      yourself. Trusted domain (case files): novacloud.example"
+    body: No extra records are needed in this room. Everything you need is in each
+      question.
   - title: How This Room Works
     body: '1. 3 questions arrive one at a time, in a new order each attempt.
 

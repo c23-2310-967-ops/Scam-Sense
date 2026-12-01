@@ -100,48 +100,30 @@ public static class RoomPuzzleContent
 
     // ------------------------------------------------------------------ Level 2: the office (covering for Dana)
     // Questions: GC1 (phone, arrives on its own), E09 and M01 (on Dana's computer).
+    // Redesign (2026-12-01): "read the desk like an attacker". No keys: the whole puzzle is guessing Dana's weak
+    // password from what is on the desk. Three pieces of evidence, each one backs up one message.
 
     static void Level2(RoomPuzzleSet s)
     {
         s.levelId = "level_2";
-        s.summary = "Dana is out sick. Search Dana's desk area for evidence, open the filing cabinet, and work out Dana's weak password.";
-        s.introTip = "You're covering for Dana, who is out sick. Dana's computer is locked. Search the office for evidence (E), and check your Notebook (N).";
+        s.summary = "Dana is out sick. Guess Dana's weak password from what's on the desk, then judge what arrives. Each piece of evidence backs up one message.";
+        s.introTip = "You're covering for Dana, who is out sick, and Dana's computer is locked. People often use what they love as a password. Look around Dana's desk (E).";
         s.hints = new PuzzleHintTuning { subtleSeconds = 35f, nudgeSeconds = 70f, allowSkip = true, skipAfterSeconds = 40f };
-
-        Item(s, "cabinet_key", "filing-cabinet key", "Tagged \"Cabinet 2\".");
 
         Add(s, Look("wall_clock", "wall clock", "9:40. Dana usually starts at 8:00."));
         Add(s, Look("bookshelf", "shelf", "Binders: \"Security Awareness\", \"Privacy Basics\", \"Incident Reports\"."));
-        Add(s, new PuzzleElement
-        {
-            id = "dana_jacket", kind = PuzzleElementKind.Container, displayName = "Dana's jacket", prompt = "Check the jacket pockets",
-            flavourText = "Dana left a jacket on the coat stand. In the pocket: a small key tagged \"Cabinet 2\".",
-            rewards = { Give("cabinet_key") },
-            hints = Hints("People leave things in their pockets.", "Check the pockets of Dana's jacket on the coat stand."),
-        });
-        Add(s, new PuzzleElement
-        {
-            id = "filing_cabinet", kind = PuzzleElementKind.Container, displayName = "filing cabinet",
-            lockSpec = new PuzzleLock { type = PuzzleLockType.Key, itemId = "cabinet_key", consumeItem = true },
-            rewards =
-            {
-                Evidence("ticket_log", "IT help-desk log",
-                    "<b>09:14</b>   You asked NovaCloud for a password reset (\"Forgot password\").\n" +
-                    "<b>09:20</b>   Dana's account: 3 failed sign-ins from an unknown device.\n\n" +
-                    "Trusted domain for NovaCloud: <b>novacloud.example</b>"),
-                Flag("ticket_log_read"),
-            },
-            hints = Hints("A tagged key belongs to a numbered cabinet.", "Use the key from Dana's jacket on the middle filing cabinet (east wall)."),
-        });
+        Add(s, Look("waste_bin", "bin", "A torn mall raffle form. Dana stopped filling it in halfway and threw it away."));
         Add(s, new PuzzleElement
         {
             id = "cat_photo", kind = PuzzleElementKind.Clue, displayName = "photo on Dana's desk",
             flavourText = "A grey cat in a box. The frame says <b>\"Mochi\"</b>.",
+            hints = Hints("What does Dana love?", "Look at the photo on Dana's desk."),
         });
         Add(s, new PuzzleElement
         {
             id = "wall_calendar", kind = PuzzleElementKind.Clue, displayName = "wall calendar",
             flavourText = "Dana circled a date: <b>\"Mochi's adoption day - 2019!\"</b>",
+            hints = Hints("Important dates end up on calendars.", "Read the wall calendar behind Dana's desk."),
         });
         Add(s, new PuzzleElement
         {
@@ -155,24 +137,33 @@ public static class RoomPuzzleContent
             },
             hints = Hints("People often use a pet's name and a year.", "The cat's name is on the photo on the desk; the year is on the wall calendar. Type them together: name then year."),
         });
-        // Evidence only (no lock): more things to find around the office.
+        // Evidence: each one backs up one of the room's messages.
         Add(s, new PuzzleElement
         {
-            id = "printer_cabinet", kind = PuzzleElementKind.Clue, displayName = "printer tray",
-            flavourText = "The last printout is an office notice: \"Dana is out sick today. Please check Dana's desk for anything urgent.\"",
-            rewards = { Evidence("office_notice", "Office notice", "Dana is out sick today. You are covering Dana's desk and messages.") },
+            id = "filing_cabinet", kind = PuzzleElementKind.Container, displayName = "filing cabinet",
+            flavourText = "A folder marked \"IT tickets - today\".",
+            rewards =
+            {
+                Evidence("ticket_log", "IT help-desk log",
+                    "<b>09:14</b>   You asked NovaCloud for a password reset (\"Forgot password\").\n" +
+                    "<b>09:20</b>   Dana's account: 3 failed sign-ins from an unknown device.\n\n" +
+                    "Trusted domain for NovaCloud: <b>novacloud.example</b>"),
+                Flag("ticket_log_read"),
+            },
+            hints = Hints("IT keeps today's tickets close by.", "Open the middle filing cabinet on the east wall."),
         });
         Add(s, new PuzzleElement
         {
-            id = "waste_bin", kind = PuzzleElementKind.Clue, displayName = "bin", prompt = "Look in the bin",
-            flavourText = "A torn mall raffle form. Dana stopped filling it in halfway and threw it away.",
-            rewards = { Evidence("raffle_form", "Torn raffle form", "A mall raffle form. Dana stopped halfway through and tore it up.") },
+            id = "printer_cabinet", kind = PuzzleElementKind.Clue, displayName = "printer tray",
+            flavourText = "The last printout is an IT bulletin pinned for all staff.",
+            rewards = { Evidence("it_bulletin", "IT security bulletin",
+                "Real security warnings come from <b>your antivirus app</b>, not from web pages.\nNever call a phone number shown on a pop-up. Close the browser and tell IT.") },
         });
         Add(s, new PuzzleElement
         {
             id = "comms_desk", kind = PuzzleElementKind.Clue, displayName = "your to-do list", prompt = "Read the to-do list on the side desk",
-            flavourText = "Your own to-do list: \"DONE: GCash ID verification (in the app, last year).  DONE: NovaCloud password reset request (this morning).\"",
-            rewards = { Evidence("todo", "Your to-do list", "GCash ID verification: done in the app last year.\nNovaCloud password: reset requested this morning.") },
+            flavourText = "Your own to-do list: \"DONE: GCash ID verification (in the app, last year).\"",
+            rewards = { Evidence("todo", "Your to-do list", "GCash ID verification: <b>done in the app last year</b>.") },
         });
 
         s.secrets.Add(new CodeSecret
@@ -188,9 +179,12 @@ public static class RoomPuzzleContent
         Gate(s, "E09", "Dana's computer is unlocked. Something is happening on the screen.", Cond(PuzzleConditionType.Flag, "computer_unlocked"));
         Gate(s, "M01", "", Cond(PuzzleConditionType.Flag, "computer_unlocked"), Cond(PuzzleConditionType.Flag, "ticket_log_read"));
 
-        Objective(s, "find_key", "Find the key to Dana's filing cabinet.", new[] { "dana_jacket" }, Cond(PuzzleConditionType.HasItem, "cabinet_key"));
-        Objective(s, "open_cabinet", "Open the filing cabinet.", new[] { "filing_cabinet" }, Cond(PuzzleConditionType.ElementOpened, "filing_cabinet"));
-        Objective(s, "unlock_computer", "Work out Dana's password from the desk.", new[] { "cat_photo", "wall_calendar", "dana_computer" }, Cond(PuzzleConditionType.Flag, "computer_unlocked"));
+        Objective(s, "unlock_computer", "Guess Dana's password from the desk.", new[] { "cat_photo", "wall_calendar", "dana_computer" }, Cond(PuzzleConditionType.Flag, "computer_unlocked"));
+        Objective(s, "tickets", "Check today's IT tickets in the filing cabinet.", new[] { "filing_cabinet" }, Cond(PuzzleConditionType.ElementOpened, "filing_cabinet"));
+
+        Cite(s, "GC1", "todo", "You already finished GCash ID verification in the app last year, so this \"verify now\" text is fake.");
+        Cite(s, "E09", "it_bulletin", "Real warnings come from your antivirus app, never from a web page with a phone number to call.");
+        Cite(s, "M01", "ticket_log", "You asked for this reset yourself at 09:14, and it comes from novacloud.example.");
     }
 
     // ------------------------------------------------------------------ Level 3: cyber-ops room

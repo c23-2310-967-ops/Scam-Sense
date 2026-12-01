@@ -163,7 +163,7 @@ public static class RoomInvestigationBuilder
         c.Wrap("wall_clock", "VisualUpgrade/Props/WallClock", reach: 3.2f);
         c.Wrap("bookshelf", "Environment/Shelf");
         c.LockComputer("dana_computer", "Environment/Workstation");
-        CoatStand(c.New("dana_jacket", new Vector3(-4.15f, 0f, 2.2f), -90f), c);   // north-west corner, by Dana's desk
+        // (Dana's jacket and coat stand were removed in the 2026-12-01 redesign: Room 2 has no key hunt.)
         DeskPhoto(c.New("cat_photo", new Vector3(0.85f, 1.15f, 2.38f), 0f, reach: 2.2f), c, "Photo3");   // front-right corner (monitors hide the back)
         WallPaper(c.New("wall_calendar", new Vector3(-1.7f, 1.45f, 3.493f), 0f, reach: 2.6f), c, 0.42f, 0.5f, "Paper", "FolderRed");
     }
