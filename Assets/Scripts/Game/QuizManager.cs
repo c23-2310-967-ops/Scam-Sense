@@ -461,6 +461,7 @@ public class QuizManager : MonoBehaviour
         if (puzzles != null) puzzles.MarkAnswered(Current.id);   // right or wrong: a wrong answer never blocks a room
         int max = scoring.MaxScoreFor(Total);
         if (levelAudio != null) levelAudio.PlayAnswer(result.isCorrect);
+        EvidenceCitations.Resolve(Current);   // decides the "cite evidence" result once; the feedback panels show it
         current.ShowFeedback(result, scoring.TotalScore, max, index + 1, Total);
         if (hud != null) hud.SetProgress(index + 1, Total, scoring.TotalScore, max);
         if (consequences != null)

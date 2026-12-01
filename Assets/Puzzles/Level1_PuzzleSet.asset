@@ -13,15 +13,11 @@ MonoBehaviour:
   m_Name: Level1_PuzzleSet
   m_EditorClassIdentifier: 
   levelId: level_1
-  summary: 'Tutorial: find a key, open the keepsake chest, find the PIN behind the
-    photo, unlock the computer to read an email.'
-  introTip: 'Your computer is locked and you forgot the new PIN. Look around your
-    room: press E on furniture. N opens your Notebook.'
-  items:
-  - id: brass_key
-    displayName: brass key
-    description: Small and old. It fits a box, not a door.
-    icon: {fileID: 0}
+  summary: 'Tutorial: search your room for evidence about your own week, find the
+    PIN note and unlock your computer. Cite the evidence when judging your messages.'
+  introTip: 'Your computer is locked. Search your room (E): what you find about your
+    own week helps you judge your messages. N opens your Notebook.'
+  items: []
   elements:
   - id: bed
     kind: 0
@@ -68,14 +64,14 @@ MonoBehaviour:
       body: You reserved one book at Riverside Public Library on Monday.
     hints:
     - 
-    - 
-    - 
+    - Your jacket might say where you went this week.
+    - Check the pocket of the jacket on the coat rack.
   - id: bedside_drawer
     kind: 1
     displayName: drawer cabinet
     prompt: 
-    flavourText: Chargers, a torch, your online-shopping order list... and a small
-      brass key on top of a sticky note.
+    flavourText: Chargers, a torch, your online-shopping order list... and a sticky
+      note about your new PIN.
     zone: 
     requires: []
     requiresHint: 
@@ -88,10 +84,6 @@ MonoBehaviour:
       sequence: []
       instruction: 
     rewards:
-    - type: 0
-      id: brass_key
-      title: 
-      body: 
     - type: 3
       id: sticky_note
       title: Sticky note
@@ -104,38 +96,6 @@ MonoBehaviour:
     - 
     - Drawers often hold more than pens.
     - Open the drawer cabinet next to your desk.
-  - id: keepsake_chest
-    kind: 1
-    displayName: keepsake chest
-    prompt: 
-    flavourText: 
-    zone: 
-    requires: []
-    requiresHint: 
-    lockSpec:
-      type: 1
-      itemId: brass_key
-      consumeItem: 1
-      secretId: 
-      caseSensitive: 0
-      sequence: []
-      instruction: 
-    rewards:
-    - type: 2
-      id: calendar
-      title: Your printed calendar
-      body: '<b>Monday</b>   Reserved a book at Riverside Public Library.
-
-        <b>Saturday
-        9:00</b>   Park clean-up. Sam is the organiser.
-
-
-        <i>Remember: check
-        who a message is really from before you trust it.</i>'
-    hints:
-    - 
-    - A small key fits a small lock.
-    - The brass key from the drawer cabinet opens the keepsake chest by the bed.
   - id: bedroom_photo
     kind: 3
     displayName: bedroom photo
@@ -197,6 +157,12 @@ MonoBehaviour:
       label: 
       text: 'PIN on the back of the bedroom photo: <b>{secret:computer_pin}</b>'
   gates:
+  - questionId: E02
+    requires:
+    - type: 2
+      id: bedside_drawer
+    arrival: 1
+    arrivalNote: 'Your phone buzzes: a new text.'
   - questionId: L01
     requires:
     - type: 1
@@ -204,20 +170,16 @@ MonoBehaviour:
     arrival: 1
     arrivalNote: The computer is unlocked. A new email is waiting.
   objectives:
-  - id: find_key
-    text: Find the key to the keepsake chest.
-    completeWhen:
-    - type: 0
-      id: brass_key
-    focusElements:
-    - bedside_drawer
-  - id: open_chest
-    text: Open the keepsake chest.
+  - id: search
+    text: Search your room for evidence about your week.
     completeWhen:
     - type: 2
-      id: keepsake_chest
+      id: bedside_drawer
+    - type: 2
+      id: coat_rack
     focusElements:
-    - keepsake_chest
+    - bedside_drawer
+    - coat_rack
   - id: unlock_computer
     text: Find the PIN and unlock your computer.
     completeWhen:
@@ -226,6 +188,13 @@ MonoBehaviour:
     focusElements:
     - bedroom_photo
     - home_computer
+  citations:
+  - questionId: E02
+    evidenceKey: orders
+    why: You ordered nothing this month, so there is no parcel to deliver.
+  - questionId: L01
+    evidenceKey: library_slip
+    why: You reserved a book on Monday, so a "your book is ready" email is expected.
   hints:
     subtleSeconds: 25
     nudgeSeconds: 50

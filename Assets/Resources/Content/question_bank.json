@@ -26,10 +26,7 @@
                 "Answer all {count} questions.",
                 "Score {unlock}+ to unlock the next room."
             ],
-            "caseNotes": [
-                "You have not ordered anything this month.",
-                "You reserved a book at Riverside Public Library on Monday."
-            ],
+            "caseNotes": [],
             "lessons": [
                 "Spot a fake delivery text: unexpected, rushed, a small fee and a strange link.",
                 "Name phishing and spot a fake look-alike address.",

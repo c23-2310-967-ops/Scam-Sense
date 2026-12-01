@@ -180,6 +180,7 @@ public class WrongAnswerConsequences : MonoBehaviour
             ? $"You chose <b>{m.ChoiceText(r.chosenChoice)}</b>. The best answer is <color={UIKit.HexSafe}><b>{m.ChoiceText(m.correctChoice)}</b></color>."
             : $"You chose <b>{UIKit.VerdictWord(r.chosen)}</b>, but this {noun} is " +
               $"<color={(scam ? UIKit.HexDanger : UIKit.HexSafe)}><b>{UIKit.VerdictWord(m.correctVerdict)}</b></color>.";
+        whyText.text += EvidenceCitations.Resolve(m);   // the room evidence that proves it (rooms with citations)
 
         if (r.IsChoice)
         {

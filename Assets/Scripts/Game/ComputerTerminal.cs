@@ -113,6 +113,7 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
     private TMP_Text timerText, worthText, verdictText, pointsText, answerText, explanationText, scoreText;
     private TMP_Text reviewVerdict, reviewExplanation;
     private Button scamButton, legitButton, backButton, exitButton, detailsToggle;
+    private EvidenceCiteRow citeRow;
     private TMP_Text paneDetails, question;
     private GameObject paneDivider;
     private bool showingDetails;
@@ -305,6 +306,7 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
         UIKit.SetInteractable(legitButton, true);
         UIKit.SetInteractable(exitButton, false);
         hintCtl.Show(msg);
+        if (citeRow != null) citeRow.Show(msg);
         SetTimer(0f, quiz != null && quiz.Scoring.HasTimePressure ? quiz.Scoring.ReadingAllowance(msg) : 0f,
                  quiz != null ? quiz.Scoring.PointsFor(msg, true, 0f) : 0);
     }
@@ -345,7 +347,8 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
         }
         pointsText.text = $"{ScoringSystem.PointsSummary(r)}   ·   answered in {ScoringSystem.Clock(r.seconds)}";
         // One short takeaway (the full explanation stays in the review); + missed evidence.
-        explanationText.text = (string.IsNullOrEmpty(r.message.feedback) ? r.message.explanation : r.message.feedback) + MessageInvestigation.FeedbackFor(r.message);
+        explanationText.text = (string.IsNullOrEmpty(r.message.feedback) ? r.message.explanation : r.message.feedback) + MessageInvestigation.FeedbackFor(r.message)
+                               + EvidenceCitations.Resolve(r.message);
         scoreText.text = $"Score {score} / {maxScore}  ·  Reviewed {reviewed}/{total}";
         UIKit.SetLabel(backButton, reviewed >= total ? "Finish case" : "Back to inbox");
         UIKit.SetInteractable(backButton, true);
@@ -828,6 +831,8 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
         UIKit.Horizontal(timerRow, 10).childForceExpandHeight = false;
         timerText = UIKit.Text(timerRow, "Timer", "", 21, UIKit.TextSecondary);
         worthText = UIKit.Text(timerRow, "Worth", "", 21, UIKit.TextSecondary, TextAlignmentOptions.TopRight);
+        // "Cite your evidence" (rooms with an investigation; hidden for emails without a citation).
+        citeRow = EvidenceCiteRow.Build(decisionBar, 18f, 42f);
         var btnRow = UIKit.Rect("Buttons", decisionBar);
         UIKit.Horizontal(btnRow, 14);
         UIKit.Size(btnRow, -1, 66);

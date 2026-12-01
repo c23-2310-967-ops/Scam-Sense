@@ -64,6 +64,23 @@ public class RoomInvestigationTests
         Assert.Less(set.gates.Count, ids.Count, $"Level {level}: at least one question should arrive without a puzzle, so the room starts with a message");
     }
 
+    /// <summary>"Cite your evidence": every citation points at a question of the room and at evidence the room can give.</summary>
+    [TestCaseSource(nameof(Levels))]
+    public void Citations_PointAtRealQuestionsAndEvidence(int level)
+    {
+        var set = Set(level);
+        var ids = new HashSet<string>(ResolvedLevel(set.levelId).messages.Select(m => m.id));
+        var keys = new HashSet<string>(set.elements.SelectMany(e => e.rewards)
+            .Where(r => r != null && r.type == PuzzleRewardType.AddEvidence).Select(r => r.Key));
+        foreach (var c in set.citations)
+        {
+            Assert.IsTrue(ids.Contains(c.questionId), $"Level {level}: citation for {c.questionId}, which is not a question of the room");
+            Assert.IsTrue(keys.Contains(c.evidenceKey), $"Level {level}: citation {c.questionId} uses evidence '{c.evidenceKey}' that no furniture gives");
+            Assert.IsFalse(string.IsNullOrWhiteSpace(c.why), $"Level {level}: citation {c.questionId} needs a short reason");
+        }
+        Assert.AreEqual(set.citations.Count, set.citations.Select(c => c.questionId).Distinct().Count(), $"Level {level}: one citation per question");
+    }
+
     [Test]
     public void EachRoom_HasItsOwnMixOfPuzzles()
     {
@@ -77,8 +94,9 @@ public class RoomInvestigationTests
             parts.AddRange(set.secrets.Select(sc => "Clues" + sc.fragments.Count));
             mixes.Add(string.Join(",", parts.OrderBy(x => x)));
             Assert.GreaterOrEqual(set.elements.Count(e => e.IsLocked), 1, $"Level {level}: at least one lock");
-            Assert.GreaterOrEqual(set.elements.Count(e => e.rewards.Exists(r => r.type == PuzzleRewardType.AddEvidence)), 3,
-                $"Level {level}: at least three pieces of evidence to find");
+            // Meaningful over numerous (2026-12-01 redesign): the tutorial room has two pieces, each one used by a question.
+            Assert.GreaterOrEqual(set.elements.Count(e => e.rewards.Exists(r => r.type == PuzzleRewardType.AddEvidence)), 2,
+                $"Level {level}: at least two pieces of evidence to find");
             Assert.IsTrue(set.elements.Any(e => e.kind == PuzzleElementKind.Look), $"Level {level}: some furniture should be look-only (not every interaction is a puzzle)");
         }
         Assert.AreEqual(mixes.Count, mixes.Distinct().Count(), "no two rooms use the same set of lock types:\n" + string.Join("\n", mixes));

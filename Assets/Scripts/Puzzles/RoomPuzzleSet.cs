@@ -22,6 +22,8 @@ public class RoomPuzzleSet : ScriptableObject
     public List<CodeSecret> secrets = new List<CodeSecret>();
     public List<QuestionGate> gates = new List<QuestionGate>();
     public List<PuzzleObjective> objectives = new List<PuzzleObjective>();
+    [Tooltip("Which room evidence proves which question's answer (\"cite your evidence\"). Optional per question.")]
+    public List<EvidenceCitation> citations = new List<EvidenceCitation>();
     public PuzzleHintTuning hints = new PuzzleHintTuning();
 
     public PuzzleElement Element(string id) => string.IsNullOrEmpty(id) ? null : elements.Find(e => e != null && e.id == id);

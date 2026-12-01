@@ -170,12 +170,16 @@ public class TutorialCoach : MonoBehaviour
                 break;
             case Step.Practice:
                 Show(UIKit.PopupTone.Success, "TRAINING COMPLETE", "You know the basics",
-                    "Same steps every time: <b>1</b> check clues   <b>2</b> hint if needed   <b>3</b> answer. Good luck!",
+                    "Same steps every time: <b>1</b> check clues   <b>2</b> use what you found in the room   <b>3</b> answer. Good luck!",
                     "GOT IT", HideCard);
                 break;
             case Step.VerdictIntro:
+                // Rooms with "cite your evidence": this is where the guide teaches it (Level 1's delivery text).
+                bool cites = quiz.OpenMessage != null && EvidenceCitations.For(quiz.OpenMessage.id) != null;
                 Show(UIKit.PopupTone.Info, "NEW TYPE OF QUESTION", "Scam or legitimate?",
-                    "Check the underlined clues (and HINT if needed), then click " +
+                    (cites
+                        ? $"Does this match your week? Under <color={UIKit.HexAccent}><b>CITE EVIDENCE</b></color>, tap what you found in your room that proves it. Then click "
+                        : "Check the underlined clues (and HINT if needed), then click ") +
                     $"<color={UIKit.HexDanger}><b>SCAM</b></color> or <color={UIKit.HexSafe}><b>LEGITIMATE</b></color>.",
                     "GOT IT", HideCard);
                 break;

@@ -23,6 +23,7 @@ public static class RoomPuzzleContent
         s.secrets = new List<CodeSecret>();
         s.gates = new List<QuestionGate>();
         s.objectives = new List<PuzzleObjective>();
+        s.citations = new List<EvidenceCitation>();
         switch (level)
         {
             case 1: Level1(s); break;
@@ -39,11 +40,11 @@ public static class RoomPuzzleContent
     static void Level1(RoomPuzzleSet s)
     {
         s.levelId = "level_1";
-        s.summary = "Tutorial: find a key, open the keepsake chest, find the PIN behind the photo, unlock the computer to read an email.";
-        s.introTip = "Your computer is locked and you forgot the new PIN. Look around your room: press E on furniture. N opens your Notebook.";
+        // Redesign (2026-12-01): "check it against your own life". No key or chest: two pieces of personal evidence,
+        // one PIN note, and the player cites the evidence when judging the messages.
+        s.summary = "Tutorial: search your room for evidence about your own week, find the PIN note and unlock your computer. Cite the evidence when judging your messages.";
+        s.introTip = "Your computer is locked. Search your room (E): what you find about your own week helps you judge your messages. N opens your Notebook.";
         s.hints = new PuzzleHintTuning { subtleSeconds = 25f, nudgeSeconds = 50f, allowSkip = true, skipAfterSeconds = 30f };
-
-        Item(s, "brass_key", "brass key", "Small and old. It fits a box, not a door.");
 
         Add(s, Look("bed", "bed", "Neatly made. Nothing hidden under the pillow."));
         Add(s, new PuzzleElement
@@ -51,31 +52,18 @@ public static class RoomPuzzleContent
             id = "coat_rack", kind = PuzzleElementKind.Clue, displayName = "jacket on the coat rack", prompt = "Check the jacket pocket",
             flavourText = "In your school jacket pocket: a library slip. \"Reserved: 1 book, Riverside Public Library, Monday.\"",
             rewards = { Evidence("library_slip", "Library slip", "You reserved one book at Riverside Public Library on Monday.") },
+            hints = Hints("Your jacket might say where you went this week.", "Check the pocket of the jacket on the coat rack."),
         });
         Add(s, new PuzzleElement
         {
             id = "bedside_drawer", kind = PuzzleElementKind.Container, displayName = "drawer cabinet",
-            flavourText = "Chargers, a torch, your online-shopping order list... and a small brass key on top of a sticky note.",
+            flavourText = "Chargers, a torch, your online-shopping order list... and a sticky note about your new PIN.",
             rewards =
             {
-                Give("brass_key"),
                 Note("sticky_note", "Sticky note", "\"New computer PIN: I wrote it on the back of the bedroom photo.\""),
                 Evidence("orders", "Your order list", "Online orders this month: <b>none</b>. Last order: two months ago (delivered)."),
             },
             hints = Hints("Drawers often hold more than pens.", "Open the drawer cabinet next to your desk."),
-        });
-        Add(s, new PuzzleElement
-        {
-            id = "keepsake_chest", kind = PuzzleElementKind.Container, displayName = "keepsake chest",
-            lockSpec = new PuzzleLock { type = PuzzleLockType.Key, itemId = "brass_key", consumeItem = true },
-            rewards =
-            {
-                Evidence("calendar", "Your printed calendar",
-                    "<b>Monday</b>   Reserved a book at Riverside Public Library.\n" +
-                    "<b>Saturday 9:00</b>   Park clean-up. Sam is the organiser.\n\n" +
-                    "<i>Remember: check who a message is really from before you trust it.</i>"),
-            },
-            hints = Hints("A small key fits a small lock.", "The brass key from the drawer cabinet opens the keepsake chest by the bed."),
         });
         Add(s, new PuzzleElement
         {
@@ -98,11 +86,16 @@ public static class RoomPuzzleContent
             fragments = { new CodeFragment { index = -1, elementId = "bedroom_photo", text = "PIN on the back of the bedroom photo: <b>{secret:computer_pin}</b>" } },
         });
 
+        // The delivery text arrives once the order list is in your evidence, so you can use it.
+        Gate(s, "E02", "Your phone buzzes: a new text.", Cond(PuzzleConditionType.ElementOpened, "bedside_drawer"));
         Gate(s, "L01", "The computer is unlocked. A new email is waiting.", Cond(PuzzleConditionType.Flag, "computer_unlocked"));
 
-        Objective(s, "find_key", "Find the key to the keepsake chest.", new[] { "bedside_drawer" }, Cond(PuzzleConditionType.HasItem, "brass_key"));
-        Objective(s, "open_chest", "Open the keepsake chest.", new[] { "keepsake_chest" }, Cond(PuzzleConditionType.ElementOpened, "keepsake_chest"));
+        Objective(s, "search", "Search your room for evidence about your week.", new[] { "bedside_drawer", "coat_rack" },
+            Cond(PuzzleConditionType.ElementOpened, "bedside_drawer"), Cond(PuzzleConditionType.ElementOpened, "coat_rack"));
         Objective(s, "unlock_computer", "Find the PIN and unlock your computer.", new[] { "bedroom_photo", "home_computer" }, Cond(PuzzleConditionType.Flag, "computer_unlocked"));
+
+        Cite(s, "E02", "orders", "You ordered nothing this month, so there is no parcel to deliver.");
+        Cite(s, "L01", "library_slip", "You reserved a book on Monday, so a \"your book is ready\" email is expected.");
     }
 
     // ------------------------------------------------------------------ Level 2: the office (covering for Dana)
@@ -458,6 +451,8 @@ public static class RoomPuzzleContent
     // ------------------------------------------------------------------ helpers
 
     static void Add(RoomPuzzleSet s, PuzzleElement e) => s.elements.Add(e);
+    static void Cite(RoomPuzzleSet s, string questionId, string evidenceKey, string why) =>
+        s.citations.Add(new EvidenceCitation { questionId = questionId, evidenceKey = evidenceKey, why = why });
     static void Item(RoomPuzzleSet s, string id, string name, string desc) => s.items.Add(new PuzzleItem { id = id, displayName = name, description = desc });
 
     static PuzzleElement Look(string id, string name, string text) =>

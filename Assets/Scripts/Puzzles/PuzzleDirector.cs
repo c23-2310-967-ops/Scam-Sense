@@ -49,10 +49,21 @@ public class PuzzleDirector : MonoBehaviour
     void Awake()
     {
         Current = this;
+        EvidenceCitations.ResetRun();   // citations are counted per run of the room
         State = new PuzzleState { Seed = Environment.TickCount };
         var saved = persist && puzzleSet != null ? PuzzleSave.Load(puzzleSet.levelId) : null;
         if (saved != null) State.Load(saved);
         State.Changed += () => dirty = true;
+        // A save from before a room redesign may hold evidence the room no longer gives (Level 1's old calendar).
+        if (saved != null && puzzleSet != null)
+        {
+            var keys = new System.Collections.Generic.HashSet<string>();
+            foreach (var el in puzzleSet.elements)
+                if (el != null)
+                    foreach (var r in el.rewards)
+                        if (r != null && r.type == PuzzleRewardType.AddEvidence) keys.Add(r.Key);
+            if (State.PruneEvidence(keys.Contains) > 0) dirty = true;
+        }
         BuildEngine();
     }
 

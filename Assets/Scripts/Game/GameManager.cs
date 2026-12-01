@@ -30,6 +30,8 @@ public class GameManager : MonoBehaviour
         public string caseGrade;
         public float accuracy;
         public int recovered, hintsUsed, evidenceFound, penaltyPoints, recoveryPoints, missedRisks, falseAlarms;
+        /// <summary>"Cite your evidence": questions with a citation this run, and how many the player cited correctly.</summary>
+        public int citePossible, cited;
         /// <summary>Career XP, rank and achievements for this run (CareerSystem).</summary>
         public CareerSystem.CaseCareer career;
     }
@@ -224,6 +226,8 @@ public class GameManager : MonoBehaviour
         r.career = CareerSystem.RecordCase(level, careerBefore, scoring, met,
                                            finalTerminal != null ? finalTerminal.RequiredEvidence : null, evidenceTracker);
         r.evidenceFound = scoring.EvidenceFound + (evidenceTracker != null ? evidenceTracker.Count : 0);   // key clues + records opened
+        r.citePossible = EvidenceCitations.Possible;
+        r.cited = EvidenceCitations.Cited;
         r.performanceMessage = PerformanceMessage(r.correct, level.MessageCount, level);
         r.unlockMessage = UnlockMessage(r, saved.nextWasUnlocked);
         return r;

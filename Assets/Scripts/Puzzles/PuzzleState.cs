@@ -108,6 +108,15 @@ public class PuzzleState
         return Raise();
     }
 
+    /// <summary>Drops saved evidence the room can no longer give (after a content redesign). Returns how many were removed.</summary>
+    public int PruneEvidence(Func<string, bool> keep)
+    {
+        if (keep == null) return 0;
+        int n = evidence.RemoveAll(e => !keep(e.key));
+        if (n > 0) Raise();
+        return n;
+    }
+
     public bool AddNote(string key, string title, string text)
     {
         if (string.IsNullOrEmpty(key) || notes.Exists(n => n.key == key)) return false;

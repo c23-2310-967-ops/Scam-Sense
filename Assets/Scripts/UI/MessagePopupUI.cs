@@ -237,6 +237,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
 
     // Feedback
     private TMP_Text verdictTitle, pointsLine, answerLine, explanationText, scoreLine, whyHeader;
+    private EvidenceCiteRow citeRow;
     private Button continueButton;
     private PopupIcon verdictIcon;
     private Image answerCallout, outcomeCallout;
@@ -272,6 +273,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
             return;
         }
         SetChoiceMode(false);
+        if (citeRow != null) citeRow.Show(msg);
 
         bool sms = MessageChannels.OnPhone(msg.channel);   // text messages and chats use the phone layout
         phone.gameObject.SetActive(sms);
@@ -374,6 +376,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         feedbackGroup.SetActive(false);
         decisionGroup.SetActive(true);
         SetChoiceMode(true);
+        if (citeRow != null) citeRow.Show(msg);
 
         // Buttons follow this attempt's shuffled order; letters A-D are by position on screen.
         var order = quiz != null ? quiz.ChoiceOrder(msg) : QuestionShuffle.Permutation(msg.choices.Length, null);
@@ -556,7 +559,8 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         bool onBoard = r.message.HasActivity && activityView != null && activityView.IsShowing && activityView.RevealMissed();
         // One short takeaway instead of takeaway + full explanation: players skim. The full explanation stays in the Case Review.
         string why = string.IsNullOrEmpty(r.message.feedback) ? r.message.explanation : r.message.feedback;
-        explanationText.text = why + (onBoard ? EvidenceLine() : MessageInvestigation.FeedbackFor(r.message));
+        explanationText.text = why + (onBoard ? EvidenceLine() : MessageInvestigation.FeedbackFor(r.message)) + EvidenceCitations.Resolve(r.message);
+        if (citeRow != null) citeRow.Hide();
         string outcome = OutcomeLine(r);
         outcomeBox.gameObject.SetActive(outcome.Length > 0);
         outcomeText.text = outcome.TrimEnd();
@@ -1001,6 +1005,9 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         timerLabel.characterSpacing = 4f;
         timerText = UIKit.Text(timerRow, "Timer", "0:00", 52, UIKit.TextPrimary, TextAlignmentOptions.Center, bold: true);
         worthText = UIKit.Text(timerRow, "Worth", "", UIKit.SizeSmall, UIKit.TextSecondary, TextAlignmentOptions.Center);
+
+        // "Cite your evidence" (rooms with an investigation; hidden for questions without a citation).
+        citeRow = EvidenceCiteRow.Build(d, 19f, 46f);
 
         scamButton = UIKit.HudButton(d, "×  SCAM", () => Choose(MessageVerdict.Scam), UIKit.HudVariant.Danger, 32);
         UIKit.Size(scamButton, -1, 80);

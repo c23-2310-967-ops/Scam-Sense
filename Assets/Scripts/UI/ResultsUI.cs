@@ -57,6 +57,7 @@ public class ResultsUI : MonoBehaviour
             $"<color={UIKit.HexSecondary}>      ·      </color>Accuracy <b>{Mathf.RoundToInt(r.accuracy * 100f)}%</b>" +
             $"<color={UIKit.HexSecondary}>      ·      </color>Grade <color={UIKit.HexAccent}><b>{r.caseGrade}</b></color>\n" +
             $"<size=80%><color={UIKit.HexSecondary}>Wrong {r.incorrect}   ·   Corrected {r.recovered}/{r.incorrect}   ·   Evidence {r.evidenceFound}   ·   " +
+            (r.citePossible > 0 ? $"Cited {r.cited}/{r.citePossible}   ·   " : "") +
             // Stars and the pass mark are left out here: the stars are drawn above and the unlock box states the pass result.
             $"Hints {r.hintsUsed}   ·   Avg time {UIKit.FormatSeconds(r.averageAnswerTime)}   ·   Best {r.bestScore}</color></size>";
         performanceText.text = r.performanceMessage;

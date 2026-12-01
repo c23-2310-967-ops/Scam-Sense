@@ -144,7 +144,7 @@ public static class RoomInvestigationBuilder
         var photo = c.Wrap("bedroom_photo", "VisualUpgrade/Decor/Art_Bedroom", reach: 3.3f);
         c.TiltOffWall(photo, Vector3.right, 16f);
         c.LockComputer("home_computer", "Furnitures/Workstation_Downstairs");
-        Chest(c.New("keepsake_chest", new Vector3(-2.3f, F, -5.72f), 180f), c);
+        // (The keepsake chest was removed in the 2026-12-01 redesign: Room 1 has no key-and-box step.)
     }
 
     // Room 2 - office, floor y 0, inner walls x +-4.5, z +-3.5.
