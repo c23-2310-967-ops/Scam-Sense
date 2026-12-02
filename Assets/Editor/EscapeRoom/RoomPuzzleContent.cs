@@ -279,12 +279,15 @@ public static class RoomPuzzleContent
 
     // ------------------------------------------------------------------ Level 4: forensics lab
     // Questions: CC3 (email, arrives on its own), M10 (USB in the analysis laptop), M09 (voicemail).
+    // Redesign (2026-12-01): "follow procedure, then cross-check". The chain of custody stays (stamp, form, locker,
+    // sandbox laptop); the voicemail extension hunt is gone: the lab phone's voicemail light blinks, and the staff
+    // directory is used to check who really called. Each piece of evidence backs up one message.
 
     static void Level4(RoomPuzzleSet s)
     {
         s.levelId = "level_4";
-        s.summary = "Handle evidence properly (stamp the custody form, open the locker), analyse a USB safely, and play a voicemail.";
-        s.introTip = "Evidence has to be handled properly here: stamp the custody form first, then open the evidence locker. E to search, N for your Notebook.";
+        s.summary = "Handle seized evidence by the book (stamp, custody form, locker, sandbox laptop), then check an urgent voicemail against the staff directory.";
+        s.introTip = "Evidence is handled by the book here: stamp the custody form, then open the evidence locker. The lab phone has a voicemail waiting. Search the lab (E).";
         s.hints = new PuzzleHintTuning { subtleSeconds = 40f, nudgeSeconds = 80f, allowSkip = true, skipAfterSeconds = 45f };
 
         Item(s, "stamp", "evidence stamp", "\"RECEIVED - FORENSICS LAB\".");
@@ -311,7 +314,8 @@ public static class RoomPuzzleContent
             rewards =
             {
                 Give("usb_drive"),
-                Evidence("seized_items", "Seized items", "A USB drive found on a student treasurer's desk, with a note: \"Grades file from the professor?\""),
+                Evidence("seized_items", "Seized USB drive",
+                    "Found on a student treasurer's desk with a sticky note: <b>\"Grades file from the professor?\"</b>\nNobody knows who left it, and no professor sent it."),
             },
             hints = Hints("Lockers only open with the right paperwork.", "Hand the stamped custody form to the middle evidence locker."),
         });
@@ -322,34 +326,33 @@ public static class RoomPuzzleContent
             flavourText = "The offline analysis laptop opens the drive safely. One file stands out: <b>Grades_Final.docm</b>.",
             hints = Hints("Evidence is opened on a safe, separate machine.", "Use the analysis laptop on the workbench with the USB from the locker."),
         });
-        // Evidence only (no lock).
+        // The voicemail and the directory are read together: who called, and who the dean really is.
         Add(s, new PuzzleElement
         {
-            id = "archive_cabinet", kind = PuzzleElementKind.Container, displayName = "records cabinet",
-            rewards = { Evidence("card_records", "Card account records", "Your bank's real domain: <b>yourbank.example</b>.\nCard ending 4821: statements usually arrive in the second week of the month.") },
+            id = "lab_phone", kind = PuzzleElementKind.Device, displayName = "lab desk phone", prompt = "Play the voicemail (light blinking)",
+            rewards =
+            {
+                Evidence("voicemail", "Voicemail transcript",
+                    "\"Hi, help desk here. A caller said he was <b>Dean Reyes</b> and needed his password reset in five minutes, " +
+                    "sent to <b>deanreyes.personal@freemail.example</b>. He was in a hurry. Please follow up.\""),
+            },
+            hints = Hints("A red light means a message is waiting.", "Play the voicemail on the lab desk phone (light table)."),
         });
         Add(s, new PuzzleElement
         {
             id = "staff_directory", kind = PuzzleElementKind.Clue, displayName = "staff directory",
-            flavourText = "Lab phone extensions. Next to \"Voicemail\" someone wrote: <b>ext. {secret:voicemail_ext}</b>.",
-            hints = Hints("Phones need a number.", "Read the staff directory by the door."),
+            flavourText = "The printed staff directory by the door.",
+            rewards = { Evidence("staff_directory", "Staff directory",
+                "<b>Dean Reyes</b>   office ext. <b>2104</b>   reyes@uphs-school.example\n<b>IT Help Desk</b>   ext. 2000\n\n" +
+                "Password resets go to the <b>school account only</b>.") },
+            hints = Hints("Who is the dean, really?", "Read the staff directory by the door."),
         });
         Add(s, new PuzzleElement
         {
-            id = "lab_phone", kind = PuzzleElementKind.Device, displayName = "lab desk phone",
-            lockSpec = new PuzzleLock { type = PuzzleLockType.Code, secretId = "voicemail_ext" },
-            rewards =
-            {
-                Evidence("voicemail", "Voicemail transcript",
-                    "\"Hi, this is the help desk. A caller said he was Dean Reyes and needed his password reset in five minutes. He was in a hurry. Please follow up.\""),
-            },
-            hints = Hints("A voicemail is waiting on the lab phone.", "Dial the voicemail extension from the staff directory on the lab phone (light table)."),
-        });
-
-        s.secrets.Add(new CodeSecret
-        {
-            id = "voicemail_ext", displayName = "Voicemail extension", randomizePerAttempt = true, length = 3, charset = "123456789",
-            fragments = { new CodeFragment { index = -1, elementId = "staff_directory", text = "Voicemail extension: <b>{secret:voicemail_ext}</b>" } },
+            id = "archive_cabinet", kind = PuzzleElementKind.Container, displayName = "records cabinet",
+            rewards = { Evidence("card_records", "Card account records",
+                "Your bank's real domain: <b>yourbank.example</b>.\nCard ending 4821: statements usually arrive in the second week of the month.\nThis month's spending: <b>₱3,215.40</b>.") },
+            hints = Hints("Old records can prove what is real.", "Open the records cabinet."),
         });
 
         Gate(s, "M10", "The analysis laptop found a suspicious file.", Cond(PuzzleConditionType.ElementOpened, "sandbox_laptop"));
@@ -358,7 +361,12 @@ public static class RoomPuzzleContent
         Objective(s, "custody", "Log the evidence: stamp the custody form.", new[] { "evidence_stamp", "custody_form" }, Cond(PuzzleConditionType.HasItem, "stamped_form"));
         Objective(s, "locker", "Open the evidence locker.", new[] { "evidence_locker" }, Cond(PuzzleConditionType.ElementOpened, "evidence_locker"));
         Objective(s, "usb", "Analyse the USB drive safely.", new[] { "sandbox_laptop" }, Cond(PuzzleConditionType.ElementOpened, "sandbox_laptop"));
-        Objective(s, "voicemail", "Play the voicemail on the lab phone.", new[] { "staff_directory", "lab_phone" }, Cond(PuzzleConditionType.ElementOpened, "lab_phone"));
+        Objective(s, "voicemail", "Play the voicemail, then check the staff directory.", new[] { "lab_phone", "staff_directory" },
+            Cond(PuzzleConditionType.ElementOpened, "lab_phone"), Cond(PuzzleConditionType.ElementOpened, "staff_directory"));
+
+        Cite(s, "CC3", "card_records", "It comes from yourbank.example, arrives in the second week, and ₱3,215.40 matches what you spent.");
+        Cite(s, "M10", "seized_items", "Nobody sent this file: it was found on a desk with a guess on a sticky note. An unexpected .docm that asks to enable content is a trap.");
+        Cite(s, "M09", "staff_directory", "The real Dean Reyes is on ext. 2104 with a school email. Call that number back; resets go to the school account only.");
     }
 
     // ------------------------------------------------------------------ Level 5: MacLab (finale)

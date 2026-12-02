@@ -54,6 +54,33 @@ public static class RoomInvestigationBuilder
     [MenuItem("Tools/Scam Sense/Escape Room/Rooms/Level 4", priority = 34)] static void B4() { if (Prepare()) Debug.Log(BuildRoom(4)); }
     [MenuItem("Tools/Scam Sense/Escape Room/Rooms/Level 5", priority = 35)] static void B5() { if (Prepare()) Debug.Log(BuildRoom(5)); }
 
+    /// <summary>
+    /// Batch-mode entry (no editor window): rebuilds the rooms named by "-rooms 4,5" (default: all), bakes the
+    /// fallback content, exports the Supabase seed and validates the puzzle sets. Exits 0 when there are no problems.
+    /// Unity.exe -batchmode -quit -projectPath . -executeMethod RoomInvestigationBuilder.BatchBuild -rooms 4
+    /// </summary>
+    public static void BatchBuild()
+    {
+        var args = Environment.GetCommandLineArgs();
+        int at = Array.IndexOf(args, "-rooms");
+        var rooms = at >= 0 && at + 1 < args.Length
+            ? args[at + 1].Split(',').Select(s => int.Parse(s.Trim())).ToArray()
+            : new[] { 1, 2, 3, 4, 5 };
+        var report = new StringBuilder();
+        bool problems = false;
+        foreach (int r in rooms)
+        {
+            string line = BuildRoom(r);
+            problems |= !line.EndsWith("no problems.");
+            report.AppendLine(line);
+        }
+        QuestionBankTools.BakeFallback();
+        QuestionBankTools.ExportSeedMenu();
+        PuzzleSetTools.ValidateAll();
+        Debug.Log("BATCH BUILD REPORT\n" + report);
+        if (Application.isBatchMode) EditorApplication.Exit(problems ? 1 : 0);
+    }
+
     static bool Prepare()
     {
         if (EditorApplication.isPlaying) { Debug.LogWarning("Stop Play Mode first."); return false; }
