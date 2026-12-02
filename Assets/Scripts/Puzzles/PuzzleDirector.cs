@@ -63,6 +63,17 @@ public class PuzzleDirector : MonoBehaviour
                     foreach (var r in el.rewards)
                         if (r != null && r.type == PuzzleRewardType.AddEvidence) keys.Add(r.Key);
             if (State.PruneEvidence(keys.Contains) > 0) dirty = true;
+            // Same for Notebook notes: written-note rewards and code fragments the room still has.
+            var noteKeys = new System.Collections.Generic.HashSet<string>();
+            foreach (var el in puzzleSet.elements)
+                if (el != null)
+                    foreach (var r in el.rewards)
+                        if (r != null && r.type == PuzzleRewardType.NoteText) noteKeys.Add(r.Key);
+            foreach (var sec in puzzleSet.secrets)
+                if (sec != null)
+                    foreach (var fr in sec.fragments)
+                        if (fr != null) noteKeys.Add($"{sec.id}#{fr.Slot}");
+            if (State.PruneNotes(k => noteKeys.Contains(k) || !k.Contains("#") && keys.Contains(k)) > 0) dirty = true;
             // ...and furniture opened before the redesign may now hold new evidence: give it, so it isn't lost forever.
             foreach (var el in puzzleSet.elements)
                 if (el != null && State.IsOpened(el.id))

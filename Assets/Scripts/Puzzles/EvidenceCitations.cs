@@ -114,13 +114,13 @@ public static class EvidenceCitations
         string title = Title(c.evidenceKey);
         string line;
         if (right)
-            line = $"\n\n<color={UIKit.HexSafe}><b>✓ GOOD EVIDENCE</b></color>   <b>{title}</b>: {c.why}";
+            line = $"\n\n<color={UIKit.HexSafe}><b>✓ ROOM EVIDENCE</b></color>   <b>{title}</b>: {c.why}";
         else if (HasFound(c.evidenceKey))
-            line = $"\n\n<color={UIKit.HexAccent}><b>THE EVIDENCE THAT PROVES IT</b></color>   <b>{title}</b>: {c.why}";
+            line = $"\n\n<color={UIKit.HexAccent}><b>ROOM EVIDENCE THAT PROVES IT</b></color>   <b>{title}</b>: {c.why}";
         else
         {
             string where = Source(c.evidenceKey);
-            line = $"\n\n<color={UIKit.HexAccent}><b>EVIDENCE YOU MISSED</b></color>   <b>{title}</b>" +
+            line = $"\n\n<color={UIKit.HexAccent}><b>ROOM EVIDENCE YOU MISSED</b></color>   <b>{title}</b>" +
                    (string.IsNullOrEmpty(where) ? "" : $" ({where})") + $": {c.why}";
         }
         lines[m.id] = line;
@@ -191,11 +191,11 @@ public class EvidenceCiteRow : MonoBehaviour
         var found = EvidenceCitations.Found();
         if (found.Count == 0)
         {
-            header.text = $"<color={UIKit.HexWarning}><b>EVIDENCE</b></color>   None found yet. Search the room to back up your answer.";
+            header.text = $"<color={UIKit.HexWarning}><b>ROOM EVIDENCE</b></color>   None found yet. Search the room to back up your answer.";
             chips.gameObject.SetActive(false);
             return;
         }
-        header.text = $"<color={UIKit.HexAccent}><b>CITE EVIDENCE</b></color>   Optional: tap what proves your answer.";
+        header.text = $"<color={UIKit.HexAccent}><b>CITE ROOM EVIDENCE</b></color>   Optional: tap what proves your answer.";
         chips.gameObject.SetActive(true);
         int start = Mathf.Max(0, found.Count - MaxChips);   // newest finds, if there are many
         for (int i = start; i < found.Count; i++)

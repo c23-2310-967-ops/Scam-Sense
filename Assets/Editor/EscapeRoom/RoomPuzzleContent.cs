@@ -189,17 +189,24 @@ public static class RoomPuzzleContent
 
     // ------------------------------------------------------------------ Level 3: cyber-ops room
     // Questions: M08 (phone, arrives on its own), CC2 (behind the two-factor locker), M04 (family photo).
+    // Redesign (2026-12-01): "the code that must never leave your hands". No digit hunt: scanning your badge (something
+    // you HAVE) texts you a real one-time code (something you KNOW) that opens the locker. Right after, a "bank" caller
+    // asks for the code you just received. Each piece of evidence backs up one message.
 
     static void Level3(RoomPuzzleSet s)
     {
         s.levelId = "level_3";
-        s.summary = "A two-factor locker needs your badge (something you have) and a 3-digit PIN from three places by the door (something you know).";
-        s.introTip = "Strange calls have been coming in. The two-factor locker holds the call log. Find your badge and the 3 digits hidden on the south wall (E). N = Notebook.";
+        s.summary = "Two-factor for real: find your badge, scan it to get a one-time code on your phone, open the locker. Then someone calls asking for that kind of code.";
+        s.introTip = "Strange calls have been coming in. The two-factor locker holds the call log: it needs your staff badge and the one-time code it texts you. Search the room (E).";
         s.hints = new PuzzleHintTuning { subtleSeconds = 40f, nudgeSeconds = 80f, allowSkip = true, skipAfterSeconds = 45f };
 
         Item(s, "staff_badge", "staff badge", "Your OPS-WS3 badge: something you HAVE.");
 
         Add(s, Look("server_rack", "server rack", "Humming quietly. Every light is green."));
+        Add(s, Look("awareness_poster", "awareness poster", "\"STOP - CHECK - VERIFY. Never share a one-time code, not even with IT.\""));
+        Add(s, Look("coffee_cabinet", "coffee cabinet", "Mugs, instant coffee and a note: \"Wash your own cup!\""));
+        Add(s, Look("wall_clock", "wall clock", "10:20. The calls started at 10:02."));
+        Add(s, Look("network_cabinet", "network cabinet", "Patch cables and two seized cafe Wi-Fi routers, labelled for analysis."));
         Add(s, new PuzzleElement
         {
             id = "archive_box", kind = PuzzleElementKind.Container, displayName = "archive box",
@@ -209,75 +216,65 @@ public static class RoomPuzzleContent
         });
         Add(s, new PuzzleElement
         {
-            id = "awareness_poster", kind = PuzzleElementKind.Clue, displayName = "awareness poster", prompt = "Lift the poster's corner",
-            flavourText = "Pencilled behind the poster: <b>\"1st digit: {secret:locker_pin:0}\"</b>.",
-            hints = Hints("Someone hid digits on the south wall.", "Lift the corner of the awareness poster by the door."),
-        });
-        Add(s, new PuzzleElement
-        {
-            id = "coffee_cabinet", kind = PuzzleElementKind.Clue, displayName = "coffee cabinet",
-            flavourText = "Under the mugs, a sticky note: <b>\"2nd digit: {secret:locker_pin:1}\"</b>.",
-            hints = Hints("Check where people take their breaks.", "Look inside the coffee cabinet on the south wall."),
-        });
-        Add(s, new PuzzleElement
-        {
-            id = "wall_clock", kind = PuzzleElementKind.Clue, displayName = "wall clock", prompt = "Look behind the clock",
-            flavourText = "Written on the back of the clock: <b>\"3rd digit: {secret:locker_pin:2}\"</b>.",
-            hints = Hints("Time to look at the clock.", "Look behind the wall clock above the poster."),
+            id = "badge_reader", kind = PuzzleElementKind.Device, displayName = "badge reader", prompt = "Scan your staff badge",
+            requires = { Cond(PuzzleConditionType.HasItem, "staff_badge") },
+            requiresHint = "The badge reader is waiting. You need a staff badge first (something you HAVE).",
+            flavourText = "Beep. Badge accepted. Your phone buzzes: <b>\"OPS-WS3: Your locker code is {secret:locker_pin}. Staff will NEVER ask you for this code.\"</b>",
+            rewards =
+            {
+                Evidence("otp_sms", "One-time code text",
+                    "From OPS-WS3: \"Your locker code is <b>{secret:locker_pin}</b>. Staff will <b>never</b> ask you for this code.\"\n\n" +
+                    "Badge (something you HAVE) + code (something you KNOW) = two-factor."),
+            },
+            hints = Hints("Badges are scanned, not typed.", "Scan your staff badge at the reader next to the two-factor locker."),
         });
         Add(s, new PuzzleElement
         {
             id = "mfa_locker", kind = PuzzleElementKind.Container, displayName = "two-factor locker",
-            requires = { Cond(PuzzleConditionType.HasItem, "staff_badge") },
-            requiresHint = "The badge reader is waiting. You need a staff badge first (something you HAVE).",
+            requires = { Cond(PuzzleConditionType.ElementOpened, "badge_reader") },
+            requiresHint = "Scan your badge at the reader first: it texts you a one-time code.",
             lockSpec = new PuzzleLock { type = PuzzleLockType.Code, secretId = "locker_pin" },
             rewards =
             {
                 Evidence("call_log", "Front desk call log",
                     "<b>10:02</b>   Caller said: \"Bank Fraud Department.\" Asked staff for \"the code sent to your phone\".\n" +
                     "<b>10:15</b>   Same caller again. Knew staff members' full names.\n<b>10:16</b>   Staff told to report these calls."),
-                Evidence("signin_alert", "Sign-in alert printout",
-                    "<b>03:12</b>   New sign-in to a staff account from an unknown device.\n<b>03:13</b>   Password accepted.\n<b>03:14</b>   Session ended by IT for review."),
             },
-            hints = Hints("Two checks: something you have and something you know.", "Scan your badge, then enter the 3 digits from the poster, coffee cabinet and clock, in order."),
+            hints = Hints("Two checks: something you have and something you know.", "Type the code from the text you got when you scanned your badge (check your Notebook)."),
         });
-        // Evidence only (no lock).
+        // Evidence: each one backs up one of the room's messages.
         Add(s, new PuzzleElement
         {
             id = "shelf_box", kind = PuzzleElementKind.Clue, displayName = "box on the top shelf",
-            flavourText = "A binder label inside: \"Bank text messages - forwarded by staff this week: 4\".",
-            rewards = { Evidence("forwarded_texts", "Forwarded texts", "Staff forwarded 4 bank text messages to the security team this week.") },
-        });
-        Add(s, new PuzzleElement
-        {
-            id = "network_cabinet", kind = PuzzleElementKind.Container, displayName = "network cabinet",
-            rewards = { Evidence("wifi_labels", "Wi-Fi access point labels", "Two cafe access points were seized for analysis:\n<b>Kape_FreeWiFi</b> and <b>Kape_Free_WiFi</b>.") },
+            flavourText = "Inside: your welcome letter from ExampleBank, kept for reference.",
+            rewards = { Evidence("bank_letter", "ExampleBank welcome letter",
+                "\"Our only website is <b>examplebank.example</b>. We never send links by text and never ask you to update your details by message.\"") },
+            hints = Hints("Important letters get filed up high.", "Slide out the box on the top shelf."),
         });
         Add(s, new PuzzleElement
         {
             id = "family_photo", kind = PuzzleElementKind.Clue, displayName = "family photo",
             flavourText = "A photo on your desk: your family at Mom's birthday. Your cousin Migs is waving at the camera.",
+            rewards = { Evidence("family_photo", "Family photo",
+                "Your cousin Migs at Mom's birthday. His number is saved in your phone as <b>Migs</b>, so you can always call him to check.") },
         });
 
         s.secrets.Add(new CodeSecret
         {
-            id = "locker_pin", displayName = "Locker PIN", randomizePerAttempt = true, length = 3, charset = "123456789",
-            fragments =
-            {
-                new CodeFragment { index = 0, elementId = "awareness_poster" },
-                new CodeFragment { index = 1, elementId = "coffee_cabinet" },
-                new CodeFragment { index = 2, elementId = "wall_clock" },
-            },
+            id = "locker_pin", displayName = "Locker code", randomizePerAttempt = true, length = 6, charset = "123456789",
+            fragments = { new CodeFragment { index = -1, elementId = "badge_reader", text = "Code texted to your phone: <b>{secret:locker_pin}</b>" } },
         });
 
-        Gate(s, "CC2", "The call log is in your evidence.", Cond(PuzzleConditionType.ElementOpened, "mfa_locker"));
+        Gate(s, "CC2", "Your phone rings: \"Bank Fraud Department\".", Cond(PuzzleConditionType.ElementOpened, "mfa_locker"));
         Gate(s, "M04", "", Cond(PuzzleConditionType.ElementOpened, "family_photo"));
 
         Objective(s, "find_badge", "Find your staff badge.", new[] { "archive_box" }, Cond(PuzzleConditionType.HasItem, "staff_badge"));
-        Objective(s, "find_digits", "Find the 3 digits of the locker PIN (south wall).", new[] { "awareness_poster", "coffee_cabinet", "wall_clock" },
-            Cond(PuzzleConditionType.ElementOpened, "awareness_poster"), Cond(PuzzleConditionType.ElementOpened, "coffee_cabinet"),
-            Cond(PuzzleConditionType.ElementOpened, "wall_clock"));
-        Objective(s, "open_locker", "Open the two-factor locker.", new[] { "mfa_locker" }, Cond(PuzzleConditionType.ElementOpened, "mfa_locker"));
+        Objective(s, "scan_badge", "Scan your badge at the locker to get a one-time code.", new[] { "badge_reader" }, Cond(PuzzleConditionType.ElementOpened, "badge_reader"));
+        Objective(s, "open_locker", "Open the two-factor locker with the code.", new[] { "mfa_locker" }, Cond(PuzzleConditionType.ElementOpened, "mfa_locker"));
+
+        Cite(s, "M08", "bank_letter", "ExampleBank's only website is examplebank.example and it never sends links by text. This link is examplebank-ph.example.");
+        Cite(s, "CC2", "otp_sms", "Real codes come with a warning: no one will ever ask for them. A caller asking for your code is a scammer, whatever name they use.");
+        Cite(s, "M04", "family_photo", "Migs's real number is saved in your phone. Call that number to check before sending money.");
     }
 
     // ------------------------------------------------------------------ Level 4: forensics lab

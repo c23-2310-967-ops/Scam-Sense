@@ -186,7 +186,10 @@ public static class RoomInvestigationBuilder
         var clock = c.Wrap("wall_clock", "Environment/Props/WallClock", reach: 3.2f);
         c.TiltOffWall(clock, Vector3.forward, 14f);
         c.Wrap("server_rack", "Environment/Furniture/ServerRack_2");
+        // The locker's keypad stays on its body; the badge reader is its own node on the wall beside it (2026-12-01 redesign:
+        // scanning the badge texts you the one-time code). It sits clear of the door's swing.
         Locker(c.New("mfa_locker", new Vector3(5.72f, 0f, 3.0f), 90f), c, 0.6f, 0.5f, 1.9f, badgeReader: true);
+        BadgeReader(c.New("badge_reader", new Vector3(5.94f, 1.2f, 2.58f), 90f, reach: 2.4f), c);
         Locker(c.New("network_cabinet", new Vector3(5.83f, 1.1f, -2.9f), 90f, reach: 2.6f), c, 0.7f, 0.3f, 0.7f, badgeReader: false);
         DeskPhoto(c.New("family_photo", new Vector3(0.85f, 1.15f, 3.28f), 0f, reach: 2.2f), c, "Photo2");   // front-right corner (monitors hide the back)
     }
@@ -248,8 +251,7 @@ public static class RoomInvestigationBuilder
         c.Box("Vents", pivot, new Vector3(w / 2f, h * 0.85f, -0.025f), new Vector3(w * 0.6f, 0.06f, 0.005f), "Plastic");
         if (badgeReader)
         {
-            c.Box("BadgeReader", t, new Vector3(w * 0.25f, h * 0.62f, -d / 2f - 0.03f), new Vector3(0.1f, 0.14f, 0.03f), "Plastic");
-            c.Box("ReaderLed", t, new Vector3(w * 0.25f, h * 0.67f, -d / 2f - 0.046f), new Vector3(0.05f, 0.015f, 0.005f), "UiRed");
+            // Code keypad only: the badge reader is its own node beside the locker (BadgeReader).
             c.Box("Keypad", t, new Vector3(w * 0.25f, h * 0.53f, -d / 2f - 0.03f), new Vector3(0.1f, 0.12f, 0.03f), "PlasticLight");
         }
         else c.Box("Lock", pivot, new Vector3(w - 0.08f, h * 0.7f, -0.025f), new Vector3(0.04f, 0.04f, 0.01f), "Metal");
@@ -277,6 +279,14 @@ public static class RoomInvestigationBuilder
             c.Box("TraySide", top, new Vector3(s * (w / 2f - 0.05f), -dh * 0.1f, depth / 2f + 0.012f), new Vector3(0.015f, dh * 0.5f, depth), "MetalDark");
         c.Box("TrayFolders", top, new Vector3(0, -dh * 0.12f, depth / 2f + 0.03f), new Vector3(w - 0.16f, dh * 0.4f, depth * 0.8f), "Manila");
         c.Motion(t, top, Openable.Motion.Slide, Vector3.back, distance: 0.3f);
+    }
+
+    /// <summary>Wall-mounted badge reader (faces the node's -Z): body, red status light and a card slot.</summary>
+    static void BadgeReader(Transform t, Ctx c)
+    {
+        c.Box("Body", t, Vector3.zero, new Vector3(0.13f, 0.2f, 0.035f), "Plastic");
+        c.Box("Led", t, new Vector3(0, 0.07f, -0.019f), new Vector3(0.07f, 0.016f, 0.004f), "UiRed");
+        c.Box("CardSlot", t, new Vector3(0, -0.03f, -0.019f), new Vector3(0.09f, 0.06f, 0.004f), "PlasticLight");
     }
 
     static void CoatStand(Transform t, Ctx c)

@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: Level3_PuzzleSet
   m_EditorClassIdentifier: 
   levelId: level_3
-  summary: A two-factor locker needs your badge (something you have) and a 3-digit
-    PIN from three places by the door (something you know).
-  introTip: Strange calls have been coming in. The two-factor locker holds the call
-    log. Find your badge and the 3 digits hidden on the south wall (E). N = Notebook.
+  summary: 'Two-factor for real: find your badge, scan it to get a one-time code
+    on your phone, open the locker. Then someone calls asking for that kind of code.'
+  introTip: 'Strange calls have been coming in. The two-factor locker holds the call
+    log: it needs your staff badge and the one-time code it texts you. Search the
+    room (E).'
   items:
   - id: staff_badge
     displayName: staff badge
@@ -28,6 +29,91 @@ MonoBehaviour:
     displayName: server rack
     prompt: 
     flavourText: Humming quietly. Every light is green.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: awareness_poster
+    kind: 0
+    displayName: awareness poster
+    prompt: 
+    flavourText: '"STOP - CHECK - VERIFY. Never share a one-time code, not even with
+      IT."'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: coffee_cabinet
+    kind: 0
+    displayName: coffee cabinet
+    prompt: 
+    flavourText: 'Mugs, instant coffee and a note: "Wash your own cup!"'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: wall_clock
+    kind: 0
+    displayName: wall clock
+    prompt: 
+    flavourText: 10:20. The calls started at 10:02.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+  - id: network_cabinet
+    kind: 0
+    displayName: network cabinet
+    prompt: 
+    flavourText: Patch cables and two seized cafe Wi-Fi routers, labelled for analysis.
     zone: 
     requires: []
     requiresHint: 
@@ -69,14 +155,18 @@ MonoBehaviour:
     - 
     - New staff badges get left in boxes.
     - Open the archive boxes in the south-west corner.
-  - id: awareness_poster
-    kind: 3
-    displayName: awareness poster
-    prompt: Lift the poster's corner
-    flavourText: 'Pencilled behind the poster: <b>"1st digit: {secret:locker_pin:0}"</b>.'
+  - id: badge_reader
+    kind: 4
+    displayName: badge reader
+    prompt: Scan your staff badge
+    flavourText: 'Beep. Badge accepted. Your phone buzzes: <b>"OPS-WS3: Your locker
+      code is {secret:locker_pin}. Staff will NEVER ask you for this code."</b>'
     zone: 
-    requires: []
-    requiresHint: 
+    requires:
+    - type: 0
+      id: staff_badge
+    requiresHint: The badge reader is waiting. You need a staff badge first (something
+      you HAVE).
     lockSpec:
       type: 0
       itemId: 
@@ -85,53 +175,20 @@ MonoBehaviour:
       caseSensitive: 0
       sequence: []
       instruction: 
-    rewards: []
+    rewards:
+    - type: 2
+      id: otp_sms
+      title: One-time code text
+      body: 'From OPS-WS3: "Your locker code is <b>{secret:locker_pin}</b>. Staff
+        will <b>never</b> ask you for this code."
+
+
+        Badge (something you
+        HAVE) + code (something you KNOW) = two-factor.'
     hints:
     - 
-    - Someone hid digits on the south wall.
-    - Lift the corner of the awareness poster by the door.
-  - id: coffee_cabinet
-    kind: 3
-    displayName: coffee cabinet
-    prompt: 
-    flavourText: 'Under the mugs, a sticky note: <b>"2nd digit: {secret:locker_pin:1}"</b>.'
-    zone: 
-    requires: []
-    requiresHint: 
-    lockSpec:
-      type: 0
-      itemId: 
-      consumeItem: 0
-      secretId: 
-      caseSensitive: 0
-      sequence: []
-      instruction: 
-    rewards: []
-    hints:
-    - 
-    - Check where people take their breaks.
-    - Look inside the coffee cabinet on the south wall.
-  - id: wall_clock
-    kind: 3
-    displayName: wall clock
-    prompt: Look behind the clock
-    flavourText: 'Written on the back of the clock: <b>"3rd digit: {secret:locker_pin:2}"</b>.'
-    zone: 
-    requires: []
-    requiresHint: 
-    lockSpec:
-      type: 0
-      itemId: 
-      consumeItem: 0
-      secretId: 
-      caseSensitive: 0
-      sequence: []
-      instruction: 
-    rewards: []
-    hints:
-    - 
-    - Time to look at the clock.
-    - Look behind the wall clock above the poster.
+    - Badges are scanned, not typed.
+    - Scan your staff badge at the reader next to the two-factor locker.
   - id: mfa_locker
     kind: 1
     displayName: two-factor locker
@@ -139,10 +196,9 @@ MonoBehaviour:
     flavourText: 
     zone: 
     requires:
-    - type: 0
-      id: staff_badge
-    requiresHint: The badge reader is waiting. You need a staff badge first (something
-      you HAVE).
+    - type: 2
+      id: badge_reader
+    requiresHint: 'Scan your badge at the reader first: it texts you a one-time code.'
     lockSpec:
       type: 2
       itemId: 
@@ -163,26 +219,16 @@ MonoBehaviour:
 
         <b>10:16</b>   Staff told to report
         these calls.'
-    - type: 2
-      id: signin_alert
-      title: Sign-in alert printout
-      body: '<b>03:12</b>   New sign-in to a staff account from an unknown device.
-
-        <b>03:13</b>  
-        Password accepted.
-
-        <b>03:14</b>   Session ended by IT for review.'
     hints:
     - 
     - 'Two checks: something you have and something you know.'
-    - Scan your badge, then enter the 3 digits from the poster, coffee cabinet and
-      clock, in order.
+    - Type the code from the text you got when you scanned your badge (check your
+      Notebook).
   - id: shelf_box
     kind: 3
     displayName: box on the top shelf
     prompt: 
-    flavourText: 'A binder label inside: "Bank text messages - forwarded by staff
-      this week: 4".'
+    flavourText: 'Inside: your welcome letter from ExampleBank, kept for reference.'
     zone: 
     requires: []
     requiresHint: 
@@ -196,41 +242,14 @@ MonoBehaviour:
       instruction: 
     rewards:
     - type: 2
-      id: forwarded_texts
-      title: Forwarded texts
-      body: Staff forwarded 4 bank text messages to the security team this week.
+      id: bank_letter
+      title: ExampleBank welcome letter
+      body: '"Our only website is <b>examplebank.example</b>. We never send links
+        by text and never ask you to update your details by message."'
     hints:
     - 
-    - 
-    - 
-  - id: network_cabinet
-    kind: 1
-    displayName: network cabinet
-    prompt: 
-    flavourText: 
-    zone: 
-    requires: []
-    requiresHint: 
-    lockSpec:
-      type: 0
-      itemId: 
-      consumeItem: 0
-      secretId: 
-      caseSensitive: 0
-      sequence: []
-      instruction: 
-    rewards:
-    - type: 2
-      id: wifi_labels
-      title: Wi-Fi access point labels
-      body: 'Two cafe access points were seized for analysis:
-
-        <b>Kape_FreeWiFi</b>
-        and <b>Kape_Free_WiFi</b>.'
-    hints:
-    - 
-    - 
-    - 
+    - Important letters get filed up high.
+    - Slide out the box on the top shelf.
   - id: family_photo
     kind: 3
     displayName: family photo
@@ -248,38 +267,35 @@ MonoBehaviour:
       caseSensitive: 0
       sequence: []
       instruction: 
-    rewards: []
+    rewards:
+    - type: 2
+      id: family_photo
+      title: Family photo
+      body: Your cousin Migs at Mom's birthday. His number is saved in your phone
+        as <b>Migs</b>, so you can always call him to check.
     hints:
     - 
     - 
     - 
   secrets:
   - id: locker_pin
-    displayName: Locker PIN
+    displayName: Locker code
     value: 
     randomizePerAttempt: 1
-    length: 3
+    length: 6
     charset: 123456789
     fragments:
-    - index: 0
-      elementId: awareness_poster
+    - index: -1
+      elementId: badge_reader
       label: 
-      text: 
-    - index: 1
-      elementId: coffee_cabinet
-      label: 
-      text: 
-    - index: 2
-      elementId: wall_clock
-      label: 
-      text: 
+      text: 'Code texted to your phone: <b>{secret:locker_pin}</b>'
   gates:
   - questionId: CC2
     requires:
     - type: 2
       id: mfa_locker
     arrival: 1
-    arrivalNote: The call log is in your evidence.
+    arrivalNote: 'Your phone rings: "Bank Fraud Department".'
   - questionId: M04
     requires:
     - type: 2
@@ -294,26 +310,33 @@ MonoBehaviour:
       id: staff_badge
     focusElements:
     - archive_box
-  - id: find_digits
-    text: Find the 3 digits of the locker PIN (south wall).
+  - id: scan_badge
+    text: Scan your badge at the locker to get a one-time code.
     completeWhen:
     - type: 2
-      id: awareness_poster
-    - type: 2
-      id: coffee_cabinet
-    - type: 2
-      id: wall_clock
+      id: badge_reader
     focusElements:
-    - awareness_poster
-    - coffee_cabinet
-    - wall_clock
+    - badge_reader
   - id: open_locker
-    text: Open the two-factor locker.
+    text: Open the two-factor locker with the code.
     completeWhen:
     - type: 2
       id: mfa_locker
     focusElements:
     - mfa_locker
+  citations:
+  - questionId: M08
+    evidenceKey: bank_letter
+    why: ExampleBank's only website is examplebank.example and it never sends links
+      by text. This link is examplebank-ph.example.
+  - questionId: CC2
+    evidenceKey: otp_sms
+    why: 'Real codes come with a warning: no one will ever ask for them. A caller
+      asking for your code is a scammer, whatever name they use.'
+  - questionId: M04
+    evidenceKey: family_photo
+    why: Migs's real number is saved in your phone. Call that number to check before
+      sending money.
   hints:
     subtleSeconds: 40
     nudgeSeconds: 80

@@ -178,7 +178,7 @@ public class TutorialCoach : MonoBehaviour
                 bool cites = quiz.OpenMessage != null && EvidenceCitations.For(quiz.OpenMessage.id) != null;
                 Show(UIKit.PopupTone.Info, "NEW TYPE OF QUESTION", "Scam or legitimate?",
                     (cites
-                        ? $"Does this match your week? Under <color={UIKit.HexAccent}><b>CITE EVIDENCE</b></color>, tap what you found in your room that proves it. Then click "
+                        ? $"Does this match your week? Under <color={UIKit.HexAccent}><b>CITE ROOM EVIDENCE</b></color>, tap what you found in your room that proves it. Then click "
                         : "Check the underlined clues (and HINT if needed), then click ") +
                     $"<color={UIKit.HexDanger}><b>SCAM</b></color> or <color={UIKit.HexSafe}><b>LEGITIMATE</b></color>.",
                     "GOT IT", HideCard);
