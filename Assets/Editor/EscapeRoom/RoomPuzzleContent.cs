@@ -371,80 +371,84 @@ public static class RoomPuzzleContent
 
     // ------------------------------------------------------------------ Level 5: MacLab (finale)
     // Questions: H07 (web page, arrives on its own), H09 (QR poster), GC3 (incident drop box).
+    // Redesign (2026-12-01): "put the whole picture together, then respond". No code at all: the incident drop box
+    // accepts the report once the three reports by the entrance are collected. The spare ID card under the QR sticker
+    // stays. Each piece of evidence backs up one message.
 
     static void Level5(RoomPuzzleSet s)
     {
         s.levelId = "level_5";
-        s.summary = "Finale: collect evidence by the entrance (fake QR sticker, scholarship post, lost-and-found); their 3 digits open the incident drop box.";
-        s.introTip = "The campus network has been hit. Evidence near the entrance carries the 3 digits of the incident drop-box PIN. N = Notebook.";
+        s.summary = "Finale: collect the three reports by the entrance (scholarship post, fake QR sticker, help-desk notes), file them in the incident drop box, then respond to a real loss.";
+        s.introTip = "The campus network has been hit. Collect the three reports near the entrance, then file them in the incident drop box. Search with E.";
         s.hints = new PuzzleHintTuning { subtleSeconds = 45f, nudgeSeconds = 90f, allowSkip = true, skipAfterSeconds = 50f };
 
         Item(s, "id_card", "spare ID card", "A thin plastic card. Useful for lifting a sticker edge.");
 
         Add(s, Look("printer", "printer", "Out of paper. Someone printed 40 copies of a \"scholarship\" form."));
-        Add(s, new PuzzleElement
-        {
-            id = "lost_found", kind = PuzzleElementKind.Container, displayName = "lost-and-found box",
-            flavourText = "Umbrellas, a water bottle... Taped inside the lid: <b>\"3rd digit: {secret:dropbox_pin:2}\"</b>.",
-            hints = Hints("Lost things end up near the door.", "Open the lost-and-found box by the entrance."),
-        });
+        Add(s, Look("lost_found", "lost-and-found box", "Umbrellas, a water bottle and one lonely glove."));
         Add(s, new PuzzleElement
         {
             id = "supply_cabinet", kind = PuzzleElementKind.Container, displayName = "supply cabinet",
             flavourText = "Printer paper and a spare plastic ID card.",
             rewards = { Give("id_card") },
+            hints = Hints("Supplies can be tools.", "Open the supply cabinet by the entrance."),
+        });
+        // The three reports: each one backs up one message, and together they open the drop box.
+        Add(s, new PuzzleElement
+        {
+            id = "notice_board", kind = PuzzleElementKind.Clue, displayName = "student notice board",
+            flavourText = "A printout of a student-group post: \"Scholarship Grant 2027 - apply today!\" It uses the school logo.",
+            rewards = { Evidence("scholarship_post", "Scholarship post",
+                "A \"Scholarship Grant 2027\" form shared in a student group, with the school logo.\nThe Scholarship Office's notice beside it: <b>\"We never ask for your MPIN or a selfie with your ID.\"</b>") },
+            hints = Hints("Notice boards hold more than notices.", "Read the student notice board by the entrance."),
         });
         Add(s, new PuzzleElement
         {
             id = "qr_poster", kind = PuzzleElementKind.Clue, displayName = "canteen QR poster", prompt = "Look closely at the QR code",
             lockSpec = new PuzzleLock { type = PuzzleLockType.RequiresItem, itemId = "id_card", consumeItem = true },
-            flavourText = "You lift the edge with the ID card: the QR code is a <b>sticker</b> on top of the printed one. Under it, in marker: <b>\"1st digit: {secret:dropbox_pin:0}\"</b>.",
-            rewards = { Evidence("qr_sticker", "QR sticker", "The canteen's \"Scan to pay with PayLite\" poster has a QR sticker placed over the printed code.") },
+            flavourText = "You lift the edge with the ID card: the QR code is a <b>sticker</b> on top of the printed one.",
+            rewards = { Evidence("qr_sticker", "QR sticker",
+                "The canteen's \"Scan to pay with PayLite\" poster has a <b>QR sticker placed over the printed code</b>.\nThe canteen's real payment page is paylite.example.") },
             hints = Hints("Something about that QR code feels raised.", "Use the spare ID card from the supply cabinet to lift the QR code on the canteen poster."),
         });
         Add(s, new PuzzleElement
         {
-            id = "notice_board", kind = PuzzleElementKind.Clue, displayName = "student notice board",
-            flavourText = "A printout of a student-group post: \"Scholarship Grant 2027 - apply today!\" It uses the school logo. Pencilled in the corner: <b>\"2nd digit: {secret:dropbox_pin:1}\"</b>.",
-            rewards = { Evidence("scholarship_post", "Scholarship post", "A \"Scholarship Grant 2027\" form shared in a student group, with the school logo.") },
-            hints = Hints("Notice boards hold more than notices.", "Read the student notice board by the entrance."),
-        });
-        // Evidence only (no lock).
-        Add(s, new PuzzleElement
-        {
             id = "records_cabinet", kind = PuzzleElementKind.Container, displayName = "records cabinet",
-            rewards = { Evidence("helpdesk_notes", "Help-desk notes", "Several students reported \"GCash rewards\" pages shared on social media this week.") },
+            rewards = { Evidence("helpdesk_notes", "Help-desk notes",
+                "Several students reported fake \"GCash rewards\" pages on social media this week.\n" +
+                "<b>If money is taken:</b> report it at once in the GCash app's Help Center, change your MPIN, and tell the school IT office.") },
+            hints = Hints("IT keeps notes on every report.", "Open the records cabinet."),
         });
         Add(s, new PuzzleElement
         {
-            id = "drop_box", kind = PuzzleElementKind.Container, displayName = "incident drop box",
-            lockSpec = new PuzzleLock { type = PuzzleLockType.Code, secretId = "dropbox_pin" },
+            id = "drop_box", kind = PuzzleElementKind.Container, displayName = "incident drop box", prompt = "File the three reports",
+            requires =
+            {
+                Cond(PuzzleConditionType.ElementOpened, "notice_board"),
+                Cond(PuzzleConditionType.ElementOpened, "qr_poster"),
+                Cond(PuzzleConditionType.ElementOpened, "records_cabinet"),
+            },
+            requiresHint = "The drop box takes a complete report: the scholarship post, the QR sticker and the help-desk notes.",
+            flavourText = "You file all three reports. The duty officer hands you a new case: a student just lost money.",
             rewards =
             {
                 Evidence("incident_report", "Incident report",
                     "A student found money missing from their GCash account an hour after typing their MPIN on a \"rewards\" page."),
             },
-            hints = Hints("Every piece of evidence by the entrance carried a digit.", "Enter the digits from the QR poster, notice board and lost-and-found box, in order (1st to 3rd)."),
-        });
-
-        s.secrets.Add(new CodeSecret
-        {
-            id = "dropbox_pin", displayName = "Drop-box PIN", randomizePerAttempt = true, length = 3, charset = "123456789",
-            fragments =
-            {
-                new CodeFragment { index = 0, elementId = "qr_poster" },
-                new CodeFragment { index = 1, elementId = "notice_board" },
-                new CodeFragment { index = 2, elementId = "lost_found" },
-            },
+            hints = Hints("A report needs all of its evidence.", "Collect the notice-board post, the QR sticker and the help-desk notes, then use the incident drop box."),
         });
 
         Gate(s, "H09", "", Cond(PuzzleConditionType.ElementOpened, "qr_poster"));
         Gate(s, "GC3", "The incident report is in your evidence.", Cond(PuzzleConditionType.ElementOpened, "drop_box"));
 
-        Objective(s, "entrance", "Search the area by the entrance.", new[] { "supply_cabinet", "notice_board", "lost_found" },
-            Cond(PuzzleConditionType.HasItem, "id_card"), Cond(PuzzleConditionType.ElementOpened, "notice_board"), Cond(PuzzleConditionType.ElementOpened, "lost_found"));
+        Objective(s, "entrance", "Collect the reports by the entrance.", new[] { "notice_board", "supply_cabinet", "records_cabinet" },
+            Cond(PuzzleConditionType.ElementOpened, "notice_board"), Cond(PuzzleConditionType.HasItem, "id_card"), Cond(PuzzleConditionType.ElementOpened, "records_cabinet"));
         Objective(s, "qr", "Check the canteen QR poster.", new[] { "qr_poster" }, Cond(PuzzleConditionType.ElementOpened, "qr_poster"));
-        Objective(s, "dropbox", "Open the incident drop box with the 3 digits.", new[] { "drop_box" }, Cond(PuzzleConditionType.ElementOpened, "drop_box"));
+        Objective(s, "dropbox", "File the three reports in the incident drop box.", new[] { "drop_box" }, Cond(PuzzleConditionType.ElementOpened, "drop_box"));
+
+        Cite(s, "H07", "scholarship_post", "The real Scholarship Office never asks for your MPIN or a selfie with your ID.");
+        Cite(s, "H09", "qr_sticker", "The QR code is a sticker over the real one, so it leads to a fake payment page.");
+        Cite(s, "GC3", "helpdesk_notes", "Report it at once in the GCash app's Help Center and change your MPIN.");
     }
 
     // ------------------------------------------------------------------ helpers

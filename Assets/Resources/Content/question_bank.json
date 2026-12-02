@@ -489,10 +489,7 @@
             "briefingTitle": "",
             "briefing": "",
             "objectives": [],
-            "caseNotes": [
-                "A \"Scholarship Grant 2027\" form is shared in a student group. It uses the school logo.",
-                "The canteen's \"Scan to pay with PayLite\" poster looks normal, but up close the QR code is a sticker placed on top of the printed one."
-            ],
+            "caseNotes": [],
             "lessons": [
                 "Tell a normal data request from identity theft.",
                 "Treat QR codes like links, and look for stickers placed on top.",

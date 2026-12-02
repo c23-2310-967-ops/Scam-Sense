@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: Level5_PuzzleSet
   m_EditorClassIdentifier: 
   levelId: level_5
-  summary: 'Finale: collect evidence by the entrance (fake QR sticker, scholarship
-    post, lost-and-found); their 3 digits open the incident drop box.'
-  introTip: The campus network has been hit. Evidence near the entrance carries the
-    3 digits of the incident drop-box PIN. N = Notebook.
+  summary: 'Finale: collect the three reports by the entrance (scholarship post,
+    fake QR sticker, help-desk notes), file them in the incident drop box, then respond
+    to a real loss.'
+  introTip: The campus network has been hit. Collect the three reports near the entrance,
+    then file them in the incident drop box. Search with E.
   items:
   - id: id_card
     displayName: spare ID card
@@ -45,11 +46,10 @@ MonoBehaviour:
     - 
     - 
   - id: lost_found
-    kind: 1
+    kind: 0
     displayName: lost-and-found box
     prompt: 
-    flavourText: 'Umbrellas, a water bottle... Taped inside the lid: <b>"3rd digit:
-      {secret:dropbox_pin:2}"</b>.'
+    flavourText: Umbrellas, a water bottle and one lonely glove.
     zone: 
     requires: []
     requiresHint: 
@@ -64,8 +64,8 @@ MonoBehaviour:
     rewards: []
     hints:
     - 
-    - Lost things end up near the door.
-    - Open the lost-and-found box by the entrance.
+    - 
+    - 
   - id: supply_cabinet
     kind: 1
     displayName: supply cabinet
@@ -89,42 +89,14 @@ MonoBehaviour:
       body: 
     hints:
     - 
-    - 
-    - 
-  - id: qr_poster
-    kind: 3
-    displayName: canteen QR poster
-    prompt: Look closely at the QR code
-    flavourText: 'You lift the edge with the ID card: the QR code is a <b>sticker</b>
-      on top of the printed one. Under it, in marker: <b>"1st digit: {secret:dropbox_pin:0}"</b>.'
-    zone: 
-    requires: []
-    requiresHint: 
-    lockSpec:
-      type: 5
-      itemId: id_card
-      consumeItem: 1
-      secretId: 
-      caseSensitive: 0
-      sequence: []
-      instruction: 
-    rewards:
-    - type: 2
-      id: qr_sticker
-      title: QR sticker
-      body: The canteen's "Scan to pay with PayLite" poster has a QR sticker placed
-        over the printed code.
-    hints:
-    - 
-    - Something about that QR code feels raised.
-    - Use the spare ID card from the supply cabinet to lift the QR code on the canteen
-      poster.
+    - Supplies can be tools.
+    - Open the supply cabinet by the entrance.
   - id: notice_board
     kind: 3
     displayName: student notice board
     prompt: 
     flavourText: 'A printout of a student-group post: "Scholarship Grant 2027 - apply
-      today!" It uses the school logo. Pencilled in the corner: <b>"2nd digit: {secret:dropbox_pin:1}"</b>.'
+      today!" It uses the school logo.'
     zone: 
     requires: []
     requiresHint: 
@@ -140,12 +112,46 @@ MonoBehaviour:
     - type: 2
       id: scholarship_post
       title: Scholarship post
-      body: A "Scholarship Grant 2027" form shared in a student group, with the school
-        logo.
+      body: 'A "Scholarship Grant 2027" form shared in a student group, with the
+        school logo.
+
+        The Scholarship Office''s notice beside it: <b>"We
+        never ask for your MPIN or a selfie with your ID."</b>'
     hints:
     - 
     - Notice boards hold more than notices.
     - Read the student notice board by the entrance.
+  - id: qr_poster
+    kind: 3
+    displayName: canteen QR poster
+    prompt: Look closely at the QR code
+    flavourText: 'You lift the edge with the ID card: the QR code is a <b>sticker</b>
+      on top of the printed one.'
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 5
+      itemId: id_card
+      consumeItem: 1
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: qr_sticker
+      title: QR sticker
+      body: 'The canteen''s "Scan to pay with PayLite" poster has a <b>QR sticker
+        placed over the printed code</b>.
+
+        The canteen''s real payment page
+        is paylite.example.'
+    hints:
+    - 
+    - Something about that QR code feels raised.
+    - Use the spare ID card from the supply cabinet to lift the QR code on the canteen
+      poster.
   - id: records_cabinet
     kind: 1
     displayName: records cabinet
@@ -166,25 +172,36 @@ MonoBehaviour:
     - type: 2
       id: helpdesk_notes
       title: Help-desk notes
-      body: Several students reported "GCash rewards" pages shared on social media
+      body: 'Several students reported fake "GCash rewards" pages on social media
         this week.
+
+        <b>If money is taken:</b> report it at once in the GCash
+        app''s Help Center, change your MPIN, and tell the school IT office.'
     hints:
     - 
-    - 
-    - 
+    - IT keeps notes on every report.
+    - Open the records cabinet.
   - id: drop_box
     kind: 1
     displayName: incident drop box
-    prompt: 
-    flavourText: 
+    prompt: File the three reports
+    flavourText: 'You file all three reports. The duty officer hands you a new case:
+      a student just lost money.'
     zone: 
-    requires: []
-    requiresHint: 
+    requires:
+    - type: 2
+      id: notice_board
+    - type: 2
+      id: qr_poster
+    - type: 2
+      id: records_cabinet
+    requiresHint: 'The drop box takes a complete report: the scholarship post, the
+      QR sticker and the help-desk notes.'
     lockSpec:
-      type: 2
+      type: 0
       itemId: 
       consumeItem: 0
-      secretId: dropbox_pin
+      secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
@@ -196,29 +213,10 @@ MonoBehaviour:
         typing their MPIN on a "rewards" page.
     hints:
     - 
-    - Every piece of evidence by the entrance carried a digit.
-    - Enter the digits from the QR poster, notice board and lost-and-found box, in
-      order (1st to 3rd).
-  secrets:
-  - id: dropbox_pin
-    displayName: Drop-box PIN
-    value: 
-    randomizePerAttempt: 1
-    length: 3
-    charset: 123456789
-    fragments:
-    - index: 0
-      elementId: qr_poster
-      label: 
-      text: 
-    - index: 1
-      elementId: notice_board
-      label: 
-      text: 
-    - index: 2
-      elementId: lost_found
-      label: 
-      text: 
+    - A report needs all of its evidence.
+    - Collect the notice-board post, the QR sticker and the help-desk notes, then
+      use the incident drop box.
+  secrets: []
   gates:
   - questionId: H09
     requires:
@@ -234,18 +232,18 @@ MonoBehaviour:
     arrivalNote: The incident report is in your evidence.
   objectives:
   - id: entrance
-    text: Search the area by the entrance.
+    text: Collect the reports by the entrance.
     completeWhen:
+    - type: 2
+      id: notice_board
     - type: 0
       id: id_card
     - type: 2
-      id: notice_board
-    - type: 2
-      id: lost_found
+      id: records_cabinet
     focusElements:
-    - supply_cabinet
     - notice_board
-    - lost_found
+    - supply_cabinet
+    - records_cabinet
   - id: qr
     text: Check the canteen QR poster.
     completeWhen:
@@ -254,12 +252,24 @@ MonoBehaviour:
     focusElements:
     - qr_poster
   - id: dropbox
-    text: Open the incident drop box with the 3 digits.
+    text: File the three reports in the incident drop box.
     completeWhen:
     - type: 2
       id: drop_box
     focusElements:
     - drop_box
+  citations:
+  - questionId: H07
+    evidenceKey: scholarship_post
+    why: The real Scholarship Office never asks for your MPIN or a selfie with your
+      ID.
+  - questionId: H09
+    evidenceKey: qr_sticker
+    why: The QR code is a sticker over the real one, so it leads to a fake payment
+      page.
+  - questionId: GC3
+    evidenceKey: helpdesk_notes
+    why: Report it at once in the GCash app's Help Center and change your MPIN.
   hints:
     subtleSeconds: 45
     nudgeSeconds: 90
