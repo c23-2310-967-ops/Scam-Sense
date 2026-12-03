@@ -265,10 +265,18 @@ MonoBehaviour:
       label: 
       text: Mochi was adopted in <b>2019</b>.
   gates:
+  - questionId: GC1
+    requires:
+    - type: 2
+      id: comms_desk
+    arrival: 1
+    arrivalNote: 'Your phone buzzes: a new text.'
   - questionId: E09
     requires:
     - type: 1
       id: computer_unlocked
+    - type: 2
+      id: printer_cabinet
     arrival: 1
     arrivalNote: Dana's computer is unlocked. Something is happening on the screen.
   - questionId: M01
@@ -289,6 +297,16 @@ MonoBehaviour:
     - cat_photo
     - wall_calendar
     - dana_computer
+  - id: desk_papers
+    text: Read the printer tray and your to-do list.
+    completeWhen:
+    - type: 2
+      id: printer_cabinet
+    - type: 2
+      id: comms_desk
+    focusElements:
+    - printer_cabinet
+    - comms_desk
   - id: tickets
     text: Check today's IT tickets in the filing cabinet.
     completeWhen:

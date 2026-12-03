@@ -167,6 +167,8 @@ MonoBehaviour:
     requires:
     - type: 1
       id: computer_unlocked
+    - type: 2
+      id: coat_rack
     arrival: 1
     arrivalNote: The computer is unlocked. A new email is waiting.
   objectives:

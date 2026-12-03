@@ -218,6 +218,12 @@ MonoBehaviour:
       use the incident drop box.
   secrets: []
   gates:
+  - questionId: H07
+    requires:
+    - type: 2
+      id: notice_board
+    arrival: 1
+    arrivalNote: 
   - questionId: H09
     requires:
     - type: 2

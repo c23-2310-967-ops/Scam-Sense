@@ -61,7 +61,46 @@ public class RoomInvestigationTests
         Assert.IsFalse(PuzzleSetValidator.HasErrors(issues), string.Join("\n", issues));
         foreach (var g in set.gates)
             Assert.IsTrue(ids.Contains(g.questionId), $"Level {level}: gate {g.questionId} is not an active question of the level (it would never be asked)");
-        Assert.Less(set.gates.Count, ids.Count, $"Level {level}: at least one question should arrive without a puzzle, so the room starts with a message");
+        // 2026-12-03: questions come from the investigation. Only the Level 1 tutorial starts with a guided question;
+        // in every other room each question waits for the evidence that proves it.
+        if (level == 1) Assert.Less(set.gates.Count, ids.Count, "Level 1: the guided first question arrives without a puzzle");
+        else Assert.AreEqual(ids.Count, set.gates.Count, $"Level {level}: every question should be unlocked by the room search");
+    }
+
+    /// <summary>You can't get a question before you have found the evidence that proves it.</summary>
+    [TestCaseSource(nameof(Levels))]
+    public void CitedQuestions_WaitForTheirEvidence(int level)
+    {
+        var set = Set(level);
+        foreach (var c in set.citations)
+        {
+            var source = set.elements.FirstOrDefault(e => e.rewards.Exists(r => r != null && r.type == PuzzleRewardType.AddEvidence && r.Key == c.evidenceKey));
+            Assert.IsNotNull(source, $"Level {level}: no furniture gives '{c.evidenceKey}'");
+            var gate = set.Gate(c.questionId);
+            Assert.IsNotNull(gate, $"Level {level}: {c.questionId} has no gate, so it can arrive before '{c.evidenceKey}' is found");
+            Assert.IsTrue(gate.requires.Exists(r => r.type == PuzzleConditionType.ElementOpened && r.id == source.id)
+                          || GateImpliesOpened(set, gate, source.id),
+                $"Level {level}: {c.questionId} should wait until '{source.id}' is opened (it holds '{c.evidenceKey}')");
+        }
+    }
+
+    /// <summary>A gate on a flag or a later element counts when that step can only happen after the source is opened.</summary>
+    static bool GateImpliesOpened(RoomPuzzleSet set, QuestionGate gate, string sourceId)
+    {
+        foreach (var r in gate.requires)
+        {
+            // Flag rewards given by the source itself (e.g. the filing cabinet sets ticket_log_read).
+            if (r.type == PuzzleConditionType.Flag && set.Element(sourceId).rewards.Exists(w => w.type == PuzzleRewardType.SetFlag && w.id == r.id)) return true;
+            // An element that needs an item the source gives (evidence locker -> USB -> analysis laptop) or requires the source.
+            if (r.type == PuzzleConditionType.ElementOpened)
+            {
+                var e = set.Element(r.id);
+                if (e == null) continue;
+                if (e.requires.Exists(q => q.type == PuzzleConditionType.ElementOpened && (q.id == sourceId || GateImpliesOpened(set, new QuestionGate { requires = new List<PuzzleCondition> { q } }, sourceId)))) return true;
+                if (e.lockSpec != null && !string.IsNullOrEmpty(e.lockSpec.itemId) && set.elements.Exists(x => x.id == sourceId && x.rewards.Exists(w => w.type == PuzzleRewardType.GiveItem && w.id == e.lockSpec.itemId))) return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>"Cite your evidence": every citation points at a question of the room and at evidence the room can give.</summary>

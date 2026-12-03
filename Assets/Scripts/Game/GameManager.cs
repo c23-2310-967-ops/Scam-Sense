@@ -157,6 +157,7 @@ public class GameManager : MonoBehaviour
     {
         if (finished) return;   // completion is handled once per run
         finished = true;
+        if (PuzzleDirector.Current != null) PuzzleDirector.Current.EndRun();   // a replay investigates the room again
         StartCoroutine(ShowResultsAfterDelay());
     }
 

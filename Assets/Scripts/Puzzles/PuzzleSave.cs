@@ -8,7 +8,9 @@ using UnityEngine;
 /// </summary>
 public static class PuzzleSave
 {
-    const string BaseKey = "scamsense_puzzles_v1";
+    // v2 (2026-12-03): rooms were redesigned and every question now needs its evidence, so older saves (which could
+    // open every question at once) are dropped. Scores, stars and unlocked rooms are saved elsewhere and are kept.
+    const string BaseKey = "scamsense_puzzles_v2";
 
     static string Key(string levelId)
     {

@@ -260,9 +260,24 @@ MonoBehaviour:
     requires:
     - type: 2
       id: lab_phone
+    - type: 2
+      id: staff_directory
     arrival: 1
     arrivalNote: 
+  - questionId: CC3
+    requires:
+    - type: 2
+      id: archive_cabinet
+    arrival: 1
+    arrivalNote: 'A new email: your card statement.'
   objectives:
+  - id: records
+    text: Check your card records in the records cabinet.
+    completeWhen:
+    - type: 2
+      id: archive_cabinet
+    focusElements:
+    - archive_cabinet
   - id: custody
     text: 'Log the evidence: stamp the custody form.'
     completeWhen:

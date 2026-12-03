@@ -302,6 +302,12 @@ MonoBehaviour:
       id: family_photo
     arrival: 1
     arrivalNote: 
+  - questionId: M08
+    requires:
+    - type: 2
+      id: shelf_box
+    arrival: 1
+    arrivalNote: 'Your phone buzzes: a text from "ExampleBank".'
   objectives:
   - id: find_badge
     text: Find your staff badge.
@@ -324,6 +330,16 @@ MonoBehaviour:
       id: mfa_locker
     focusElements:
     - mfa_locker
+  - id: personal
+    text: Check the box on the top shelf and the photo on your desk.
+    completeWhen:
+    - type: 2
+      id: shelf_box
+    - type: 2
+      id: family_photo
+    focusElements:
+    - shelf_box
+    - family_photo
   citations:
   - questionId: M08
     evidenceKey: bank_letter

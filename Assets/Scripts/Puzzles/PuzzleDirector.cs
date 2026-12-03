@@ -90,6 +90,17 @@ public class PuzzleDirector : MonoBehaviour
         PuzzleSave.Save(Snapshot());
     }
 
+    /// <summary>
+    /// The case is closed: forget this room's puzzle progress, so playing the room again means investigating it again
+    /// (a save only carries an unfinished run, e.g. after quitting halfway).
+    /// </summary>
+    public void EndRun()
+    {
+        persist = false;
+        dirty = false;
+        if (puzzleSet != null) PuzzleSave.Clear(puzzleSet.levelId);
+    }
+
     void OnDestroy()
     {
         if (dirty && persist && puzzleSet != null) PuzzleSave.Save(Snapshot());
