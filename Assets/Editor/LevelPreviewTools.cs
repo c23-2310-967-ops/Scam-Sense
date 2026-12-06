@@ -27,7 +27,8 @@ public static class LevelPreviewTools
     /// <summary>Camera angle per level id (world space of that level's scene). Levels not listed use their player camera.</summary>
     public static readonly Dictionary<string, View> Views = new Dictionary<string, View>
     {
-        { "level_1", new View(new Vector3(3.9f, 4.25f, 3.1f), new Vector3(0.2f, 3.75f, 7.3f), 62f) },
+        // level_1 is not listed: it uses the player camera, i.e. the room the player starts Level 1 in
+        // (the old angle showed the computer room that the menu backdrop uses, not where the investigation happens).
         { "level_2", new View(new Vector3(3.0f, 1.75f, -3.0f), new Vector3(-0.9f, 1.05f, 2.8f), 64f) },
         { "level_3", new View(new Vector3(4.6f, 1.85f, -3.4f), new Vector3(-0.8f, 1.15f, 2.6f), 64f) },
         { "level_4", new View(new Vector3(4.6f, 1.85f, -3.5f), new Vector3(-1.0f, 1.0f, 2.4f), 64f) },
