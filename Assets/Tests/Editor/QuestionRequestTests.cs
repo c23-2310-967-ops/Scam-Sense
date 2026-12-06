@@ -71,17 +71,17 @@ public class QuestionRequestTests
     [Test]
     public void ARequest_RoundTripsTheProposedQuestion()
     {
-        var q = Bank().questions.Single(x => x.questionId == "E07");
+        var q = Bank().questions.Single(x => x.questionId == "B04");
         q.correctChoice = 2;
         string proposed = QuestionEditing.ToRowJson(q, includeId: false);
-        string json = "[{\"id\":\"r1\",\"teacher_name\":\"Ms. Santos\",\"request_type\":\"edit\",\"question_id\":\"E07\",\"reason\":\"Choice C is the better answer\"," +
+        string json = "[{\"id\":\"r1\",\"teacher_name\":\"Ms. Santos\",\"request_type\":\"edit\",\"question_id\":\"B04\",\"reason\":\"Choice C is the better answer\"," +
                       "\"status\":\"pending\",\"admin_remarks\":\"\",\"changed_since\":true,\"proposed\":" + proposed + ",\"current\":null}," +
-                      "{\"id\":\"r2\",\"request_type\":\"delete\",\"question_id\":\"M06\",\"reason\":\"Outdated\",\"status\":\"rejected\",\"admin_remarks\":\"Still in the syllabus\",\"proposed\":null,\"current\":null}]";
+                      "{\"id\":\"r2\",\"request_type\":\"delete\",\"question_id\":\"B02\",\"reason\":\"Outdated\",\"status\":\"rejected\",\"admin_remarks\":\"Still in the syllabus\",\"proposed\":null,\"current\":null}]";
         var list = SupabaseClient.ParseArray<QuestionBankService.Request>(json);
         Assert.AreEqual(2, list.Count);
         Assert.IsTrue(list[0].HasProposed);
         Assert.IsTrue(list[0].changed_since);
-        Assert.AreEqual(JsonUtility.ToJson(q), JsonUtility.ToJson(list[0].proposed.ToRecord("E07")), "the admin reviews exactly what the teacher sent");
+        Assert.AreEqual(JsonUtility.ToJson(q), JsonUtility.ToJson(list[0].proposed.ToRecord("B04")), "the admin reviews exactly what the teacher sent");
         Assert.IsFalse(list[1].HasProposed, "a delete request carries no proposal");
         Assert.AreEqual("Still in the syllabus", list[1].admin_remarks);
     }
@@ -89,7 +89,7 @@ public class QuestionRequestTests
     [Test]
     public void Review_ShowsWhatChanged()
     {
-        var before = Bank().questions.Single(x => x.questionId == "E08");
+        var before = Bank().questions.Single(x => x.questionId == "B01");
         var after = QuestionEditing.Copy(before);
         Assert.IsEmpty(QuestionEditing.Diff(before, after), "no change, nothing listed");
         after.correctChoice = 2;
@@ -98,7 +98,7 @@ public class QuestionRequestTests
         CollectionAssert.AreEquivalent(new[] { "Correct answer", "Hint" }, d.Select(x => x.field));
         StringAssert.StartsWith("C. ", d.Single(x => x.field == "Correct answer").after);
 
-        var withClues = QuestionEditing.Copy(Bank().questions.Single(x => x.questionId == "E02"));
+        var withClues = QuestionEditing.Copy(Bank().questions.Single(x => x.questionId == "GC1"));
         var edited = QuestionEditing.Copy(withClues);
         edited.clues[0].finding = "Different wording";
         Assert.AreEqual("Clues and activity", QuestionEditing.Diff(withClues, edited).Single().field, "clue edits are flagged even when the counts match");

@@ -93,7 +93,7 @@ public partial class ClassroomUI
     bool CloseQuestionForm()
     {
         if (draft == null) return false;
-        draft = null; draftIssues = null; confirmDeleteQuestion = false; draftReason = ""; qHistory = null;
+        draft = null; draftIssues = null; confirmDeleteQuestion = false; draftReason = ""; qHistory = null; vTrack = null; vHistory = null;
         Render();
         return true;
     }
@@ -120,7 +120,7 @@ public partial class ClassroomUI
 
     IEnumerable<QuestionRecord> Filtered()
     {
-        var qs = qbank.data.questions.Where(q => q != null);
+        var qs = qbank.data.questions.Where(q => q != null && PassesValidationFilters(q));   // ClassroomUI.Validation.cs
         switch (qFilter)
         {
             case "all": return qs.OrderBy(q => q.levelId == "" ? "zz" : q.levelId).ThenBy(q => q.order);
@@ -148,27 +148,36 @@ public partial class ClassroomUI
         Btn(filters, qAdmin ? "+ SCAM / LEGIT MESSAGE" : "REQUEST NEW: SCAM / LEGIT", () => StartNewQuestion(false), UIKit.HudVariant.Primary, qAdmin ? 360 : 400, 56, 19).name = "NewVerdictQuestion";
         Btn(filters, qAdmin ? "+ MULTIPLE CHOICE" : "REQUEST NEW: CHOICE", () => StartNewQuestion(true), UIKit.HudVariant.Primary, qAdmin ? 300 : 330, 56, 19).name = "NewChoiceQuestion";
 
+        ValidationFilters(head);
+
         if (qFilter.StartsWith("level_"))
         {
-            int active = qbank.data.questions.Count(q => q != null && q.isActive && q.levelId == qFilter);
-            bool ok = active >= LevelContentRules.MinQuestionsPerRoom && active <= LevelContentRules.MaxQuestionsPerRoom;
-            Line(head, $"<b>{Esc(LevelName(qFilter))}</b>: {active} active question{(active == 1 ? "" : "s")}" +
-                       (ok ? "" : $"   <color={UIKit.HexWarning}>(a room is designed for {LevelContentRules.MinQuestionsPerRoom}-{LevelContentRules.MaxQuestionsPerRoom})</color>") +
-                       "   ·   students get them in a new random order each attempt.", Small, UIKit.TextSecondary);
+            var pool = LevelContentResolver.PoolQuestions(qbank.data, qFilter);
+            var room = qbank.data.levels?.FirstOrDefault(l => l != null && l.levelId == qFilter);
+            var draw = room?.draw;
+            int asked = LevelContentResolver.PlayedQuestions(qbank.data, qFilter).Count;
+            string counts = string.Join(", ", QuestionBankValidator.Difficulties.Select(d =>
+                $"{pool.Count(q => string.Equals(q.difficulty, d, StringComparison.OrdinalIgnoreCase))} {d.ToLowerInvariant()}"));
+            bool ok = asked >= LevelContentRules.MinQuestionsPerRoom && asked <= LevelContentRules.MaxQuestionsPerRoom;
+            Line(head, $"<b>{Esc(LevelName(qFilter))}</b>: {pool.Count} validated, playable question{(pool.Count == 1 ? "" : "s")} in the pool ({counts})." +
+                       (draw != null && draw.IsSet ? $"   Each attempt draws {draw.easy} easy, {draw.medium} medium, {draw.hard} hard at random ({asked} questions)." : $"   Each attempt asks all {asked}.") +
+                       (ok ? "" : $"   <color={UIKit.HexWarning}>(a room is designed for {LevelContentRules.MinQuestionsPerRoom}-{LevelContentRules.MaxQuestionsPerRoom} questions)</color>"),
+                 Small, UIKit.TextSecondary).name = "LevelPoolSummary";
         }
 
         var list = UICharts.Card(content, qFilter.StartsWith("level_") ? "Questions in this level" : qFilter == "reserve" ? "Reserve (not in any level)" : qFilter == "off" ? "Turned off" : "All questions");
         var rows = Filtered().ToList();
         if (rows.Count == 0) { UICharts.Empty(list, "No questions here."); return; }
-        var cols = new[] { 120f, -1f, 250f, 200f, 120f, 120f, 330f };
-        TableRow(list, cols, true, "ID", "QUESTION", "TYPE", "CATEGORY", "LEVEL", "STATUS", "");
+        var cols = new[] { 110f, -1f, 130f, 190f, 190f, 250f, 90f, 100f, 330f };
+        TableRow(list, cols, true, "ID", "QUESTION", "DIFFICULTY", "TEACHER", "EXPERT", "PLAYS FOR STUDENTS", "LEVEL", "ON / OFF", "");
         foreach (var q in rows)
         {
             string snippet = Snip(UIKit.StripRichText(q.message), 90);
             string type = q.HasChoices ? $"Choice ({q.choices.Length})" : (q.isScam ? "Scam" : "Legitimate") + $"  ·  {q.messageType}";
             string status = q.isActive ? $"<color={UIKit.HexSafe}>On</color>" : $"<color={UIKit.HexWarning}>Off</color>";
             if (!qAdmin && PendingRequestFor(q.questionId) != null) status += $"  <color={UIKit.HexAccent}>· requested</color>";
-            var r = TableRow(list, cols, false, $"<b>{Esc(q.questionId)}</b>", Esc(snippet), type, Esc(q.category ?? ""),
+            var r = TableRow(list, cols, false, $"<b>{Esc(q.questionId)}</b>", $"<color={UIKit.HexAccent}>{type}</color>  {Esc(snippet)}", Esc(q.difficulty ?? ""),
+                             StatusChip(QuestionValidationRules.TeacherStatus(q)), StatusChip(QuestionValidationRules.ExpertStatus(q)), PlayChip(q),
                              string.IsNullOrEmpty(q.levelId) ? "Reserve" : "L" + q.levelId.Replace("level_", ""), status, null);
             var cell = r.GetChild(r.childCount - 1);
             var h = UIKit.Horizontal((RectTransform)cell, 10, TextAnchor.MiddleRight);
@@ -203,7 +212,7 @@ public partial class ClassroomUI
         if (q == null) return;
         draft = QuestionEditing.Copy(q);
         draftIsNew = false;
-        draftIssues = null; confirmDeleteQuestion = false; draftReason = ""; qHistory = null;
+        draftIssues = null; confirmDeleteQuestion = false; draftReason = ""; qHistory = null; vTrack = null; vHistory = null;
         Render();
     }
 
@@ -217,7 +226,7 @@ public partial class ClassroomUI
         // Ids in this teacher's own requests are taken too (the server also refuses ids other teachers asked for).
         draft = QuestionEditing.NewQuestion(qbank.data, level, multipleChoice, (myRequests ?? new List<QuestionBankService.Request>()).Select(r => r.question_id));
         draftIsNew = true;
-        draftIssues = null; confirmDeleteQuestion = false; draftReason = ""; qHistory = null;
+        draftIssues = null; confirmDeleteQuestion = false; draftReason = ""; qHistory = null; vTrack = null; vHistory = null;
         Render();
     }
 
@@ -351,6 +360,9 @@ public partial class ClassroomUI
             Line(card, $"Kept as they are: {(clues > 0 ? $"{clues} clickable clue{(clues == 1 ? "" : "s")}" : "")}" +
                        $"{(clues > 0 && activity ? " and " : "")}{(activity ? $"the {q.activity.kind} activity" : "")}. " +
                        "If you edit words a clue points at, CHECK offers to fix it. To edit clues themselves, ask the content admin.", 17f, Muted);
+
+        // Teacher and expert verdicts (ClassroomUI.Validation.cs)
+        ValidationSection(card, q);
 
         // Problems
         if (draftIssues != null)
@@ -520,6 +532,8 @@ public partial class ClassroomUI
         RunCheck();
         if (draftIssues.Any(i => i.IsError)) { RenderKeepScroll(); SetStatus("Fix the problems marked ✗ first.", true); return; }
         var q = draft;
+        q.updatedAt = DateTime.Now.ToString("yyyy-MM-dd");
+        if (string.IsNullOrEmpty(q.createdAt)) q.createdAt = q.updatedAt;
         var old = qbank.data.questions.FirstOrDefault(x => x != null && x.questionId == q.questionId);
         int change = (q.isActive && !string.IsNullOrEmpty(q.levelId) ? 1 : 0) -
                      (old != null && old.isActive && old.levelId == q.levelId ? 1 : 0);

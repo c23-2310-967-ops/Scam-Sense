@@ -106,6 +106,7 @@ All learning content in Scam Sense lives in **data**, not in gameplay scripts. *
 | `lessons[]`, `learningSummary` | Results screen. |
 | `tutorial`, `firstQuestion` | Runs the guide (Level 1 only). `firstQuestion` is asked first. |
 | `inbox[]` | Older already-read emails in the computer inbox (question records, never scored). |
+| `draw` | `{easy, medium, hard}`: how many questions of each difficulty one attempt draws from the level's pool (Â§8). All 0 = ask every validated question. |
 
 ### Question record (`questions[]`), based on the sample (`questionId, level, category, difficulty, messageType, sender, subject, message, isScam, explanation, indicators[], isActive`)
 
@@ -134,6 +135,10 @@ All learning content in Scam Sense lives in **data**, not in gameplay scripts. *
 | `activity` | Simulated app (`kind`: Email, Browser, Chat, Call, Social, Form, Network, Files, Evidence), `items[] {key, role, label, text}`, `minClues` to unlock answers, `outcomes[]` (one per choice). | none |
 | `consequence` | Wrong answer: `kind` (Auto / SecurityIncident / AccuracyWarning / MissedClue / FeedbackOnly), `alertTitle`, `alertBody`, `overlookedClue`, `followUp` (Auto / None = **follow-up re-check**), `recheckClues[]`. | choice → FeedbackOnly; re-check only for SCAM/LEGIT in the tutorial room |
 | `notes` | Author's notes (not shown). | — |
+| `createdAt`, `updatedAt` | `YYYY-MM-DD`. Set by the editor and, on Supabase, by the server on every change. | — |
+| `sourceSet`, `sourceRef` | Which validated document the wording comes from (`Source-Based` B01–B40, `Curriculum Set 2` C01–C20) and its number there. | — |
+| `conceptGroup` | Questions on the same idea ("twins") share a group. One attempt never draws two of them. | — |
+| `validation` | `{teacher: {...}, expert: {...}}`, each `{status, reviewer, role, reviewerUserId, date, comments, ratings, document}`. `status` is `Pending`, `Approved`, `Needs Revision` or `Rejected` (§8). | both `Pending` |
 
 Fields you leave out take their defaults, so a minimal question is enough to play:
 
@@ -262,7 +267,7 @@ Then, before committing:
 | question_requests | `question_requests`: teacher, type, question, proposed row, reason, status, admin remarks, reviewer and times |
 | student_answers | `question_results`: one row per question per finished run (first answer right or wrong, recovered, hint used, seconds). The chosen option itself isn't stored. |
 
-Migrations: `20261128004018_question_bank.sql`, `20261128004100_question_bank_seed.sql`, `20261128101505_question_requests.sql`.
+Migrations: `20261128004018_question_bank.sql`, `20261128004100_question_bank_seed.sql`, `20261128101505_question_requests.sql`, `20261206120000_question_validation.sql` (teacher / expert verdicts, playable-only bundle, draw-based catalog count).
 
 ### Creating the first admin
 
@@ -310,7 +315,7 @@ To remove an admin: `delete from public.content_admins where user_id = '<id>';`.
 * **A changed question count** applies at once; students mid-level finish with the old set.
 
 ---
-## 7. Migrated content
+## 7. Migrated content (history: the unvalidated items below were removed on 2026-12-06, see §8)
 
 * 28 room questions (Level 1: E02, E03, L01, L02 · Level 2: E07–E10, M01, M02 · Level 3: M03–M08 · Level 4: M09, M10, H01–H04 · Level 5: H05–H10), with all their clues, indicators, activities, hints and feedback, each given a category.
 * 4 validated reserve questions (E01, E04, E05, E06): active, `levelId: ""`.
@@ -319,3 +324,56 @@ To remove an admin: `delete from public.content_admins where user_id = '<id>';`.
 * Checked by tests: every level resolves to exactly the same messages, texts, star and unlock scores as before the refactor. Every legacy question maps to the same game message, and every message round-trips through the mapper unchanged.
 
 **Legacy sources (don't edit them for the game):** `Assets/Editor/CurriculumQuestions.json`, `Tools/build_game_questions.py`, `Tools/activity_content.py`, `Tools/apply_plain_language.ps1` / `plain_language_edits.json`, `Docs/Curriculum_Question_Bank.md` (the validated wording, still the reference document), and `Assets/Editor/Level3Content.cs`–`Level5Content.cs`, `MessageInvestigationContent.cs`. Their "load into rooms" menu items were removed. The scene builders `Room3Builder` / `Room4Builder` / `Room5Builder` still call the old `LevelXContent.Fill` on the level asset. That doesn't change what is played, since the bank wins, but it does overwrite the built-in fallback. After rebuilding a room, run **Bake Fallback Content into Levels** (the tests fail until you do). **Tools > Scam Sense > Content > Migrate Legacy Content to Bank** rebuilds the bank from them, but it **overwrites** edits made in the bank since.
+
+---
+## 8. Validation and the per-attempt draw (2026-12-06)
+
+**Two separate reviews.** Every question has a teacher verdict and an expert verdict, kept apart in `validation.teacher` and `validation.expert`. Recording one never changes the other. A question with no record is `Pending` on both.
+
+**Which questions students get** (`QuestionValidationRules.MeetsRule`, mirrored by `public.question_playable()` on the server):
+* neither verdict is `Needs Revision` or `Rejected`, **and**
+* at least one verdict is `Approved` (`playRule: "EitherApproved"`, the default). Set `"playRule": "BothApproved"` in the file to require both.
+
+A level's **pool** is its active, validated, error-free questions (`LevelContentResolver.PoolQuestions`).
+
+**The draw.** Each attempt picks `draw.easy` Easy, `draw.medium` Medium and `draw.hard` Hard questions from the pool at random (`LevelContentResolver.Draw`):
+* no repeats, and never two from the same `conceptGroup`;
+* Level 1's guided question (`firstQuestion`) always comes first;
+* then the picks in slot order: Easy, Medium, Hard.
+
+Replaying a level (or reloading the scene) draws again. If a pool has fewer questions of a difficulty than the draw asks for, the attempt asks what it has, and the validator warns.
+
+| Level | Draw (E / M / H) | Pool now |
+|---|---|---|
+| 1 | 3 / 0 / 0 (B23 guided first) | 8 Easy |
+| 2 | 3 / 1 / 0 | 9 Easy, 3 Medium |
+| 3 | 1 / 3 / 1 | 3 Easy, 5 Medium (B07 and C08 are twins), 3 Hard |
+| 4 | 0 / 4 / 2 | 6 Medium (C10 and B32 are twins), 4 Hard |
+| 5 | 0 / 3 / 4 | 5 Medium, 7 Hard |
+
+**Rooms.** Puzzle gates name slots (`slot1`, `slot2`…) instead of question ids. At level start, `QuizManager.BindPuzzles` puts the drawn questions into the slots (`PuzzleDirector.BindSlots`, on a runtime copy of the set; the asset never changes). An email or web page that only a locked computer shows is moved into a slot that waits for that computer (`RoomPuzzleSet.ArrangeForLocks`).
+* In Level 1, if both computer questions (C03 and B13) are drawn, one of them waits on the locked screen until the player unlocks it. This happens in about 1 attempt in 21, and `Draw_RarelyOverfillsTheLockedComputer` keeps it rare.
+
+**The built-in fallback** in each level asset is the canonical draw (no shuffle: lowest `order` first). **Bake Fallback Content into Levels** writes it.
+
+**Recording verdicts** (CLASSROOM > QUESTIONS > EDIT / VIEW, section VALIDATION):
+* **Teacher:** GIVE MY VERDICT sets the teacher verdict, recorded in their own name with today's date. The expert block is read-only to teachers.
+* **Admin:** records either verdict from the signed form, with reviewer name, role, date as written, ratings and the document.
+* `Needs Revision` and `Rejected` need a comment. SHOW ALL FEEDBACK lists every verdict recorded in the panel.
+* Filters: difficulty, teacher status and expert status. Views: PENDING (not playable yet, nothing against it), APPROVED (PLAYABLE) and REJECTED / NEEDS REVISION.
+
+**On Supabase** (`supabase/migrations/20261206120000_question_validation.sql`):
+* `set_question_validation()` is the only way the game changes a verdict. Teachers can set the teacher track only, in their own name; the expert track is admin-only.
+* A guard trigger stops ordinary saves and approved teacher requests from writing `validation`. New rows start `Pending`. An edit that changes the reviewed wording (message, choices, answer, explanation, feedback, sender, subject, link, background) sends both verdicts back to `Pending`, with a note.
+* Every verdict is logged in `question_validation_events`.
+* `get_content_bundle()` gives players playable questions only. `refresh_content_catalog()` counts a level's draw, not its whole pool, so `submit_game_result()` accepts the runs.
+* SQL-editor and migration sessions (no signed-in user) bypass the guard, so recorded paper-form verdicts can be loaded.
+
+**Records loaded on 2026-12-06** (none were invented; questions without a record stay `Pending`):
+* **Expert:** Zymoun Garcia (Computer Science / IT Head / IT Capstone and Thesis Evaluator), 2026-12-03. Approved B01–B40 ("Relevant and Acceptable statement"); his difficulty ratings are used.
+* **Teacher:** Michael M. Orozco (Assistant Dean / Vice Dean), Set 2 form, no date written.
+  * Approved 16: C01–C08, C10, C11, C13, C15, C17–C20.
+  * Needs Revision: C09, C12, C14, C16. Removed from the bank and live Supabase on 2026-12-06.
+  * The scan is missing C02's page; its Approved verdict comes from the summary page (mean 4.00) and the overall remark "keep the other 16 items".
+* E01–H10, L01, L02 and the 20 old builder messages had no validation record, so they were removed from the bank and from live Supabase on 2026-12-06. The bank now holds only approved questions: 38 from B01–B40 (some under their old game ids) and 16 from C01–C20.
+* GC1, CC1, CC2 and GC2 keep their game ids with the validated wording of B21, B22, B28 and B29. CC3 and GC3 (B35, B36) were reworded after approval, stayed Pending, and were removed on 2026-12-06.

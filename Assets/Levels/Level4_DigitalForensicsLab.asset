@@ -20,29 +20,31 @@ MonoBehaviour:
     just for you, risky app permissions and which risk to fix first.
   previewImage: {fileID: 21300000, guid: 868639aac13a5e34aab9a889c77ee51d, type: 3}
   briefingTitle: 'LEVEL 4: DIGITAL FORENSICS LAB'
-  briefingText: 'In this room: a caller pretending to be the dean, a booby-trapped
-    file, and a real credit card statement.
+  briefingText: 'In this room: digital forensics. Read the evidence before you decide.
 
-    <b>3 questions</b> to solve.'
+    <b>6
+    questions</b> to solve.'
   caseNotes: []
   objectives:
-  - Answer all 3 questions.
-  - Score 365+ to unlock the next room.
+  - Answer all 6 questions.
+  - Score 730+ to unlock the next room.
   messages:
-  - id: M09
+  - id: B18
     channel: 5
     sender: Case Review
     senderDetail: 
-    subject: Scenario-Based
-    body: 'You''re a student assistant at the IT help desk. A caller says: "This
-      is Dean Reyes. I''m locked out and presenting in five minutes. Reset my password
-      and send it to my personal email, deanreyes.personal@freemail.example. Hurry!"'
+    subject: 
+    body: Jenny left the student council three months ago, but she can still log
+      in to the council's shared drive. Yesterday, important files there were deleted
+      using her account. <b>Which security practice failed?</b>
     link: 
     correctVerdict: 0
     scenarioContext: 
-    explanation: 'This is <b>pretexting</b>: a made-up story that uses an important
-      name and a rush to make you skip the rules. Sending a reset to a personal email
-      could hand the account to a scammer. Always check first. A real dean will understand.'
+    explanation: NIST notes that former members are a threat because they know how
+      things work, especially if their access is not removed promptly. The handbook
+      advises disabling accounts that are no longer linked to a user or no longer
+      needed. Even if someone else misused her account, the open account was the
+      weakness.
     trigger: 0
     readingSeconds: 0
     stationId: 
@@ -50,51 +52,30 @@ MonoBehaviour:
     linkNote: 
     clues: []
     inspectables:
-    - id: authority
-      field: 5
-      match: This is Dean Reyes
-      label: Who they say they are
-      finding: A name on the phone isn't proof. Authority is used to make you skip
-        procedure.
+    - id: c1
+      field: 3
+      match: left the student council three months ago
+      label: Left
+      finding: Her role ended months ago.
       linkAddress: 
-      clueId: authority
-      part: c1
-    - id: pressure
-      field: 5
-      match: presenting in five minutes
-      label: Time pressure
-      finding: A deadline leaves no time to check - that's the point.
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: she can still log in
+      label: Access
+      finding: Her account still works.
       linkAddress: 
-      clueId: pressure
-      part: c1
-    - id: personal
-      field: 5
-      match: send it to my personal email
-      label: Where it should go
-      finding: A reset sent to a personal address could hand the account to an attacker.
-      linkAddress: 
-      clueId: personal
-      part: c2
-    - id: hurry
-      field: 5
-      match: Hurry!
-      label: Hurry
-      finding: More pressure. A real dean would understand a quick verification.
-      linkAddress: 
-      clueId: pressure
-      part: c2
+      clueId: c2
+      part: 
     evidence:
-    - id: authority
-      title: Claims authority
-      whyItMatters: Pretexting uses rank to skip the rules.
+    - id: c1
+      title: Left
+      whyItMatters: Her role ended months ago.
       supportsVerdict: 1
-    - id: pressure
-      title: Time pressure
-      whyItMatters: Urgency is used to stop you from verifying.
-      supportsVerdict: 1
-    - id: personal
-      title: Reset to a personal address
-      whyItMatters: Resets go only to the official account.
+    - id: c2
+      title: Access
+      whyItMatters: Her account still works.
       supportsVerdict: 1
     consequence:
       kind: 4
@@ -104,236 +85,343 @@ MonoBehaviour:
       followUp: 1
       recheckDetails: []
     choices:
-    - Do it, because the dean outranks you
-    - Reset it but send the password by SMS instead
-    - Give the caller your own login for now
-    - 'Check it''s really the dean: call back on the dean''s official number, and
-      send resets only to the school account'
-    correctChoice: 3
-    feedback: Check first! <b>Important person + rush</b> is an old trick. Call back
-      on the official number.
-    curriculumRef: "Social and Professional Issues (BIT2105). Supporting: Computer
-      Security (BIT1225), Authentication and Access Control \u2014 Week 9: Ethics
-      for IT Workers"
-    hint: A big name plus a rush is an old trick. How can you check who is really
-      calling?
-    activity:
-      kind: 4
-      title: "IT help desk line  \xB7  transcript"
-      instruction: Read the call. Find the pressure tricks, then choose.
-      items:
-      - key: c1
-        role: 2
-        label: Caller
-        text: This is Dean Reyes. I'm locked out and presenting in five minutes.
-      - key: c2
-        role: 2
-        label: Caller
-        text: Reset my password and send it to my personal email, deanreyes.personal@freemail.example.
-          Hurry!
-      minClues: 2
-      outcomes:
-      - If the caller isn't the dean, an attacker now controls the dean's account
-        - and the procedure that would have stopped it was skipped.
-      - The password still goes to someone you haven't verified. Changing the delivery
-        method doesn't fix the missing identity check.
-      - An unverified caller now has your account too, and anything they do is logged
-        under your name.
-      - A quick call-back confirms who it really is. The real dean gets help through
-        the official account; an impostor gets nothing.
-  - id: M10
-    channel: 5
-    sender: Case Review
-    senderDetail: 
-    subject: Identify the Threat
-    body: 'An email titled "Revised grading sheet" has <b>Grades_Final.docm</b> attached.
-      When opened, a yellow bar says: "Content is disabled. Click <b>ENABLE CONTENT</b>
-      to view the grades." <b>What''s going on?</b>'
-    link: 
-    correctVerdict: 0
-    scenarioContext: 
-    explanation: A <b>.docm</b> file can hold macros, which are small hidden programs.
-      Office turns them off to keep you safe. Clicking "Enable Content" runs the
-      scammer's program. A grades file doesn't need macros to show grades.
-    trigger: 0
-    readingSeconds: 0
-    stationId: 
-    requestedAction: 
-    linkNote: 
-    clues: []
-    inspectables:
-    - id: subject
-      field: 5
-      match: Revised grading sheet
-      label: Subject
-      finding: A believable subject is part of the lure. On its own it proves nothing.
-      linkAddress: 
-      clueId: 
-      part: subject
-    - id: docm
-      field: 5
-      match: .docm
-      label: File type
-      finding: The 'm' means the document can contain macros - small programs.
-      linkAddress: 
-      clueId: macro
-      part: file
-    - id: disabled
-      field: 5
-      match: Content is disabled.
-      label: The yellow bar
-      finding: Office blocks macros by default, for your safety.
-      linkAddress: 
-      clueId: blocked
-      part: bar
-    - id: lure
-      field: 5
-      match: Click ENABLE CONTENT to view the grades
-      label: What it asks
-      finding: A grades file doesn't need macros to display. The document is pushing
-        you to run its code.
-      linkAddress: 
-      clueId: lure
-      part: bar
-    - id: button
-      field: 5
-      match: ENABLE CONTENT
-      label: The button
-      finding: 'Clicking it would run the hidden code and could install malware.
-        (Simulated: nothing runs.)'
-      linkAddress: 
-      clueId: lure
-      part: button
-    evidence:
-    - id: macro
-      title: Macro-enabled file (.docm)
-      whyItMatters: Macros are programs hidden in the document.
-      supportsVerdict: 1
-    - id: blocked
-      title: Macros blocked by default
-      whyItMatters: Office disables them for safety.
-      supportsVerdict: 1
-    - id: lure
-      title: Pushes you to enable content
-      whyItMatters: Enabling runs the attacker's code.
-      supportsVerdict: 1
-    consequence:
-      kind: 4
-      alertTitle: 
-      alertBody: 
-      overlookedClue: 
-      followUp: 1
-      recheckDetails: []
-    choices:
-    - A normal Word update
-    - 'A macro malware trap: enabling content runs hidden code'
-    - A corrupted file that needs repair
-    - The document is just read-only
+    - Using antivirus software
+    - Removing access promptly when someone leaves
+    - Using https
+    - Backing up the phone
     correctChoice: 1
-    feedback: Macro trap! <b>Enable Content = run their program.</b> Grades don't
-      need macros.
-    curriculumRef: "Computer Security (BIT1225) \u2014 Malware and Threats"
-    hint: Look at the file ending (.docm). What could "Enable Content" let the file
-      do?
+    feedback: Right! Old accounts should be closed as soon as someone leaves. Open
+      doors invite trouble.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.1.1 Fraud and Theft (pp. 21-22)
+      and 4.1.2 Insider Threat (p. 22); Cybersecurity Handbook (Greece NCSA), Ch.
+      2 Secure Configuration, sub-control 2.11 (pp. 17-19)
+    hint: She left three months ago. Why could she still log in?
     activity:
-      kind: 1
-      title: "Campus Mail  \xB7  attachment opened"
-      instruction: Check the attachment and the yellow bar. Don't enable anything.
-      items:
-      - key: subject
-        role: 0
-        label: Subject
-        text: Revised grading sheet
-      - key: file
-        role: 4
-        label: attachment
-        text: Grades_Final.docm
-      - key: bar
-        role: 5
-        label: SECURITY WARNING
-        text: Content is disabled. Click ENABLE CONTENT to view the grades.
-      - key: button
-        role: 7
-        label: 
-        text: ENABLE CONTENT
-      minClues: 2
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
       outcomes: []
-  - id: CC3
-    channel: 1
-    sender: Card Services
-    senderDetail: statements@cards.yourbank.example
-    subject: Your November credit card statement is ready
-    body: "Good day! Your statement for the card ending 4821 is ready. Total amount
-      due: \u20B13,215.40, due on December 20. To view it, open your bank's app or
-      type the bank's web address yourself. We will never ask for your PIN, OTP or
-      CVV by email, text or phone."
+  - id: B19
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: You realise you clicked a phishing link and typed your school portal password
+      on a fake page 10 minutes ago. <b>What should you do first?</b>
     link: 
-    correctVerdict: 1
-    scenarioContext: "Your bank's real domain is yourbank.example. Statements usually
-      arrive in the second week of the month, and \u20B13,215.40 matches what you
-      spent."
-    explanation: This one is real. It comes from the bank's own domain (<b>cards.yourbank.example</b>),
-      the amount matches your spending, it has no link or attachment, and it doesn't
-      ask you for anything. It even tells you to open the app yourself. Real messages
-      give information; scams demand action.
-    trigger: 2
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: 'Acting quickly limits the damage: changing the password stops the
+      attacker from using it, and reporting lets IT check for misuse and warn others.
+      NIST lists incident reporting and handling as key controls, and the handbook
+      includes password changes among the steps after an incident.'
+    trigger: 0
     readingSeconds: 0
     stationId: 
     requestedAction: 
     linkNote: 
     clues: []
     inspectables:
-    - id: domain
-      field: 1
-      match: 
-      label: Sender address
-      finding: cards.yourbank.example belongs to your bank's real domain.
-      linkAddress: 
-      clueId: domain
-      part: 
-    - id: amount
+    - id: c1
       field: 3
-      match: "\u20B13,215.40"
-      label: Amount
-      finding: It matches what you actually spent.
+      match: 10 minutes ago
+      label: Time
+      finding: Every minute counts.
       linkAddress: 
-      clueId: expected
-      part: 
-    - id: nolink
-      field: 3
-      match: open your bank's app or type the bank's web address yourself
-      label: No link
-      finding: It sends you to the app instead of a link.
-      linkAddress: 
-      clueId: nolink
+      clueId: c1
       part: 
     evidence:
-    - id: domain
-      title: Bank's real domain
-      whyItMatters: The sender matches your bank.
-      supportsVerdict: 1
-    - id: expected
-      title: Expected details
-      whyItMatters: The amount and timing make sense.
-      supportsVerdict: 1
-    - id: nolink
-      title: No link, no request
-      whyItMatters: Nothing to click or give away.
+    - id: c1
+      title: Time
+      whyItMatters: Every minute counts.
       supportsVerdict: 1
     consequence:
-      kind: 0
+      kind: 4
       alertTitle: 
       alertBody: 
       overlookedClue: 
       followUp: 1
       recheckDetails: []
-    choices: []
-    correctChoice: 0
-    feedback: Legitimate! Real domain, expected amount, no link and no request.
-    curriculumRef: "Information Assurance in Security 1 (BIT1101) \u2014 Weeks 7\u20138:
-      Principles of Information Assurance (authentication)"
-    hint: Check the sender's domain, whether the amount makes sense, and whether
-      it asks you to do anything risky.
+    choices:
+    - Do nothing and hope nobody uses it
+    - Change your password right away and report it to the school IT office
+    - Wait a week to see if anything happens
+    - Delete the email so nobody finds out
+    correctChoice: 1
+    feedback: Good call! Change it fast and report it. Hiding a mistake only helps
+      the scammer.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 10.9 Incident Response (p. 64); Cybersecurity
+      Handbook (Greece NCSA), Ch. 17 Incident Handling (pp. 63-65)
+    hint: The password is in a scammer's hands. What makes it useless, and who needs
+      to know?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B34
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: Your student org treasurer receives a supplier's invoice by email. An attacker
+      secretly changed the bank account number in the invoice before it arrived,
+      so the org's payment goes to the attacker. <b>Which security goal was mainly
+      broken?</b>
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: NIST defines integrity as guarding against improper changes to or
+      destruction of information. The invoice was not just seen by the attacker;
+      it was altered. Before paying, the treasurer should confirm any account number
+      with the supplier through a number already known.
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: secretly changed the bank account number
+      label: The change
+      finding: The invoice was altered on the way.
+      linkAddress: 
+      clueId: c1
+      part: 
+    evidence:
+    - id: c1
+      title: The change
+      whyItMatters: The invoice was altered on the way.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - Confidentiality
+    - Integrity
+    - Availability
+    - Authentication of the treasurer
+    correctChoice: 1
+    feedback: Integrity! The invoice was changed. Always confirm new account numbers
+      by phone.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 1.4 Important Terminology (pp. 2-3)
+      and Sec. 10.20 System and Information Integrity (p. 70)
+    hint: Nothing was hidden or blocked. What happened to the invoice?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: C10
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: A link opens <b>https://paylite-rewards-claim.example</b> with a padlock
+      icon. The page looks exactly like PayLite's login. <b>What does the padlock
+      prove?</b>
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: HTTPS uses encryption to protect data between your device and the
+      website, but anyone, including a scammer, can get a certificate for their own
+      domain. The padlock means "encrypted", not "trustworthy". You must still check
+      that the domain is the real one.
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: paylite-rewards-claim.example
+      label: Address
+      finding: This is not PayLite's domain.
+      linkAddress: 
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: looks exactly like PayLite's login
+      label: Looks
+      finding: Copying a login page is easy.
+      linkAddress: 
+      clueId: c2
+      part: 
+    evidence:
+    - id: c1
+      title: Address
+      whyItMatters: This is not PayLite's domain.
+      supportsVerdict: 1
+    - id: c2
+      title: Looks
+      whyItMatters: Copying a login page is easy.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - That the site is the real PayLite
+    - Only that your connection to this site is encrypted; it does not prove who
+      owns it
+    - That the site is approved by the government
+    - That the site cannot steal passwords
+    correctChoice: 1
+    feedback: Correct! The padlock locks the connection, but you could be locked
+      in with a scammer. Check the domain.
+    curriculumRef: "Computer Security (BIT1225) \u2014 Cryptography; Web and Application
+      Security"
+    hint: A padlock is about the connection. Does it say who owns the site?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B06
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: Ransomware infects the school library computer. All the e-book files are
+      locked, and nobody can open them until a ransom is paid. <b>Which security
+      goal was mainly broken?</b>
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: NIST defines availability as ensuring timely and reliable access
+      to and use of information. The files still exist but cannot be used, so availability
+      is lost. The handbook gives ransomware as an example of an incident where availability
+      is lost.
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: nobody can open them
+      label: Locked
+      finding: The files are still there, but no one can use them.
+      linkAddress: 
+      clueId: c1
+      part: 
+    evidence:
+    - id: c1
+      title: Locked
+      whyItMatters: The files are still there, but no one can use them.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - Confidentiality
+    - Integrity
+    - Availability
+    - None of them
+    correctChoice: 2
+    feedback: Availability! The files weren't stolen or changed; nobody could use
+      them.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 1.4 Important Terminology (pp. 2-3);
+      Cybersecurity Handbook (Greece NCSA), Ch. 17 Incident Handling (pp. 63-65)
+    hint: Nobody can open the files. Which goal is about being able to use them?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B11
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: You receive an email with an attachment, <b>Grades_Update.docm</b>. When
+      opened, a yellow bar says "Click Enable Content to view your grades." <b>What
+      should you do?</b>
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: The handbook describes malware such as Emotet that usually starts
+      when a victim opens a malicious Word document sent by email. Enabling content
+      lets hidden code run. It advises not to open suspicious attachments and to
+      verify the sender, for example by phone.
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: Grades_Update.docm
+      label: File type
+      finding: .docm files can carry macros (small programs).
+      linkAddress: 
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: Click Enable Content to view your grades
+      label: The request
+      finding: Enabling content runs those macros.
+      linkAddress: 
+      clueId: c2
+      part: 
+    evidence:
+    - id: c1
+      title: File type
+      whyItMatters: .docm files can carry macros (small programs).
+      supportsVerdict: 1
+    - id: c2
+      title: The request
+      whyItMatters: Enabling content runs those macros.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - Click Enable Content, because it is about grades
+    - Do not enable content; check with the sender through another channel first
+    - Forward it to classmates so they can see their grades too
+    - Disable your antivirus so the file can open
+    correctChoice: 1
+    feedback: Smart! 'Enable Content' on an unexpected file is how many infections
+      start. Verify first.
+    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 7 Malware Protection
+      (pp. 34-36); Ch. 10, sub-control 10.13 (pp. 43-47)
+    hint: Look at the file ending. What could "Enable Content" let the file do?
     activity:
       kind: 0
       title: 
@@ -347,10 +435,10 @@ MonoBehaviour:
     sender: Forensics Team Lead
     senderDetail: lead@cyberlab.example
     subject: Your first case in the lab
-    body: Welcome to the forensics lab. Reported messages arrive here and on your
-      phone. The evidence wall and the network analysis station hold the records
-      you need - compare before you classify. The final case review terminal unlocks
-      once the evidence is in.
+    body: 'Welcome to the forensics lab. Reported messages arrive here and on your
+      phone. Seized evidence is handled by the book: stamp the custody form before
+      you open the evidence locker. The records cabinet and the staff directory hold
+      the records you need - compare before you decide.'
     link: 
     correctVerdict: 0
     scenarioContext: 
@@ -425,7 +513,7 @@ MonoBehaviour:
     body: No extra records are needed in this room. Everything you need is in each
       question.
   - title: How This Room Works
-    body: '1. 3 questions arrive one at a time, in a new order each attempt.
+    body: '1. 6 questions arrive one at a time, in a new order each attempt.
 
 
       2.
@@ -441,7 +529,7 @@ MonoBehaviour:
 
 
       Goal:
-      score 365+ to unlock the next room.'
+      score 730+ to unlock the next room.'
   firstMessageDelay: 10
   delayBetweenMessages: {x: 10, y: 20}
   minimumActivityDelay: 5
@@ -461,17 +549,17 @@ MonoBehaviour:
     overtimePenaltyPerStep: 10
     maxTimePenalty: 50
     minCorrectPoints: 200
-  oneStarScore: 130
-  twoStarScore: 365
-  threeStarScore: 750
-  minScoreToUnlockNext: 365
+  oneStarScore: 495
+  twoStarScore: 730
+  threeStarScore: 1500
+  minScoreToUnlockNext: 730
   nextLevelId: level_5
   nextSceneName: Room5_MacLab
   lessons:
-  - Follow the checking steps, even when someone important is rushing you.
-  - Don't click "Enable Content" on unexpected attachments.
-  - 'Recognise a genuine bank message: right domain, expected details, no link and
-    no request.'
+  - A padlock means encrypted, not trustworthy.
+  - Don't enable content on unexpected files.
+  - Follow the verification steps, even when someone important rushes you.
+  - After a leak, change the password at once and report it.
   learningSummary: 
   performanceHigh: Outstanding forensic work! Every conclusion was backed by the
     evidence.

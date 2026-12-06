@@ -54,7 +54,15 @@ Guests and offline play work as before. Guests can see their own results, but jo
    - An admin reviews it. Students only see the change once it's approved.
    - Follow your requests, and the admin's remarks, in **MY REQUESTS**.
    - Admins edit directly and approve requests in **REQUESTS**.
-   - Details: [ContentManagement.md](ContentManagement.md).
+   - **Validation:** each question shows its difficulty, the **teacher** verdict, the **expert** verdict, and whether students get it (**PLAYS FOR STUDENTS**). Filter by difficulty, teacher status or expert status, or switch the view to **PENDING**, **APPROVED (PLAYABLE)** or **REJECTED / NEEDS REVISION**.
+   - Open a question and use **GIVE MY VERDICT** (section VALIDATION) to record your own teacher verdict: Approved, Needs Revision, Rejected or Pending. Needs Revision and Rejected need a comment.
+     - Your name and today's date are recorded with it.
+     - The expert verdict is separate, and only the admin records it, from the signed form.
+     - **SHOW ALL FEEDBACK** lists every verdict recorded so far.
+   - Students only get questions that are approved by at least one reviewer and not sent back by either.
+   - Each attempt draws a few questions per difficulty from the level's validated pool, so a replay brings a different set.
+   - Changing a question's wording sends both verdicts back to Pending.
+   - Details: [ContentManagement.md](ContentManagement.md) §8.
 
 **REFRESH** reloads everything from the server.
 

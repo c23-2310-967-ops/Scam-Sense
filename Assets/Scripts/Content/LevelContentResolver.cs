@@ -16,7 +16,8 @@ public class ResolvedLevel
 
 /// <summary>
 /// Builds the level a scene plays from the question bank:
-///   active, valid questions whose levelId is this level, in "order" -> the level's messages;
+///   active, validated (QuestionValidationRules), valid questions whose levelId is this level = its pool;
+///   the level's draw picks this attempt's questions from the pool at random (LevelContentRecord.draw);
 ///   the level record -> briefing, objectives, case notes, lessons, tutorial settings, inbox;
 ///   star and unlock scores worked out from the level's own scoring rules and question count (LevelContentRules).
 /// Fallbacks: no usable bank, no record for this level, or no playable question -> the questions baked into the
@@ -25,9 +26,14 @@ public class ResolvedLevel
 /// </summary>
 public static class LevelContentResolver
 {
-    public static ResolvedLevel Resolve(LevelDefinition authored) => Resolve(authored, QuestionBankRepository.Current);
+    /// <summary>What GameManager plays: a fresh random draw from each level's validated pool on every load.</summary>
+    public static ResolvedLevel Resolve(LevelDefinition authored) => Resolve(authored, QuestionBankRepository.Current, new System.Random());
 
-    public static ResolvedLevel Resolve(LevelDefinition authored, LoadedQuestionBank bank)
+    /// <summary>The canonical (non-random) draw: tools, the baked fallback and tests.</summary>
+    public static ResolvedLevel Resolve(LevelDefinition authored, LoadedQuestionBank bank) => Resolve(authored, bank, null);
+
+    /// <param name="rng">null = canonical draw (lowest "order" first); otherwise a random draw.</param>
+    public static ResolvedLevel Resolve(LevelDefinition authored, LoadedQuestionBank bank, System.Random rng)
     {
         var result = new ResolvedLevel();
         if (authored == null) return result;
@@ -47,18 +53,22 @@ public static class LevelContentResolver
         }
 
         var messages = new List<ScamMessage>();
+        string rule = QuestionValidationRules.Rule(bank.data);
+        var pool = new List<QuestionRecord>();
         foreach (var q in ActiveQuestions(bank.data, authored.levelId))
         {
+            if (!QuestionValidationRules.MeetsRule(q, rule)) continue;   // Pending / Needs Revision / Rejected never reach players
             var problems = QuestionBankValidator.ValidateQuestion(q, room.tutorial);
             result.issues.AddRange(problems.Where(p => p.IsError));
             if (problems.Any(p => p.IsError)) continue;
-            messages.Add(QuestionMapper.ToMessage(q, room.tutorial));
+            pool.Add(q);
         }
+        foreach (var q in Draw(pool, room, rng)) messages.Add(QuestionMapper.ToMessage(q, room.tutorial));
 
         if (messages.Count == 0)
         {
             result.source = ContentSource.LevelAsset;
-            result.issues.Add(new ContentIssue(ContentSeverity.Warning, authored.levelId, "no playable question in the bank; using the level's built-in questions"));
+            result.issues.Add(new ContentIssue(ContentSeverity.Warning, authored.levelId, "no validated, playable question in the bank; using the level's built-in questions"));
             Finish(result, authored);
             return result;
         }
@@ -87,6 +97,61 @@ public static class LevelContentResolver
                    .OrderBy(x => x.q.order).ThenBy(x => x.i).Select(x => x.q).ToList();
     }
 
+    /// <summary>Active, validated, error-free questions a level can draw from (its pool), in play order.</summary>
+    public static List<QuestionRecord> PoolQuestions(QuestionBankFile bank, string levelId)
+    {
+        var room = bank?.levels?.FirstOrDefault(l => l != null && l.levelId == levelId);
+        string rule = QuestionValidationRules.Rule(bank);
+        return ActiveQuestions(bank, levelId)
+            .Where(q => QuestionValidationRules.MeetsRule(q, rule) && QuestionBankValidator.IsPlayable(q, room != null && room.tutorial)).ToList();
+    }
+
+    /// <summary>The questions one attempt asks, in slot order (see <see cref="Draw"/>). rng null = canonical draw.</summary>
+    public static List<QuestionRecord> PlayedQuestions(QuestionBankFile bank, string levelId, System.Random rng = null)
+    {
+        var room = bank?.levels?.FirstOrDefault(l => l != null && l.levelId == levelId);
+        return Draw(PoolQuestions(bank, levelId), room, rng);
+    }
+
+    /// <summary>
+    /// Picks one attempt's questions from a level's pool:
+    ///   * no draw set: every pool question, in order;
+    ///   * draw set: the tutorial's guided first question (if any), then draw.easy Easy, draw.medium Medium and
+    ///     draw.hard Hard questions, never two from the same conceptGroup. rng null = lowest "order" first.
+    /// Result order = slot order: guided question, then Easy, Medium, Hard, so a room's later puzzle steps bring the
+    /// harder questions. (QuizManager still shuffles the asking order among the questions that are open.)
+    /// </summary>
+    public static List<QuestionRecord> Draw(List<QuestionRecord> pool, LevelContentRecord room, System.Random rng)
+    {
+        if (pool == null) return new List<QuestionRecord>();
+        if (room == null || room.draw == null || !room.draw.IsSet) return pool.ToList();
+
+        var picked = new List<QuestionRecord>();
+        var groups = new HashSet<string>();
+        bool Take(QuestionRecord q)
+        {
+            if (q == null || picked.Contains(q)) return false;
+            if (!string.IsNullOrEmpty(q.conceptGroup) && !groups.Add(q.conceptGroup)) return false;
+            picked.Add(q);
+            return true;
+        }
+        var first = room.tutorial && !string.IsNullOrEmpty(room.firstQuestion) ? pool.FirstOrDefault(q => q.questionId == room.firstQuestion) : null;
+        if (first != null) Take(first);
+        foreach (var d in QuestionBankValidator.Difficulties)
+        {
+            int want = room.draw.For(d) - (first != null && first.difficulty == d ? 1 : 0);
+            var candidates = pool.Where(q => q != first && q.difficulty == d).ToList();   // pool is already in order
+            if (rng != null)
+                for (int i = candidates.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); (candidates[i], candidates[j]) = (candidates[j], candidates[i]); }
+            foreach (var q in candidates)
+            {
+                if (want <= 0) break;
+                if (Take(q)) want--;
+            }
+        }
+        return picked;
+    }
+
     /// <summary>How many questions a level will ask (menus, classroom catalog) without building the whole level.</summary>
     public static int QuestionCount(LevelDefinition authored)
     {
@@ -94,7 +159,7 @@ public static class LevelContentResolver
         var bank = QuestionBankRepository.Current;
         var room = bank != null && bank.Usable ? bank.Level(authored.levelId) : null;
         if (room == null) return authored.MessageCount;
-        int n = ActiveQuestions(bank.data, authored.levelId).Count(q => QuestionBankValidator.IsPlayable(q, room.tutorial));
+        int n = PlayedQuestions(bank.data, authored.levelId).Count;
         return n > 0 ? n : authored.MessageCount;
     }
 

@@ -30,133 +30,21 @@ MonoBehaviour:
   - Answer all 3 questions.
   - Score 150+ to unlock the next room.
   messages:
-  - id: E02
-    channel: 0
-    sender: +63 917 555 0142
-    senderDetail: 
-    subject: 
-    body: "SwiftParcel: Your package is ON HOLD due to an incomplete address. Pay
-      the \u20B129 redelivery fee within 12 hours or it will be returned:"
-    link: http://swiftparcel-redeliver.example/pay
-    correctVerdict: 0
-    scenarioContext: You have not ordered anything this month.
-    explanation: You didn't order anything, so there is no package. The text comes
-      from a random mobile number, rushes you with a 12-hour deadline, and links
-      to a site that isn't the courier's. The small fee is bait to get your card
-      or e-wallet details.
-    trigger: 3
-    readingSeconds: 0
-    stationId: 
-    requestedAction: 
-    linkNote: 
-    clues: []
-    inspectables:
-    - id: sender
-      field: 0
-      match: 
-      label: Sender
-      finding: An ordinary mobile number, not a named courier. Real delivery companies
-        text from their own name or a short code.
-      linkAddress: 
-      clueId: number
-      part: 
-    - id: claim
-      field: 3
-      match: Your package is ON HOLD
-      label: The claim
-      finding: Your case notes say you haven't ordered anything this month - so which
-        package?
-      linkAddress: 
-      clueId: noorder
-      part: 
-    - id: fee
-      field: 3
-      match: "Pay the \u20B129 redelivery fee"
-      label: The request
-      finding: 'A small fee is bait: the real goal is your card or e-wallet details.'
-      linkAddress: 
-      clueId: fee
-      part: 
-    - id: deadline
-      field: 3
-      match: within 12 hours
-      label: Deadline
-      finding: A short deadline pushes you to act before you think.
-      linkAddress: 
-      clueId: urgent
-      part: 
-    - id: link
-      field: 4
-      match: 
-      label: Link
-      finding: swiftparcel-redeliver.example is not an official courier site, and
-        it starts with http (not secure).
-      linkAddress: http://swiftparcel-redeliver.example/pay
-      clueId: link
-      part: 
-    evidence:
-    - id: number
-      title: Ordinary mobile number
-      whyItMatters: Couriers don't text from random mobile numbers.
-      supportsVerdict: 1
-    - id: noorder
-      title: No order to deliver
-      whyItMatters: You haven't ordered anything, so there is no real package.
-      supportsVerdict: 1
-    - id: fee
-      title: Asks for a payment
-      whyItMatters: Small fees are used to steal card and e-wallet details.
-      supportsVerdict: 1
-    - id: urgent
-      title: Pressure to act fast
-      whyItMatters: Scams rush you so you don't stop to check.
-      supportsVerdict: 1
-    - id: link
-      title: Unofficial, insecure link
-      whyItMatters: The link isn't the courier's site and isn't secure.
-      supportsVerdict: 1
-    consequence:
-      kind: 0
-      alertTitle: 
-      alertBody: 
-      overlookedClue: 
-      followUp: 0
-      recheckDetails: []
-    choices: []
-    correctChoice: 0
-    feedback: Scam! No order + a small fee + a rush deadline = a fake delivery text.
-      Don't tap the link.
-    curriculumRef: "Information Assurance in Security 1 (BIT1101) \u2014 Week 16:
-      Information Security Best Practices (user awareness)"
-    hint: 'Compare the text with your case notes: were you expecting a package? Then
-      check who sent it and where the link goes.'
-    activity:
-      kind: 0
-      title: 
-      instruction: 
-      items: []
-      minClues: 1
-      outcomes: []
-  - id: E03
+  - id: B23
     channel: 5
     sender: Case Review
     senderDetail: 
-    subject: Identify the Threat
-    body: '<b>Email from:</b> Campus IT Helpdesk <noparse><</noparse>helpdesk@uphs1-binan.example<noparse>></noparse>
-
-      <b>Subject:</b>
-      Mailbox 98% full: verify now
-
-      "Your school mailbox will be DELETED in
-      24 hours. Click below and sign in to verify your account." <b>What kind of
-      threat is this?</b>'
+    subject: 
+    body: You click a link in an email that says it is from PinoyBank. The page looks
+      exactly like the bank's website and asks you to "confirm" your credit card
+      number, expiry date and CVV. <b>What is this called?</b>
     link: 
     correctVerdict: 0
     scenarioContext: 
-    explanation: <b>Phishing</b> is a fake message that tricks you into giving away
-      your password. This one copies the school (<b>uphs1</b> uses the number 1,
-      not the letter l), scares you with a deadline and asks you to sign in. Real
-      storage warnings never ask for your password.
+    explanation: NIST defines phishing as an attempt to get sensitive data, such
+      as bank account numbers, through a fraudulent request in an email or on a website,
+      where the attacker pretends to be a real business or a trusted person. A look-alike
+      bank page that asks for card details is a typical example.
     trigger: 0
     readingSeconds: 0
     stationId: 
@@ -164,62 +52,44 @@ MonoBehaviour:
     linkNote: 
     clues: []
     inspectables:
-    - id: address
-      field: 5
-      match: uphs1-binan.example
-      label: Sender address
-      finding: 'Look closely: uphs1 uses the number 1 instead of the letter l. It''s
-        a lookalike of the school''s real domain.'
+    - id: c1
+      field: 3
+      match: You click a link in an email
+      label: How you got there
+      finding: You reached the page from an email link, not by typing the bank's
+        address yourself.
       linkAddress: 
-      clueId: lookalike
-      part: from
-    - id: subject
-      field: 5
-      match: Mailbox 98% full
-      label: Subject
-      finding: Full mailboxes really happen. On its own this isn't a warning sign
-        - look at what the email asks you to do.
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: looks exactly like the bank's website
+      label: Looks
+      finding: Copying a bank's design is easy, so looks prove nothing.
       linkAddress: 
-      clueId: 
-      part: subject
-    - id: deadline
-      field: 5
-      match: DELETED in 24 hours
-      label: Threat
-      finding: A scary deadline pushes you to act fast without checking.
-      linkAddress: 
-      clueId: urgent
-      part: body
-    - id: request
-      field: 5
-      match: sign in to verify your account
+      clueId: c2
+      part: 
+    - id: c3
+      field: 3
+      match: credit card number, expiry date and CVV
       label: What it asks
-      finding: It wants your password through a link. Real IT staff never ask you
-        to 'verify' your password by email.
+      finding: It wants your full card details, all at once.
       linkAddress: 
-      clueId: creds
-      part: body
-    - id: button
-      field: 5
-      match: VERIFY MY ACCOUNT
-      label: The button
-      finding: 'It leads to a sign-in page from an email link - the way fake pages
-        collect passwords. (Simulated: nothing opens.)'
-      linkAddress: 
-      clueId: creds
-      part: button
+      clueId: c3
+      part: 
     evidence:
-    - id: lookalike
-      title: Lookalike sender domain
-      whyItMatters: uphs1 is not uphsl - a fake address made to look real.
+    - id: c1
+      title: How you got there
+      whyItMatters: You reached the page from an email link, not by typing the bank's
+        address yourself.
       supportsVerdict: 1
-    - id: urgent
-      title: Scary deadline
-      whyItMatters: Threats and short deadlines are pressure tactics.
+    - id: c2
+      title: Looks
+      whyItMatters: Copying a bank's design is easy, so looks prove nothing.
       supportsVerdict: 1
-    - id: creds
-      title: Asks you to sign in through a link
-      whyItMatters: That's how fake pages collect passwords.
+    - id: c3
+      title: What it asks
+      whyItMatters: It wants your full card details, all at once.
       supportsVerdict: 1
     consequence:
       kind: 4
@@ -230,120 +100,81 @@ MonoBehaviour:
       recheckDetails: []
     choices:
     - Phishing
-    - Ransomware
-    - Denial-of-service attack
-    - A normal storage warning
+    - A software update
+    - A data backup
+    - Two-factor authentication
     correctChoice: 0
-    feedback: 'Phishing! Look closely: <b>uphs1</b>, not uphsl. Fake sender + scary
-      deadline + "sign in here" = phishing.'
-    curriculumRef: "Computer Security (BIT1225) \u2014 Introduction to Computer Security:
-      \"types of security threats\u2026 in both personal and organizational contexts\""
-    hint: Check the sender's address letter by letter, then ask yourself what the
-      email wants you to do.
+    feedback: Phishing! A fake bank page wants your card details. Go to the bank's
+      site or app yourself.
+    curriculumRef: NIST SP 800-12 Rev. 1, Appendix B Glossary, entry "Phishing";
+      Sec. 4.1.1 Fraud and Theft, Social Engineering (pp. 21-22)
+    hint: You got here from an email link. What does the page want you to type?
     activity:
-      kind: 1
-      title: "Campus Mail  \xB7  Inbox"
-      instruction: 'Check the email: who sent it, the subject, and what it asks you
-        to do.'
-      items:
-      - key: from
-        role: 0
-        label: From
-        text: Campus IT Helpdesk <helpdesk@uphs1-binan.example>
-      - key: subject
-        role: 0
-        label: Subject
-        text: 'Mailbox 98% full: verify now'
-      - key: body
-        role: 1
-        label: 
-        text: Your school mailbox will be DELETED in 24 hours. Click below and sign
-          in to verify your account.
-      - key: button
-        role: 7
-        label: 
-        text: VERIFY MY ACCOUNT
-      minClues: 0
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
       outcomes: []
-  - id: L01
-    channel: 1
-    sender: Riverside Public Library
-    senderDetail: notices@riversidelibrary.example
-    subject: Your reserved book is ready for pickup
-    body: The book you reserved is now available at the front desk. It will be held
-      for 7 days. Log in to your library account if you need more time.
-    link: 
-    correctVerdict: 1
-    scenarioContext: You reserved a book at Riverside Public Library on Monday.
-    explanation: You reserved a book this week, so this email is expected. It comes
-      from the library's own address, gives you 7 days, and only asks you to pick
-      the book up at the front desk. It doesn't ask for a password, money or a code,
-      and there's no link to click.
-    trigger: 2
+  - id: CC1
+    channel: 0
+    sender: +63 917 830 5521
+    senderDetail: not in your contacts
+    subject: 
+    body: '[CARD ALERT] Your credit card ending 4821 was charged PHP 18,450.00 at
+      ONLINESHOP-PH. If this was NOT you, cancel within 30 minutes:'
+    link: card-dispute-ph.example/cancel
+    correctVerdict: 0
+    scenarioContext: Your parent gave you a supplementary credit card ending 4821.
+      You have not used it this week.
+    explanation: A big, scary charge makes you panic and tap the link. Real card
+      alerts come from the bank's official sender, and to dispute a charge you call
+      the number printed on the back of your card, not a link from a random number.
+      The handbook advises verifying the sender (for example, by phone) instead of
+      using the link. The fake page would ask for your card number, CVV and OTP.
+    trigger: 3
     readingSeconds: 0
     stationId: 
     requestedAction: 
     linkNote: 
     clues: []
     inspectables:
-    - id: sender
-      field: 1
+    - id: c1
+      field: 4
       match: 
-      label: Sender address
-      finding: 'The address ends in the library''s own name: riversidelibrary.example.'
-      linkAddress: 
-      clueId: sender
+      label: Link
+      finding: card-dispute-ph.example is not your bank.
+      linkAddress: card-dispute-ph.example/cancel
+      clueId: c1
       part: 
-    - id: claim
+    - id: c2
       field: 3
-      match: The book you reserved is now available
-      label: The news
-      finding: Your case notes say you reserved a book this week. This is exactly
-        what you were waiting for.
+      match: cancel within 30 minutes
+      label: Deadline
+      finding: A 30-minute deadline pushes you to act before you check.
       linkAddress: 
-      clueId: expected
+      clueId: c2
       part: 
-    - id: pickup
+    - id: c3
       field: 3
-      match: at the front desk
-      label: What it asks
-      finding: You pick the book up in person. No link, no payment, no password.
+      match: PHP 18,450.00
+      label: Amount
+      finding: A big charge is meant to make you panic.
       linkAddress: 
-      clueId: noask
-      part: 
-    - id: login
-      field: 3
-      match: Log in to your library account
-      label: Account
-      finding: It tells you to use your own account if you need more time. It doesn't
-        send you a login link.
-      linkAddress: 
-      clueId: noask
-      part: 
-    - id: time
-      field: 3
-      match: held for 7 days
-      label: Time
-      finding: Seven days is plenty of time. Nothing pushes you to act right now.
-      linkAddress: 
-      clueId: calm
+      clueId: c3
       part: 
     evidence:
-    - id: sender
-      title: The library's own address
-      whyItMatters: The sender matches the library you used.
+    - id: c1
+      title: Link
+      whyItMatters: card-dispute-ph.example is not your bank.
       supportsVerdict: 1
-    - id: expected
-      title: You were expecting it
-      whyItMatters: You reserved a book, so this news makes sense.
+    - id: c2
+      title: Deadline
+      whyItMatters: A 30-minute deadline pushes you to act before you check.
       supportsVerdict: 1
-    - id: noask
-      title: Asks for nothing secret
-      whyItMatters: No link, money, password or code is requested.
-      supportsVerdict: 1
-    - id: calm
-      title: No pressure
-      whyItMatters: Real notices give you time instead of rushing you.
+    - id: c3
+      title: Amount
+      whyItMatters: A big charge is meant to make you panic.
       supportsVerdict: 1
     consequence:
       kind: 0
@@ -354,12 +185,94 @@ MonoBehaviour:
       recheckDetails: []
     choices: []
     correctChoice: 0
-    feedback: Legitimate! It matches what you did, there's no rush, and it asks for
-      nothing secret.
-    curriculumRef: "Information Assurance in Security 1 (BIT1101) \u2014 Week 16:
-      Information Security Best Practices (user awareness)"
-    hint: 'Check your case notes: did you do something that explains this email?
-      Then look at what it asks you to do.'
+    feedback: Scam! Panic + a 30-minute deadline + a link. Call the number on the
+      back of the card instead.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.1.1 Fraud and Theft, Social Engineering
+      (pp. 21-22); Cybersecurity Handbook (Greece NCSA), Ch. 10 Teleworking, sub-control
+      10.13 (pp. 43-47)
+    hint: You didn't use the card this week. Who sent the text, and where does the
+      link go?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B13
+    channel: 1
+    sender: itservices@yourschool.edu.example
+    senderDetail: the address your school always uses
+    subject: Student portal maintenance
+    body: 'The student portal will be under maintenance on Saturday, 8:00-10:00 AM.
+      You do not need to do anything. Reminder: IT Services will never ask for your
+      password. To log in, type the portal address yourself in your browser.'
+    link: 
+    correctVerdict: 1
+    scenarioContext: 
+    explanation: 'The message comes from the school''s usual address, asks for nothing
+      sensitive, has no link or attachment, and tells you to type the address yourself.
+      This matches the handbook''s advice: real organisations do not ask for credentials,
+      and you should reach sites on your own rather than through email links.'
+    trigger: 2
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: You do not need to do anything
+      label: What it asks
+      finding: 'It asks for nothing: no link, no login, no reply.'
+      linkAddress: 
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: IT Services will never ask for your password
+      label: Reminder
+      finding: It repeats the school's own rule about passwords.
+      linkAddress: 
+      clueId: c2
+      part: 
+    - id: c3
+      field: 3
+      match: type the portal address yourself
+      label: How to log in
+      finding: It tells you to type the address yourself instead of giving a link.
+      linkAddress: 
+      clueId: c3
+      part: 
+    evidence:
+    - id: c1
+      title: What it asks
+      whyItMatters: 'It asks for nothing: no link, no login, no reply.'
+      supportsVerdict: 1
+    - id: c2
+      title: Reminder
+      whyItMatters: It repeats the school's own rule about passwords.
+      supportsVerdict: 1
+    - id: c3
+      title: How to log in
+      whyItMatters: It tells you to type the address yourself instead of giving a
+        link.
+      supportsVerdict: 1
+    consequence:
+      kind: 0
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 0
+      recheckDetails: []
+    choices: []
+    correctChoice: 0
+    feedback: Legitimate! Known sender, no link, no request for your password. That
+      is what a real notice looks like.
+    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 10 Teleworking, sub-control
+      10.13 (pp. 43-47)
+    hint: Check the sender, then check what the email asks you to do.
     activity:
       kind: 0
       title: 
@@ -416,13 +329,12 @@ MonoBehaviour:
   nextLevelId: level_2
   nextSceneName: Room2_InvestigationOffice
   lessons:
-  - 'Spot a fake delivery text: unexpected, rushed, a small fee and a strange link.'
-  - Name phishing and spot a fake look-alike address.
-  - 'Recognise a real notice: it matches something you did, gives you time and asks
-    for nothing secret.'
+  - Check a message against what you really did.
+  - A link, a deadline and a request for your details are warning signs.
+  - Real notices ask for nothing secret.
   learningSummary: 
   performanceHigh: 
   performanceModerate: 
   performanceLow: 
   tutorial: 1
-  tutorialFirstQuestion: E03
+  tutorialFirstQuestion: B23

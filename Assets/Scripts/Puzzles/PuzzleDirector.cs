@@ -457,6 +457,44 @@ public class PuzzleDirector : MonoBehaviour
         if (puzzleSet != null && !string.IsNullOrEmpty(puzzleSet.introTip) && isActiveAndEnabled) StartCoroutine(IntroTip());
     }
 
+    /// <summary>
+    /// Questions are drawn at random per attempt, so a room's gates name numbered slots ("slot1", "slot2", ...) instead
+    /// of question ids. Slot n becomes the n-th id of <paramref name="slotQuestions"/> (the drawn questions in slot
+    /// order) in a runtime copy of the puzzle set; the asset itself is never changed. Gates and QuestionAnswered
+    /// conditions that name a real question id are left as they are. Call before <see cref="SetActiveQuestions"/>.
+    /// </summary>
+    public void BindSlots(IList<string> slotQuestions)
+    {
+        if (authoredSet == null) authoredSet = puzzleSet;
+        if (authoredSet == null || !RoomPuzzleSet.UsesSlots(authoredSet)) return;
+        var copy = Instantiate(authoredSet);
+        copy.name = authoredSet.name;
+        string Map(string id)
+        {
+            int n = RoomPuzzleSet.SlotNumber(id);
+            return n >= 1 && slotQuestions != null && n <= slotQuestions.Count ? slotQuestions[n - 1] : id;
+        }
+        foreach (var g in copy.gates)
+        {
+            if (g == null) continue;
+            g.questionId = Map(g.questionId);
+            foreach (var c in g.requires) if (c != null && c.type == PuzzleConditionType.QuestionAnswered) c.id = Map(c.id);
+        }
+        foreach (var o in copy.objectives)
+            if (o != null) foreach (var c in o.completeWhen) if (c != null && c.type == PuzzleConditionType.QuestionAnswered) c.id = Map(c.id);
+        foreach (var c in copy.citations) if (c != null) c.questionId = Map(c.questionId);
+        if (boundCopy != null) Destroy(boundCopy);
+        boundCopy = copy;
+        puzzleSet = copy;
+        BuildEngine();
+        RefreshNodes(false);
+    }
+
+    RoomPuzzleSet authoredSet, boundCopy;
+
+    /// <summary>The set as authored (gates may name slots), before BindSlots put the drawn questions in.</summary>
+    public RoomPuzzleSet AuthoredSet => authoredSet != null ? authoredSet : puzzleSet;
+
     System.Collections.IEnumerator IntroTip()
     {
         yield return new WaitForSeconds(1.5f);

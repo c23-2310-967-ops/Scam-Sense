@@ -31,9 +31,18 @@ public class QuestionEditorTests
         q.feedback = "Scam!"; q.hint = "Did you join a promo?";
         Assert.IsFalse(QuestionEditing.Check(q, bank, true).Any(i => i.IsError), string.Join("\n", QuestionEditing.Check(q, bank, true)));
 
+        // A new question starts Pending on both tracks: it is saved, but students don't get it yet.
+        Assert.AreEqual(QuestionValidationRules.Pending, QuestionValidationRules.TeacherStatus(q));
+        Assert.AreEqual(QuestionValidationRules.Pending, QuestionValidationRules.ExpertStatus(q));
+        Assert.IsFalse(string.IsNullOrEmpty(q.createdAt), "a new question records when it was made");
+        foreach (var l in bank.levels) l.draw = new QuestionDraw();   // ask the whole pool, so the new question must appear once approved
         bank.questions.Add(q);
+        int before = LevelContentResolver.PoolQuestions(bank, "level_2").Count;
+        Assert.IsFalse(LevelContentResolver.PoolQuestions(bank, "level_2").Any(x => x.questionId == "T01"), "Pending: not played");
+
+        q.validation.teacher = new ValidationRecord { status = QuestionValidationRules.Approved, reviewer = "Test", document = "in-memory test data" };
         var r = LevelContentResolver.Resolve(Asset("level_2"), new LoadedQuestionBank { data = bank, source = ContentSource.CloudCache, issues = QuestionBankValidator.Validate(bank) });
-        try { Assert.IsTrue(r.level.messages.Any(m => m.id == "T01")); Assert.AreEqual(Asset("level_2").MessageCount + 1, r.level.MessageCount); }
+        try { Assert.IsTrue(r.level.messages.Any(m => m.id == "T01")); Assert.AreEqual(before + 1, r.level.MessageCount); }
         finally { Object.DestroyImmediate(r.level); }
     }
 
@@ -45,7 +54,7 @@ public class QuestionEditorTests
         bank.questions.Add(new QuestionRecord { questionId = "t02" });
         Assert.AreEqual("T03", QuestionEditing.NextFreeId(bank), "ids are compared without case");
         var q = QuestionEditing.NewQuestion(bank, "level_1", true);
-        q.questionId = "E02";
+        q.questionId = "B01";
         Assert.IsTrue(QuestionEditing.Check(q, bank, true).Any(i => i.IsError && i.message.Contains("already used")));
     }
 
@@ -53,7 +62,7 @@ public class QuestionEditorTests
     public void SwitchingAnswerStyle_KeepsTheQuestionValid()
     {
         var bank = Bank();
-        var q = QuestionEditing.Copy(bank.questions.Single(x => x.questionId == "E09"));   // a SCAM / LEGIT web page
+        var q = QuestionEditing.Copy(bank.questions.Single(x => x.questionId == "C03"));   // a SCAM / LEGIT web page
         QuestionEditing.SetMultipleChoice(q, true);
         Assert.AreEqual("Question", q.messageType, "choice questions use the case-question window");
         Assert.AreEqual(4, q.choices.Length);
@@ -63,7 +72,8 @@ public class QuestionEditorTests
         Assert.AreEqual(2, q.choices.Length, "empty choices are dropped");
         Assert.IsFalse(QuestionEditing.Check(q, bank, false).Any(i => i.IsError), string.Join("\n", QuestionEditing.Check(q, bank, false)));
 
-        var a = QuestionEditing.Copy(bank.questions.Single(x => x.questionId == "E03"));    // a choice question with an Email activity
+        var a = QuestionEditing.Copy(bank.questions.Single(x => x.questionId == "B23"));    // a choice question, given an Email activity
+        a.activity.kind = "Email";
         QuestionEditing.SetMultipleChoice(a, false);
         Assert.AreEqual("SMS", a.messageType);
         Assert.IsTrue(string.IsNullOrEmpty(a.activity.kind), "activities need choices, so it is removed");
@@ -83,20 +93,20 @@ public class QuestionEditorTests
     public void EditingWordsAClueUses_IsCaught_AndCanBeRepaired()
     {
         var bank = Bank();
-        var q = QuestionEditing.Copy(bank.questions.Single(x => x.questionId == "E02"));
-        q.message = q.message.Replace("within 12 hours", "by tonight");
+        var q = QuestionEditing.Copy(bank.questions.Single(x => x.questionId == "GC1"));
+        q.message = q.message.Replace("within 24 hours", "by tonight");
         var issues = QuestionEditing.Check(q, bank, false);
         Assert.IsTrue(QuestionEditing.HasBrokenClues(issues), string.Join("\n", issues));
         Assert.Greater(QuestionEditing.RepairClues(q), 0);
         Assert.IsFalse(QuestionEditing.Check(q, bank, false).Any(i => i.IsError), string.Join("\n", QuestionEditing.Check(q, bank, false)));
-        Assert.AreEqual(5, q.clues.Count, "the clue is kept (whole field), not deleted");
+        Assert.AreEqual(3, q.clues.Count, "the clue is kept (whole field), not deleted");
     }
 
     [Test]
     public void ChangingTheCorrectAnswer_InTheEditor_ChangesScoring()
     {
         var bank = Bank();
-        var q = QuestionEditing.Copy(bank.questions.Single(x => x.questionId == "M06"));
+        var q = QuestionEditing.Copy(bank.questions.Single(x => x.questionId == "B07"));
         int before = q.correctChoice;
         q.correctChoice = (before + 1) % q.choices.Length;
         var go = new GameObject("Scoring");

@@ -35,6 +35,9 @@ public static class QuestionEditing
             isScam = true,
             choices = multipleChoice ? new[] { "", "", "", "" } : new string[0],
             notes = "Added in the teacher question editor.",
+            createdAt = DateTime.Now.ToString("yyyy-MM-dd"),
+            updatedAt = DateTime.Now.ToString("yyyy-MM-dd"),
+            validation = new QuestionValidation(),   // Pending on both tracks until someone reviews it
         };
         return q;
     }

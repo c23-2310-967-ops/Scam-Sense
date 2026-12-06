@@ -49,8 +49,7 @@ MonoBehaviour:
     kind: 0
     displayName: awareness poster
     prompt: 
-    flavourText: '"STOP - CHECK - VERIFY. Never share a one-time code, not even with
-      IT."'
+    flavourText: '"STOP - CHECK - VERIFY. Think before you click."'
     zone: 
     requires: []
     requiresHint: 
@@ -244,8 +243,8 @@ MonoBehaviour:
     - type: 2
       id: bank_letter
       title: ExampleBank welcome letter
-      body: '"Our only website is <b>examplebank.example</b>. We never send links
-        by text and never ask you to update your details by message."'
+      body: '"Welcome to ExampleBank. Our only website is <b>examplebank.example</b>,
+        and our app is ExampleBank Mobile."'
     hints:
     - 
     - Important letters get filed up high.
@@ -290,24 +289,40 @@ MonoBehaviour:
       label: 
       text: 'Code texted to your phone: <b>{secret:locker_pin}</b>'
   gates:
-  - questionId: CC2
+  - questionId: slot1
     requires:
     - type: 2
-      id: mfa_locker
+      id: shelf_box
     arrival: 1
-    arrivalNote: 'Your phone rings: "Bank Fraud Department".'
-  - questionId: M04
+    arrivalNote: Something new just arrived. Check it.
+  - questionId: slot2
     requires:
     - type: 2
       id: family_photo
     arrival: 1
     arrivalNote: 
-  - questionId: M08
+  - questionId: slot3
     requires:
     - type: 2
-      id: shelf_box
+      id: badge_reader
     arrival: 1
-    arrivalNote: 'Your phone buzzes: a text from "ExampleBank".'
+    arrivalNote: Your phone rings.
+  - questionId: slot4
+    requires:
+    - type: 2
+      id: mfa_locker
+    arrival: 1
+    arrivalNote: 
+  - questionId: slot5
+    requires:
+    - type: 2
+      id: mfa_locker
+    - type: 2
+      id: shelf_box
+    - type: 2
+      id: family_photo
+    arrival: 1
+    arrivalNote: One more case is waiting.
   objectives:
   - id: find_badge
     text: Find your staff badge.
@@ -340,19 +355,7 @@ MonoBehaviour:
     focusElements:
     - shelf_box
     - family_photo
-  citations:
-  - questionId: M08
-    evidenceKey: bank_letter
-    why: ExampleBank's only website is examplebank.example and it never sends links
-      by text. This link is examplebank-ph.example.
-  - questionId: CC2
-    evidenceKey: otp_sms
-    why: 'Real codes come with a warning: no one will ever ask for them. A caller
-      asking for your code is a scammer, whatever name they use.'
-  - questionId: M04
-    evidenceKey: family_photo
-    why: Migs's real number is saved in your phone. Call that number to check before
-      sending money.
+  citations: []
   hints:
     subtleSeconds: 40
     nudgeSeconds: 80

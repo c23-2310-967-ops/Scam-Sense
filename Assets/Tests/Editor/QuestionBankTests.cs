@@ -42,8 +42,25 @@ public class QuestionBankTests
         QuestionBankRepository.UseForTesting((LoadedQuestionBank)null);
     }
 
+    /// <summary>
+    /// Since 2026-12-06 a level draws a few questions per attempt (LevelContentRecord.draw). Tests about the pool itself
+    /// (add / edit / remove / move a question) turn the draw off, so every validated question of the level is asked.
+    /// </summary>
+    static QuestionBankFile NoDraw(QuestionBankFile bank)
+    {
+        foreach (var l in bank.levels) l.draw = new QuestionDraw();
+        return bank;
+    }
+
+    /// <summary>An in-memory verdict for test questions only (never saved): players only get validated questions.</summary>
+    static QuestionValidation Approved() => new QuestionValidation
+    {
+        expert = new ValidationRecord { status = QuestionValidationRules.Approved, reviewer = "Test", document = "in-memory test data" },
+    };
+
     static QuestionRecord NewVerdictQuestion(string id, string levelId) => new QuestionRecord
     {
+        validation = Approved(),
         questionId = id, levelId = levelId, order = 999, isActive = true, category = "Smishing", difficulty = "Easy",
         questionType = "Scam or Legitimate", messageType = "SMS", sender = "+63 900 000 0000",
         message = "Congratulations! You won a phone. Claim it at the link today.", link = "http://prize-claim.example/now",
@@ -100,7 +117,7 @@ public class QuestionBankTests
     public void Resolving_NeverChangesTheLevelAsset()
     {
         var bank = Bank();
-        bank.questions.RemoveAll(q => q.levelId == "level_2" && q.questionId != "E09");
+        bank.questions.RemoveAll(q => q.levelId == "level_2" && q.questionId != "B01");
         string before = JsonUtility.ToJson(Asset("level_2"));
         var r = Play(bank, "level_2");
         Assert.AreEqual(1, r.level.MessageCount);
@@ -111,16 +128,20 @@ public class QuestionBankTests
     // ---------- Migration kept everything ----------
 
     [Test]
-    public void Migration_KeptEveryLegacyQuestion()
+    public void LegacyQuestions_WithoutAValidationRecord_AreRemoved()
     {
         var bank = Bank();
         var legacy = CurriculumQuestionsImporter.Load();
-        foreach (var room in legacy.rooms)
-            foreach (var q in room.questions)
-                AssertSame(q, bank, room.tutorial, Catalog.levels.Single(l => AssetDatabase.GetAssetPath(l) == room.levelAsset).levelId, mayBeInReserve: true);
-        foreach (var q in legacy.reserve) AssertSame(q, bank, false, "");
-        foreach (var id in new[] { "E01", "E04", "E05", "E06" })
-            Assert.AreEqual("", bank.questions.Single(q => q.questionId == id).levelId, id + " is one of the 4 validated reserve questions");
+        // 2026-12-06: the 30 curriculum questions (E01-H10) have no validation record, so they were removed from the bank.
+        // The four old game ids GC1, CC1, CC2 and GC2 stay: they carry the validated wording of B21, B22, B28 and B29.
+        foreach (var q in legacy.rooms.SelectMany(r => r.questions).Concat(legacy.reserve))
+        {
+            var rec = bank.questions.SingleOrDefault(x => x.questionId == q.id);
+            if (rec == null) continue;
+            Assert.IsFalse(string.IsNullOrEmpty(rec.sourceRef) || rec.sourceRef == rec.questionId, q.id + " has no validation record but is still in the bank");
+            StringAssert.StartsWith("B", rec.sourceRef, q.id);
+        }
+        Assert.IsFalse(bank.questions.Any(x => x.questionId == "L01" || x.questionId == "L02"), "L01 and L02 are in no validated set");
     }
 
     /// <param name="mayBeInReserve">Rooms were shortened to 3 questions (2026-11-29): a room question may now sit in the
@@ -138,21 +159,17 @@ public class QuestionBankTests
     }
 
     [Test]
-    public void Migration_KeptTheOldBuilderMessages_Inactive()
+    public void OldBuilderMessages_AreRemoved()
     {
+        // 2026-12-06: the old Level 3-5 builder messages were never validated, so they were removed from the bank.
         var bank = Bank();
-        foreach (var (levelId, fill) in new (string, System.Action<LevelDefinition>)[] { ("level_3", Level3Content.Fill), ("level_4", Level4Content.Fill), ("level_5", Level5Content.Fill) })
+        foreach (var fill in new System.Action<LevelDefinition>[] { Level3Content.Fill, Level4Content.Fill, Level5Content.Fill })
         {
             var temp = ScriptableObject.CreateInstance<LevelDefinition>();
             made.Add(temp);
             fill(temp);
             foreach (var m in temp.messages)
-            {
-                var rec = bank.questions.SingleOrDefault(q => q.questionId == m.id);
-                Assert.IsNotNull(rec, m.id + " from the old " + levelId + " builder is missing");
-                Assert.IsFalse(rec.isActive, m.id + " must stay inactive until reviewed");
-                Assert.AreEqual(JsonUtility.ToJson(m), JsonUtility.ToJson(QuestionMapper.ToMessage(rec, false)), m.id);
-            }
+                Assert.IsFalse(bank.questions.Any(q => q.questionId == m.id), m.id + " was never validated but is still in the bank");
         }
     }
 
@@ -174,7 +191,7 @@ public class QuestionBankTests
     {
         // Counts are relative to the room's current size, so adding content to the bank never breaks this test.
         const string L = "level_4";
-        var bank = Bank();
+        var bank = NoDraw(Bank());
         int before = Play(bank, L).level.MessageCount, n = before + 1;
         bank.questions.Add(NewVerdictQuestion("T01", L));
         var l = Play(bank, L).level;
@@ -190,6 +207,19 @@ public class QuestionBankTests
         StringAssert.Contains($"Answer all {n} questions", l.objectives[0]);
         QuestionBankRepository.UseForTesting(bank);
         Assert.AreEqual(n, LevelContentResolver.QuestionCount(Asset(L)));
+
+        // A question nobody has validated yet stays out of the game.
+        var b2 = NoDraw(Bank());
+        var pending = NewVerdictQuestion("T02", L);
+        pending.validation = new QuestionValidation();
+        b2.questions.Add(pending);
+        Assert.IsFalse(Play(b2, L).level.messages.Any(x => x.id == "T02"), "a Pending question must not be played");
+        // With the draw on, a new validated question joins the pool; the attempt still asks the draw's number.
+        var b3 = Bank();
+        int drawn = Play(b3, L).level.MessageCount;
+        b3.questions.Add(NewVerdictQuestion("T03", L));
+        Assert.AreEqual(drawn, Play(b3, L).level.MessageCount);
+        Assert.IsTrue(LevelContentResolver.PoolQuestions(b3, L).Any(x => x.questionId == "T03"));
     }
 
     LevelDefinition ScriptableObjectCopy(string levelId, out LevelDefinition copy)
@@ -202,15 +232,15 @@ public class QuestionBankTests
     [Test]
     public void EditingAQuestion_ChangesWhatIsShown()
     {
-        var bank = Bank();
-        var q = bank.questions.Single(x => x.questionId == "E09");
+        var bank = NoDraw(Bank());
+        var q = bank.questions.Single(x => x.questionId == "B10");
         q.message = "EDITED: Your laptop has 3 viruses. Call 1-800-555-0100.";
         q.explanation = "EDITED explanation.";
         q.feedback = "EDITED feedback.";
         q.hint = "EDITED hint.";
         // A clue that pointed at the old words must be updated with them (the validator checks this).
         foreach (var c in q.clues.Where(c => c.field == "Body")) c.match = "";
-        var m = Play(bank, "level_2").level.messages.Single(x => x.id == "E09");
+        var m = Play(bank, "level_2").level.messages.Single(x => x.id == "B10");
         Assert.AreEqual(q.message, m.body);
         Assert.AreEqual("EDITED explanation.", m.explanation);
         Assert.AreEqual("EDITED feedback.", m.feedback);
@@ -226,7 +256,7 @@ public class QuestionBankTests
             var scoring = go.AddComponent<ScoringSystem>();
 
             // Choice question: CC2's right answer moves to another choice.
-            var bank = Bank();
+            var bank = NoDraw(Bank());
             var q = bank.questions.Single(x => x.questionId == "CC2");
             int oldRight = q.correctChoice, newRight = (q.correctChoice + 1) % q.choices.Length;
             var before = Play(bank, "level_3").level;
@@ -244,12 +274,13 @@ public class QuestionBankTests
             Assert.IsTrue(r3.isCorrect, "after the edit the new answer is right");
             Assert.Greater(r3.points, r2.points);
 
-            // SCAM / LEGITIMATE question: L01 (a real notice) flipped to a scam.
-            var b2 = Bank();
-            b2.questions.Single(x => x.questionId == "L01").isScam = true;
+            // SCAM / LEGITIMATE question: CC1's answer flipped.
+            var b2 = NoDraw(Bank());
+            var cc1 = b2.questions.Single(x => x.questionId == "CC1");
+            cc1.isScam = !cc1.isScam;
             var l1 = Play(b2, "level_1").level;
             scoring.Configure(l1); scoring.ResetRun();
-            Assert.IsTrue(scoring.TryRecord(l1.messages.Single(m => m.id == "L01"), MessageVerdict.Scam, 5f, out var r4));
+            Assert.IsTrue(scoring.TryRecord(l1.messages.Single(m => m.id == "CC1"), cc1.isScam ? MessageVerdict.Scam : MessageVerdict.Legitimate, 5f, out var r4));
             Assert.IsTrue(r4.isCorrect);
         }
         finally { Object.DestroyImmediate(go); }
@@ -258,42 +289,43 @@ public class QuestionBankTests
     [Test]
     public void DeactivatingAQuestion_StopsItAppearing()
     {
-        var bank = Bank();
+        var bank = NoDraw(Bank());
         int n = Play(bank, "level_3").level.MessageCount - 1;
-        bank.questions.Single(x => x.questionId == "M04").isActive = false;
+        bank.questions.Single(x => x.questionId == "B30").isActive = false;
         var l = Play(bank, "level_3").level;
         Assert.AreEqual(n, l.MessageCount);
-        Assert.IsFalse(l.messages.Any(m => m.id == "M04"));
+        Assert.IsFalse(l.messages.Any(m => m.id == "B30"));
         StringAssert.Contains($"{n} questions", l.briefingText);
     }
 
     [Test]
     public void Questions_CanBeAssignedToDifferentLevels()
     {
-        var bank = Bank();
+        var bank = NoDraw(Bank());
         int l5Before = Play(bank, "level_5").level.MessageCount;
-        bank.questions.Single(x => x.questionId == "M08").levelId = "level_5";   // move a question
-        bank.questions.Single(x => x.questionId == "E04").levelId = "level_2";   // use a reserve question
+        bank.questions.Single(x => x.questionId == "B30").levelId = "level_5";   // move a question
+        bank.questions.Single(x => x.questionId == "B26").levelId = "level_2";   // use a (validated) reserve question
         var l3 = Play(bank, "level_3").level;
         var l5 = Play(bank, "level_5").level;
         var l2 = Play(bank, "level_2").level;
-        Assert.IsFalse(l3.messages.Any(m => m.id == "M08"));
-        Assert.IsTrue(l5.messages.Any(m => m.id == "M08"));
+        Assert.IsFalse(l3.messages.Any(m => m.id == "B30"));
+        Assert.IsTrue(l5.messages.Any(m => m.id == "B30"));
         Assert.AreEqual(l5Before + 1, l5.MessageCount);
-        Assert.IsTrue(l2.messages.Any(m => m.id == "E04"));
+        Assert.IsTrue(l2.messages.Any(m => m.id == "B26"));
         // The play order follows "order" before the per-attempt shuffle.
-        var b2 = Bank();
-        b2.questions.Single(x => x.questionId == "M01").order = -1;
-        Assert.AreEqual("M01", Play(b2, "level_2").level.messages[0].id);
+        var b2 = NoDraw(Bank());
+        b2.questions.Single(x => x.questionId == "B04").order = -1;
+        Assert.AreEqual("B04", Play(b2, "level_2").level.messages[0].id);
     }
 
     [Test]
     public void TutorialSettings_ComeFromTheBank()
     {
         var bank = Bank();
-        bank.levels.Single(l => l.levelId == "level_1").firstQuestion = "E02";
-        Assert.AreEqual("E02", Play(bank, "level_1").level.tutorialFirstQuestion);
-        bank.questions.Single(x => x.questionId == "E02").isActive = false;
+        bank.levels.Single(l => l.levelId == "level_1").firstQuestion = "CC1";
+        Assert.AreEqual("CC1", Play(bank, "level_1").level.tutorialFirstQuestion);
+        Assert.AreEqual("CC1", Play(bank, "level_1").level.messages[0].id, "the guided question is always drawn, first");
+        bank.questions.Single(x => x.questionId == "CC1").isActive = false;
         Assert.AreEqual("", Play(bank, "level_1").level.tutorialFirstQuestion, "a guided question that isn't playable is dropped, not crashed on");
     }
 
@@ -347,17 +379,17 @@ public class QuestionBankTests
     [Test]
     public void AnInvalidQuestion_IsLeftOut_AndTheRestPlays()
     {
-        var bank = Bank();
+        var bank = NoDraw(Bank());
         bank.questions.Add(NewVerdictQuestion("T01", "level_3"));   // so one good question remains after breaking three
         int n = Play(bank, "level_3").level.MessageCount - 3;
         bank.questions.Single(x => x.questionId == "CC2").correctChoice = 9;
-        bank.questions.Single(x => x.questionId == "M08").messageType = "Carrier pigeon";
-        bank.questions.Single(x => x.questionId == "M04").explanation = "";
+        bank.questions.Single(x => x.questionId == "B30").messageType = "Carrier pigeon";
+        bank.questions.Single(x => x.questionId == "B25").explanation = "";
         var r = Play(bank, "level_3");
         Assert.AreEqual(n, r.level.MessageCount);
         Assert.IsTrue(r.issues.Any(i => i.IsError && i.where == "CC2" && i.message.Contains("correctChoice")));
-        Assert.IsTrue(r.issues.Any(i => i.IsError && i.where == "M08" && i.message.Contains("messageType")));
-        Assert.IsTrue(r.issues.Any(i => i.IsError && i.where == "M04" && i.message.Contains("explanation")));
+        Assert.IsTrue(r.issues.Any(i => i.IsError && i.where == "B30" && i.message.Contains("messageType")));
+        Assert.IsTrue(r.issues.Any(i => i.IsError && i.where == "B25" && i.message.Contains("explanation")));
     }
 
     [Test]
@@ -409,10 +441,15 @@ public class QuestionBankTests
     public void MissingFields_UseSafeDefaults()
     {
         // A hand-written question with only the basics: active by default, verdict question, default trigger.
-        string json = "{\"schemaVersion\":2,\"levels\":[{\"levelId\":\"level_2\",\"intro\":\"x\"}],\"questions\":[" +
+        // Missing validation = Pending on both tracks, so it is not played until someone approves it.
+        string Json(string validation) => "{\"schemaVersion\":2,\"levels\":[{\"levelId\":\"level_2\",\"intro\":\"x\"}],\"questions\":[" +
                       "{\"questionId\":\"T02\",\"levelId\":\"level_2\",\"messageType\":\"Email\",\"sender\":\"a@b.example\",\"subject\":\"Hi\"," +
-                      "\"message\":\"Hello\",\"isScam\":false,\"explanation\":\"A normal note.\"}]}";
-        var bank = QuestionBankRepository.Parse(json, ContentSource.LocalOverride);
+                      "\"message\":\"Hello\",\"isScam\":false,\"explanation\":\"A normal note.\"" + validation + "}]}";
+        var unreviewed = QuestionBankRepository.Parse(Json(""), ContentSource.LocalOverride);
+        Assert.AreEqual(QuestionValidationRules.Pending, QuestionValidationRules.TeacherStatus(unreviewed.data.questions[0]));
+        Assert.AreEqual(QuestionValidationRules.Pending, QuestionValidationRules.ExpertStatus(unreviewed.data.questions[0]));
+        Assert.AreEqual(ContentSource.LevelAsset, Play(unreviewed, Asset("level_2")).source, "nothing validated: the built-in questions play");
+        var bank = QuestionBankRepository.Parse(Json(",\"validation\":{\"teacher\":{\"status\":\"Approved\",\"reviewer\":\"T\"}}"), ContentSource.LocalOverride);
         Assert.IsTrue(bank.Usable, string.Join("\n", bank.issues));
         var l = Play(bank, Asset("level_2")).level;
         Assert.AreEqual(1, l.MessageCount);
@@ -438,11 +475,14 @@ public class QuestionBankTests
         q = NewVerdictQuestion("bad id!", "level_2");
         Assert.IsFalse(QuestionBankValidator.IsPlayable(q), "bad id");
         var bank = Bank();
-        bank.questions.Add(NewVerdictQuestion("E02", "level_2"));
+        bank.questions.Add(NewVerdictQuestion("CC1", "level_2"));
         Assert.IsTrue(QuestionBankValidator.Validate(bank).Any(i => i.IsError && i.message.Contains("used twice")), "duplicate ids");
         var b3 = Bank();
-        b3.questions.Single(x => x.questionId == "E02").hint = "This is a SCAM.";
-        Assert.IsTrue(QuestionBankValidator.Validate(b3).Any(i => i.where == "E02" && i.message.Contains("hint")), "a hint giving the answer away");
+        b3.questions.Single(x => x.questionId == "CC1").hint = "This is a SCAM.";
+        Assert.IsTrue(QuestionBankValidator.Validate(b3).Any(i => i.where == "CC1" && i.message.Contains("hint")), "a hint giving the answer away");
+        var b4 = Bank();
+        b4.questions.Single(x => x.questionId == "CC1").validation.teacher.status = "Maybe";
+        Assert.IsTrue(QuestionBankValidator.Validate(b4).Any(i => i.where == "CC1" && i.message.Contains("status")), "an unknown validation status");
     }
 
     // ---------- No gameplay-script edits ----------
@@ -450,9 +490,9 @@ public class QuestionBankTests
     [Test]
     public void GameManager_PlaysTheBankContent()
     {
-        var bank = Bank();
-        bank.questions.Single(x => x.questionId == "M01").message = "Changed only in the data.";
-        bank.questions.Single(x => x.questionId == "M01").clues.ForEach(c => { if (c.field == "Body") c.match = ""; });
+        var bank = NoDraw(Bank());
+        bank.questions.Single(x => x.questionId == "B10").message = "Changed only in the data.";
+        bank.questions.Single(x => x.questionId == "B10").clues.ForEach(c => { if (c.field == "Body") c.match = ""; });
         QuestionBankRepository.UseForTesting(bank);
         var go = new GameObject("GM");
         try
@@ -462,7 +502,7 @@ public class QuestionBankTests
             so.FindProperty("level").objectReferenceValue = Asset("level_2");
             so.ApplyModifiedPropertiesWithoutUndo();
             made.Add(gm.Level);
-            Assert.AreEqual("Changed only in the data.", gm.Level.messages.Single(m => m.id == "M01").body);
+            Assert.AreEqual("Changed only in the data.", gm.Level.messages.Single(m => m.id == "B10").body);
             Assert.AreEqual(ContentSource.LocalOverride, gm.Content.source);
         }
         finally { Object.DestroyImmediate(go); }

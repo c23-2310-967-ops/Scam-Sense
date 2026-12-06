@@ -20,106 +20,78 @@ MonoBehaviour:
     to do after a scam, and a message that is real.
   previewImage: {fileID: 21300000, guid: 505a3627d9fec30428c0950dace725d0, type: 3}
   briefingTitle: 'LEVEL 2: THE INVESTIGATION'
-  briefingText: 'In this room: a fake virus pop-up, a fake GCash verification text,
-    and a real password-reset email.
+  briefingText: 'In this room: passwords, accounts and messages at the office.
 
-    <b>3 questions</b> to solve.'
+    <b>4
+    questions</b> to solve.'
   caseNotes: []
   objectives:
-  - Answer all 3 questions.
-  - Score 225+ to unlock the next room.
+  - Answer all 4 questions.
+  - Score 345+ to unlock the next room.
   messages:
-  - id: E09
-    channel: 2
-    sender: Unknown web page
+  - id: B01
+    channel: 5
+    sender: Case Review
     senderDetail: 
-    subject: SYSTEM SECURITY ALERT
-    body: Your computer is INFECTED and LOCKED. Call Certified Support at 1-800-555-0199
-      now. DO NOT restart your computer.
+    subject: 
+    body: Mika gets a call from someone who says he is from the school registrar.
+      He sounds friendly and says Mika's enrollment will be cancelled unless she
+      tells him her student portal password. <b>What kind of attack is this?</b>
     link: 
     correctVerdict: 0
-    scenarioContext: While browsing, a full-screen red page appeared and started
-      beeping.
-    explanation: This is a <b>tech-support scam</b>. Real warnings come from your
-      computer's own security app, not from a web page with a phone number. The "support"
-      person will ask for money or control of your PC. Close the tab. If it's stuck,
-      close the browser with Task Manager.
-    trigger: 2
+    scenarioContext: 
+    explanation: Social engineering uses human interaction to influence someone into
+      breaking a security rule and giving away confidential information. NIST notes
+      that phone calls are the most basic form. No real registrar asks for your password.
+    trigger: 0
     readingSeconds: 0
     stationId: 
     requestedAction: 
     linkNote: 
     clues: []
     inspectables:
-    - id: sender
-      field: 0
-      match: 
-      label: The page
-      finding: A page you didn't ask for, from a site you don't know.
-      linkAddress: 
-      clueId: 
-      part: 
-    - id: alert
-      field: 2
-      match: 
-      label: The alert
-      finding: Big red alerts are designed to cause panic.
-      linkAddress: 
-      clueId: 
-      part: 
-    - id: locked
+    - id: c1
       field: 3
-      match: INFECTED and LOCKED
-      label: The claim
-      finding: A web page can't scan your computer. It's only a page made to scare
-        you.
+      match: enrollment will be cancelled
+      label: Threat
+      finding: A threat to make Mika act without thinking.
       linkAddress: 
-      clueId: fake
+      clueId: c1
       part: 
-    - id: call
+    - id: c2
       field: 3
-      match: Call Certified Support at 1-800-555-0199
-      label: What it wants
-      finding: Real security warnings never ask you to call a number. This is a tech-support
-        scam.
+      match: tells him her student portal password
+      label: Request
+      finding: A real registrar never needs your password.
       linkAddress: 
-      clueId: call
-      part: 
-    - id: restart
-      field: 3
-      match: DO NOT restart your computer
-      label: The instruction
-      finding: It keeps you on the scary page. Closing the browser usually ends it.
-      linkAddress: 
-      clueId: pressure
+      clueId: c2
       part: 
     evidence:
-    - id: fake
-      title: Fake infection claim
-      whyItMatters: Web pages can't see what's on your computer.
+    - id: c1
+      title: Threat
+      whyItMatters: A threat to make Mika act without thinking.
       supportsVerdict: 1
-    - id: call
-      title: Asks you to call 'support'
-      whyItMatters: Real warnings don't come with a phone number.
-      supportsVerdict: 1
-    - id: pressure
-      title: Keeps you from closing it
-      whyItMatters: Pressure is the scam's main tool.
+    - id: c2
+      title: Request
+      whyItMatters: A real registrar never needs your password.
       supportsVerdict: 1
     consequence:
-      kind: 0
+      kind: 4
       alertTitle: 
       alertBody: 
       overlookedClue: 
       followUp: 1
       recheckDetails: []
-    choices: []
-    correctChoice: 0
-    feedback: Scam! Real alerts come from your <b>computer's settings</b>, never
-      from a web page that tells you to call.
-    curriculumRef: "Computer Security (BIT1225) \u2014 Operating System Security
-      (\"patch management, and security configuration\")"
-    hint: 'Where do real security warnings come from: a web page, or your own computer?'
+    choices:
+    - A computer virus
+    - Social engineering
+    - Ransomware
+    - A normal school process
+    correctChoice: 1
+    feedback: Social engineering! The caller used pressure and a fake identity, not
+      computer code, to get the password.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.1.1 Fraud and Theft (pp. 21-22)
+    hint: Is the caller using computer code, or using people?
     activity:
       kind: 0
       title: 
@@ -127,113 +99,80 @@ MonoBehaviour:
       items: []
       minClues: 1
       outcomes: []
-  - id: M01
-    channel: 1
-    sender: NovaCloud
-    senderDetail: no-reply@novacloud.example
-    subject: Password reset request
-    body: We received a request to reset your password. This link expires in 15 minutes.
-      If you didn't request this, you can ignore this email.
-    link: "https://novacloud.example/reset?t=8f3k\u2026"
-    correctVerdict: 1
-    scenarioContext: 'One minute before this email arrived, you clicked "Forgot password"
-      on NovaCloud yourself. Trusted domain (case files): novacloud.example'
-    explanation: You asked for this reset yourself a minute ago. The address matches
-      the trusted one exactly, and it doesn't ask for your password. It even says
-      you can ignore it if you didn't ask. Not every message is a scam!
-    trigger: 2
-    readingSeconds: 0
-    stationId: 
-    requestedAction: 
-    linkNote: 
-    clues: []
-    inspectables:
-    - id: domain
-      field: 1
-      match: 
-      label: Sender address
-      finding: no-reply@novacloud.example matches the trusted domain in your case
-        files.
-      linkAddress: 
-      clueId: domain
-      part: 
-    - id: expires
-      field: 3
-      match: This link expires in 15 minutes.
-      label: Expiry
-      finding: Short expiry times are normal for reset links - it's a security feature,
-        not pressure.
-      linkAddress: 
-      clueId: 
-      part: 
-    - id: ignore
-      field: 3
-      match: If you didn't request this, you can ignore this email.
-      label: No pressure
-      finding: It lets you ignore it if you didn't ask. A scam would push you to
-        act.
-      linkAddress: 
-      clueId: nopressure
-      part: 
-    - id: link
-      field: 4
-      match: 
-      label: Reset link
-      finding: It goes to novacloud.example, the trusted domain - and you asked for
-        this reset a minute ago.
-      linkAddress: "https://novacloud.example/reset?t=8f3k\u2026"
-      clueId: link
-      part: 
-    evidence:
-    - id: domain
-      title: Trusted sender domain
-      whyItMatters: Matches novacloud.example in your case files.
-      supportsVerdict: 1
-    - id: link
-      title: Link to the real domain
-      whyItMatters: And you requested the reset yourself.
-      supportsVerdict: 1
-    - id: nopressure
-      title: No pressure
-      whyItMatters: You can safely ignore it if you didn't ask.
-      supportsVerdict: 1
-    consequence:
-      kind: 0
-      alertTitle: 
-      alertBody: 
-      overlookedClue: 
-      followUp: 1
-      recheckDetails: []
-    choices: []
-    correctChoice: 0
-    feedback: Legitimate! You asked for it, the address matches, and it doesn't ask
-      for your password.
-    curriculumRef: "Information Assurance in Security 1 (BIT1101) \u2014 Weeks 7\u20138:
-      Principles of Information Assurance (authentication)"
-    hint: Read the case note. Did you ask for this, and does the address match the
-      trusted one?
-    activity:
-      kind: 0
-      title: 
-      instruction: 
-      items: []
-      minClues: 1
-      outcomes: []
-  - id: GC1
-    channel: 0
-    sender: +63 966 214 7730
-    senderDetail: Not in your contacts
+  - id: B03
+    channel: 5
+    sender: Case Review
+    senderDetail: 
     subject: 
-    body: 'GCash: Your account is TEMPORARILY RESTRICTED due to incomplete verification.
-      Verify within 24 hours to avoid permanent deactivation:'
-    link: gcash-verify-account.example/kyc
+    body: You are creating a password for your new school email. <b>Which password
+      is the strongest?</b>
+    link: 
     correctVerdict: 0
-    scenarioContext: You use GCash every week. You finished its ID verification in
-      the app last year.
-    explanation: GCash doesn't send links by text to "verify" your account. A random
-      mobile number, a 24-hour threat and a look-alike link (<b>gcash-verify-account.example</b>)
-      are the signs. Open the GCash app yourself to check, and never type your MPIN
-      or OTP on a web page.
+    scenarioContext: 
+    explanation: A strong password is at least 12 characters long, has upper- and
+      lower-case letters, a number and a special character, and has no names or dictionary
+      words. Only option C meets all of these. The others use a name, a common word
+      or a keyboard pattern.
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: new school email
+      label: Account
+      finding: A school email unlocks other accounts, so it needs a strong password.
+      linkAddress: 
+      clueId: c1
+      part: 
+    evidence:
+    - id: c1
+      title: Account
+      whyItMatters: A school email unlocks other accounts, so it needs a strong password.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - juan2006
+    - Password123
+    - Bk7#qLm9!vRt2
+    - qwertyuiop
+    correctChoice: 2
+    feedback: Strong choice! 12+ characters, mixed letters, numbers and symbols,
+      and no names or common words.
+    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 5 User Authentication,
+      sub-control 5.2 (pp. 26-28); Ch. 10, sub-control 10.6 (pp. 43-47)
+    hint: Which one is long, mixed and impossible to guess from your life?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B10
+    channel: 4
+    sender: Carlo Reyes
+    senderDetail: account created 2 days ago, same profile photo as your classmate
+      Carlo
+    subject: 
+    body: 'Uy! Here are our photos from the field trip. Log in with your Facebook
+      to view:'
+    link: fb-photos-share.example/album
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: NIST explains that criminals create fake, unverified social media
+      accounts to impersonate trusted people and send malicious links. A brand-new
+      account copying a friend's photo, plus a link asking you to log in again, are
+      strong signs of impersonation.
     trigger: 3
     readingSeconds: 0
     stationId: 
@@ -241,51 +180,42 @@ MonoBehaviour:
     linkNote: 
     clues: []
     inspectables:
-    - id: sender
-      field: 0
-      match: 
-      label: Sender
-      finding: A random mobile number, not GCash's official sender name.
+    - id: c1
+      field: 1
+      match: account created 2 days ago
+      label: Account age
+      finding: A brand-new account with your classmate's photo.
       linkAddress: 
-      clueId: sender
+      clueId: c1
       part: 
-    - id: deadline
+    - id: c2
       field: 3
-      match: within 24 hours
-      label: Deadline
-      finding: A short deadline pushes you to act before you check.
+      match: Log in with your Facebook to view
+      label: Request
+      finding: Photos don't need your Facebook password.
       linkAddress: 
-      clueId: urgent
+      clueId: c2
       part: 
-    - id: threat
-      field: 3
-      match: permanent deactivation
-      label: Threat
-      finding: Fear of losing your account is the hook.
-      linkAddress: 
-      clueId: urgent
-      part: 
-    - id: link
+    - id: c3
       field: 4
       match: 
       label: Link
-      finding: gcash-verify-account.example is not GCash. Real checks happen inside
-        the app.
-      linkAddress: gcash-verify-account.example/kyc
-      clueId: domain
+      finding: This is not Facebook.
+      linkAddress: fb-photos-share.example/album
+      clueId: c3
       part: 
     evidence:
-    - id: sender
-      title: Unknown sender
-      whyItMatters: Real GCash texts come from GCash's official sender.
+    - id: c1
+      title: Account age
+      whyItMatters: A brand-new account with your classmate's photo.
       supportsVerdict: 1
-    - id: urgent
-      title: Threat and deadline
-      whyItMatters: Pressure stops you from checking.
+    - id: c2
+      title: Request
+      whyItMatters: Photos don't need your Facebook password.
       supportsVerdict: 1
-    - id: domain
-      title: Look-alike link
-      whyItMatters: Verify only inside the official app.
+    - id: c3
+      title: Link
+      whyItMatters: This is not Facebook.
       supportsVerdict: 1
     consequence:
       kind: 0
@@ -296,11 +226,90 @@ MonoBehaviour:
       recheckDetails: []
     choices: []
     correctChoice: 0
-    feedback: Scam! A random number + a deadline + a link = a fake GCash text. <b>Check
-      inside the app.</b>
-    curriculumRef: "Cyber Forensics (BIT2226) \u2014 Mobile Device Forensics"
-    hint: Who sent it, how fast does it want you to act, and where does the link
-      go?
+    feedback: Scam! A two-day-old copy of your friend's account is asking you to
+      log in. Message the real Carlo another way to check.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.1.1 Fraud and Theft, Social Media
+      (pp. 21-22)
+    hint: How old is the account? What does the link ask you to do?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B02
+    channel: 1
+    sender: security@pinoybank-alerts.example
+    senderDetail: 
+    subject: Account Verification Required
+    body: '"Dear Customer, we detected unusual activity. Reply to this email with
+      your username and password within 24 hours to keep your account active."'
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: The handbook states that no organisation, such as a bank or public
+      authority, will ever ask you to send your credentials by email. The generic
+      greeting "Dear Customer" and the address that is not the bank's real domain
+      are also listed warning signs.
+    trigger: 2
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 0
+      match: pinoybank-alerts.example
+      label: Sender domain
+      finding: Not the bank's own domain.
+      linkAddress: 
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: Reply to this email with your username and password
+      label: Request
+      finding: Banks never ask for passwords by email.
+      linkAddress: 
+      clueId: c2
+      part: 
+    - id: c3
+      field: 3
+      match: within 24 hours
+      label: Deadline
+      finding: A deadline to stop you from checking.
+      linkAddress: 
+      clueId: c3
+      part: 
+    evidence:
+    - id: c1
+      title: Sender domain
+      whyItMatters: Not the bank's own domain.
+      supportsVerdict: 1
+    - id: c2
+      title: Request
+      whyItMatters: Banks never ask for passwords by email.
+      supportsVerdict: 1
+    - id: c3
+      title: Deadline
+      whyItMatters: A deadline to stop you from checking.
+      supportsVerdict: 1
+    consequence:
+      kind: 0
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices: []
+    correctChoice: 0
+    feedback: Scam! Banks never ask for your password by email. A generic greeting
+      and a strange sender are extra red flags.
+    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 10 Teleworking, sub-control
+      10.13 (pp. 43-47); Ch. 12, Figure 10 (pp. 51-52)
+    hint: Would a real bank ask you to send your password in a reply?
     activity:
       kind: 0
       title: 
@@ -428,7 +437,7 @@ MonoBehaviour:
     body: No extra records are needed in this room. Everything you need is in each
       question.
   - title: How This Room Works
-    body: '1. 3 questions arrive one at a time, in a new order each attempt.
+    body: '1. 4 questions arrive one at a time, in a new order each attempt.
 
 
       2.
@@ -444,7 +453,7 @@ MonoBehaviour:
 
 
       Goal:
-      score 225+ to unlock the next room.'
+      score 345+ to unlock the next room.'
   firstMessageDelay: 8
   delayBetweenMessages: {x: 10, y: 20}
   minimumActivityDelay: 4
@@ -464,16 +473,16 @@ MonoBehaviour:
     overtimePenaltyPerStep: 0
     maxTimePenalty: 0
     minCorrectPoints: 120
-  oneStarScore: 90
-  twoStarScore: 225
-  threeStarScore: 450
-  minScoreToUnlockNext: 225
+  oneStarScore: 210
+  twoStarScore: 345
+  threeStarScore: 600
+  minScoreToUnlockNext: 345
   nextLevelId: level_3
   nextSceneName: Room3_DigitalTrap
   lessons:
-  - Know where real security alerts come from.
-  - 'Real messages exist too: check the facts before calling something a scam.'
-  - Spot fake e-wallet texts that use threats and look-alike links.
+  - Use strong, separate passwords and a normal account for daily work.
+  - Check where a link really goes before you click it.
+  - Anyone who asks for your password is not who they say they are.
   learningSummary: 
   performanceHigh: Excellent investigation! You identified the key warning signs
     and made efficient decisions.

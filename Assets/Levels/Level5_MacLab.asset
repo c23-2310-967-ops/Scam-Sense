@@ -20,231 +20,29 @@ MonoBehaviour:
     forms, ransomware, fake QR codes and the right way to report.
   previewImage: {fileID: 21300000, guid: ec2bc026c46543c4788ea2715af04007, type: 3}
   briefingTitle: 'LEVEL 5: THE COMPROMISED CAMPUS NETWORK'
-  briefingText: 'In this room: an identity-theft scholarship form, a fake canteen
-    QR code, and what to do when GCash money is stolen.
+  briefingText: 'In this room: the hardest cases. Targeted scams, stolen access and
+    incident response.
 
-    <b>3 questions</b> to
-    solve.'
+    <b>7 questions</b> to solve.'
   caseNotes: []
   objectives:
-  - Answer all 3 questions.
-  - Score 435+ to finish the investigation.
+  - Answer all 7 questions.
+  - Score 1110+ to finish the investigation.
   messages:
-  - id: H07
-    channel: 2
-    sender: Scholarship Grant 2027 form
-    senderDetail: 
-    subject: Scholarship Grant 2027
-    body: 'Please provide: full name, student number, birthdate, mother''s maiden
-      name, front and back of your ID, a selfie holding your ID, and your PayLite
-      MPIN "for fast release of funds".
-
-
-      There is no privacy notice. The only
-      contact is a mobile number.'
-    link: 
-    correctVerdict: 0
-    scenarioContext: A "Scholarship Grant 2027" form is shared in a student group.
-      It uses the school logo.
-    explanation: Real scholarships may ask for an ID, which makes this tricky. But
-      <b>no one needs your MPIN to send you money</b>, and an ID plus a selfie holding
-      it is all a scammer needs to open accounts as you. There is no privacy notice
-      and only a mobile number, so check with the scholarship office directly.
-    trigger: 2
-    readingSeconds: 0
-    stationId: 
-    requestedAction: 
-    linkNote: 
-    clues: []
-    inspectables:
-    - id: sender
-      field: 0
-      match: 
-      label: The form
-      finding: Shared in a student group and using the school logo. Logos are easy
-        to copy.
-      linkAddress: 
-      clueId: 
-      part: 
-    - id: maiden
-      field: 3
-      match: mother's maiden name
-      label: It asks for
-      finding: A classic security-question answer, used to reset accounts.
-      linkAddress: 
-      clueId: secq
-      part: 
-    - id: selfie
-      field: 3
-      match: a selfie holding your ID
-      label: It asks for
-      finding: ID photos plus a selfie let someone open accounts as you.
-      linkAddress: 
-      clueId: idtheft
-      part: 
-    - id: mpin
-      field: 3
-      match: your PayLite MPIN
-      label: It asks for
-      finding: Your MPIN is like your e-wallet password. Nobody legitimate asks for
-        it.
-      linkAddress: 
-      clueId: mpin
-      part: 
-    - id: notice
-      field: 3
-      match: There is no privacy notice.
-      label: Privacy notice
-      finding: No notice means no explanation of why the data is collected or what
-        happens to it.
-      linkAddress: 
-      clueId: notice
-      part: 
-    - id: contact
-      field: 3
-      match: The only contact is a mobile number.
-      label: Contact
-      finding: No office, no official address - nobody accountable.
-      linkAddress: 
-      clueId: notice
-      part: 
-    evidence:
-    - id: mpin
-      title: Asks for your MPIN
-      whyItMatters: Never share it with anyone.
-      supportsVerdict: 1
-    - id: idtheft
-      title: ID plus selfie
-      whyItMatters: Everything needed to pretend to be you.
-      supportsVerdict: 1
-    - id: secq
-      title: Security-question answer
-      whyItMatters: Used to take over accounts.
-      supportsVerdict: 1
-    - id: notice
-      title: No privacy notice, no real contact
-      whyItMatters: Nobody is accountable for your data.
-      supportsVerdict: 1
-    consequence:
-      kind: 0
-      alertTitle: 
-      alertBody: 
-      overlookedClue: 
-      followUp: 1
-      recheckDetails: []
-    choices: []
-    correctChoice: 0
-    feedback: Scam! <b>No one needs your MPIN to pay you.</b> With your ID, selfie
-      and MPIN, they can become you.
-    curriculumRef: "Social and Professional Issues (BIT2105) \u2014 Week 15: Data
-      Privacy Act (RA 10173)"
-    hint: Look at the PIN request. Does anyone need that to send you money?
-    activity:
-      kind: 0
-      title: 
-      instruction: 
-      items: []
-      minClues: 1
-      outcomes: []
-  - id: H09
-    channel: 2
-    sender: Page opened by the canteen QR code
-    senderDetail: 
-    subject: Scan to pay with PayLite
-    body: Enter your mobile number and MPIN to pay.
-    link: paylite-merchant-pay.example/canteen
-    correctVerdict: 0
-    scenarioContext: The canteen's "Scan to pay with PayLite" poster looks normal,
-      but up close the QR code is a sticker placed on top of the printed one.
-    explanation: This is <b>QR code phishing</b>. The sticker over the real code
-      is the clue you can see. A real payment QR opens <b>inside your e-wallet app</b>
-      and shows the shop's name. It never asks for your MPIN on a web page. Tell
-      the canteen staff too.
-    trigger: 2
-    readingSeconds: 0
-    stationId: 
-    requestedAction: 
-    linkNote: 
-    clues: []
-    inspectables:
-    - id: sticker
-      field: 0
-      match: 
-      label: How you got here
-      finding: The QR code was a sticker placed on top of the printed one (case notes).
-        Someone swapped it.
-      linkAddress: 
-      clueId: sticker
-      part: 
-    - id: mpin
-      field: 3
-      match: MPIN
-      label: It asks for
-      finding: A web page asking for your MPIN is a phishing page. Enter it only
-        inside the official app.
-      linkAddress: 
-      clueId: mpin
-      part: 
-    - id: link
-      field: 4
-      match: 
-      label: Address
-      finding: paylite-merchant-pay.example is a separate domain, not the official
-        app.
-      linkAddress: paylite-merchant-pay.example/canteen
-      clueId: domain
-      part: 
-    evidence:
-    - id: sticker
-      title: QR sticker over the real one
-      whyItMatters: Tampered QR codes send you to fake pages.
-      supportsVerdict: 1
-    - id: mpin
-      title: Asks for your MPIN on a web page
-      whyItMatters: Your MPIN belongs only in the app.
-      supportsVerdict: 1
-    - id: domain
-      title: Unofficial domain
-      whyItMatters: Not PayLite's own app or site.
-      supportsVerdict: 1
-    consequence:
-      kind: 0
-      alertTitle: 
-      alertBody: 
-      overlookedClue: 
-      followUp: 1
-      recheckDetails: []
-    choices: []
-    correctChoice: 0
-    feedback: Scam! A sticker, a web page and an MPIN request. Real payments happen
-      <b>inside the app</b>.
-    curriculumRef: "Information Assurance in Security 1 (BIT1101) \u2014 Week 17:
-      Real-World Applications and Case Studies"
-    hint: Look closely at the QR code itself, and think about where a real payment
-      happens.
-    activity:
-      kind: 0
-      title: 
-      instruction: 
-      items: []
-      minClues: 1
-      outcomes: []
-  - id: GC3
+  - id: B09
     channel: 5
     sender: Case Review
     senderDetail: 
-    subject: What Should You Do?
-    body: "You open GCash and see <b>\u20B14,800 sent to a number you don't know</b>,
-      one hour ago. You didn't send it. Earlier today you typed your MPIN on a \"GCash
-      rewards\" page you found on social media. <b>What should you do first?</b>"
+    subject: 
+    body: 'A viral post says: "Find your K-drama name! Comment your birth month,
+      your first pet''s name and your mother''s maiden name." <b>Why is joining this
+      risky?</b>'
     link: 
     correctVerdict: 0
     scenarioContext: 
-    explanation: 'Act fast through official channels: report the unauthorised transfer
-      in the <b>GCash app''s Help Center</b> (or the official hotline) so they can
-      try to stop the money, and change your MPIN because it was stolen. Keep screenshots
-      as evidence and report to the police or NBI cybercrime units. Messaging the
-      scammer or waiting only wastes time.'
+    explanation: NIST warns that personal information people share voluntarily on
+      social media can be used for social engineering or to bypass common authentication
+      measures. Pet names and maiden names are common security-question answers.
     trigger: 0
     readingSeconds: 0
     stationId: 
@@ -252,38 +50,18 @@ MonoBehaviour:
     linkNote: 
     clues: []
     inspectables:
-    - id: mpin
+    - id: c1
       field: 3
-      match: typed your MPIN
-      label: What leaked
-      finding: Your MPIN was typed on a fake page, so someone else can use your account.
+      match: your first pet's name and your mother's maiden name
+      label: What it asks
+      finding: Common answers to account security questions.
       linkAddress: 
-      clueId: mpin
-      part: 
-    - id: unknown
-      field: 3
-      match: sent to a number you don't know
-      label: The transfer
-      finding: An unauthorised transfer needs reporting to GCash straight away.
-      linkAddress: 
-      clueId: report
-      part: 
-    - id: rewards
-      field: 3
-      match: '"GCash rewards" page'
-      label: How it happened
-      finding: Fake promo pages on social media collect MPINs.
-      linkAddress: 
-      clueId: mpin
+      clueId: c1
       part: 
     evidence:
-    - id: mpin
-      title: Your MPIN was stolen
-      whyItMatters: Change it right away.
-      supportsVerdict: 1
-    - id: report
-      title: Report through official channels
-      whyItMatters: Only GCash can try to stop the money.
+    - id: c1
+      title: What it asks
+      whyItMatters: Common answers to account security questions.
       supportsVerdict: 1
     consequence:
       kind: 4
@@ -293,16 +71,439 @@ MonoBehaviour:
       followUp: 1
       recheckDetails: []
     choices:
-    - Report it right away through the GCash app's Help Center and change your MPIN
-    - Post the unknown number on Facebook to warn others
-    - Text the unknown number and ask for your money back
-    - Wait a day to see if the money comes back
+    - It is not risky; it is only a game
+    - These answers are often used as security questions, so attackers can use them
+      to get into your accounts
+    - It will make your phone slow
+    - Only the post's owner can see your comment
+    correctChoice: 1
+    feedback: Exactly! Those 'fun' answers are the same ones used to reset your passwords.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.2.3 Impacts to Personal Privacy
+      of Information Sharing (p. 25)
+    hint: Where else are a pet's name and a mother's maiden name used?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B27
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: You just got your first credit card and want to post about it. <b>Which
+      is the safest choice?</b>
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: The handbook advises paying special attention to what you post on
+      social networks. NIST warns that personal information people share voluntarily
+      can be used for social engineering or to get past security checks. Card details
+      in a photo are enough for online purchases.
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: want to post about it
+      label: Posting
+      finding: Anything you post can be copied by strangers.
+      linkAddress: 
+      clueId: c1
+      part: 
+    evidence:
+    - id: c1
+      title: Posting
+      whyItMatters: Anything you post can be copied by strangers.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - Post a photo of the front and back of the card
+    - Post a photo of the front showing the full number and expiry date
+    - Do not post the card, or cover the number, name, expiry date and CVV completely
+    - Post a screenshot of the OTP you received when you activated it
+    correctChoice: 2
+    feedback: Safe choice! A card photo can be used to shop online. Keep it off social
+      media.
+    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 10 Teleworking, sub-control
+      10.12 (pp. 43-47); NIST SP 800-12 Rev. 1, Sec. 4.2.3 Impacts to Personal Privacy
+      of Information Sharing (p. 25)
+    hint: Which details on a card let someone use it online?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B37
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: A caller says he is from an online shop's refund team. To send your PHP
+      1,200 refund to your GCash, he asks you to install "QuickHelp Remote" from
+      a link he texts you, and then to open your GCash app "so he can guide you".
+      <b>What is the main danger?</b>
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: 'This is social engineering: the caller uses a refund to make you
+      act against your own security. The handbook notes that malware spreads through
+      careless behaviour such as installing software from links. A screen-sharing
+      or remote-control app gives the caller a view of every OTP and lets him move
+      your money himself. Real refunds never require you to install an app or open
+      your wallet for someone.'
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: install "QuickHelp Remote"
+      label: The app
+      finding: Remote-access apps let someone else see and control your screen.
+      linkAddress: 
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: open your GCash app
+      label: Next step
+      finding: He wants your e-wallet open while he watches.
+      linkAddress: 
+      clueId: c2
+      part: 
+    evidence:
+    - id: c1
+      title: The app
+      whyItMatters: Remote-access apps let someone else see and control your screen.
+      supportsVerdict: 1
+    - id: c2
+      title: Next step
+      whyItMatters: He wants your e-wallet open while he watches.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - The app may use a lot of mobile data
+    - The app lets the caller see and control your screen, including your OTPs and
+      your e-wallet
+    - The refund may take longer to arrive
+    - There is no danger, because he is helping you
+    correctChoice: 1
+    feedback: Danger! A remote app hands over your screen, OTPs and wallet. Hang
+      up.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.1.1 Fraud and Theft, Social Engineering
+      (pp. 21-22); Cybersecurity Handbook (Greece NCSA), Ch. 7 Malware Protection
+      (pp. 34-36)
+    hint: What can a remote-help app see and do on your phone?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B05
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: You are about to type your card number on an online shop's checkout page.
+      <b>What should the web address show, at minimum?</b>
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: 'The handbook advises sending personal information only to pages
+      that use https, shown by "https://" and a padlock. This means the connection
+      is encrypted. It is a minimum check only: a scam shop can also have a padlock,
+      so you still need to check the seller.'
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: type your card number
+      label: Card number
+      finding: Sensitive data must be encrypted on the way.
+      linkAddress: 
+      clueId: c1
+      part: 
+    evidence:
+    - id: c1
+      title: Card number
+      whyItMatters: Sensitive data must be encrypted on the way.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - It starts with https:// and shows a padlock icon
+    - It has many colourful ads
+    - It starts with http:// only
+    - Nothing; the address does not matter
     correctChoice: 0
-    feedback: Report it now and change your MPIN. <b>Speed matters</b> when money
-      is stolen.
-    curriculumRef: "Computer Security (BIT1225) \u2014 Incident Response and Forensics"
-    hint: Who can actually stop or trace the money, and what was stolen that you
-      need to change?
+    feedback: Right! https and a padlock mean the connection is encrypted. It does
+      not prove the shop is honest, so check the seller too.
+    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 10 Teleworking, sub-control
+      10.12 (pp. 43-47)
+    hint: Card details must travel encrypted. What shows that in the address bar?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B08
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: At a mall, you see two Wi-Fi networks with the same name, <b>MallCity_FreeWiFi</b>.
+      One has a much stronger signal. You want to check your online banking. <b>What
+      is the safest choice?</b>
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: 'This may be an "evil twin": a fake access point that copies the
+      real network''s name with a stronger signal to steal passwords. The handbook
+      advises avoiding public Wi-Fi for sensitive accounts such as banking and using
+      your own mobile network instead.'
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: two Wi-Fi networks with the same name
+      label: Same name
+      finding: Anyone can name a hotspot anything.
+      linkAddress: 
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: much stronger signal
+      label: Signal
+      finding: A stronger signal can just mean the fake is closer.
+      linkAddress: 
+      clueId: c2
+      part: 
+    evidence:
+    - id: c1
+      title: Same name
+      whyItMatters: Anyone can name a hotspot anything.
+      supportsVerdict: 1
+    - id: c2
+      title: Signal
+      whyItMatters: A stronger signal can just mean the fake is closer.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - Connect to the stronger one and log in quickly
+    - Connect to either one; free Wi-Fi is always safe
+    - Use your own mobile data or personal hotspot for banking
+    - Ask a stranger which one is real
+    correctChoice: 2
+    feedback: Safe choice! Two networks with the same name can mean an evil twin.
+      Use your own data for banking.
+    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 6 Network Security (pp.
+      29-33); Ch. 10, sub-control 10.14 (pp. 43-47)
+    hint: Two networks with the same name. Can you tell which one is real?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B15
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: 'Your laptop shows: "Your files are encrypted. Pay PHP 5,000 in crypto
+      within 48 hours to get them back." You have a backup on an external drive that
+      was unplugged. <b>What is the best response?</b>'
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: NIST warns that even if you pay, there is no guarantee the attacker
+      will unlock your files. The handbook advises regular backups on external storage
+      that is disconnected when not in use, so ransomware cannot reach them. Plugging
+      the backup into an infected laptop could lock it too.
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: backup on an external drive that was unplugged
+      label: Backup
+      finding: An unplugged backup could not be encrypted.
+      linkAddress: 
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: within 48 hours
+      label: Deadline
+      finding: Ransom deadlines are pressure, not a promise.
+      linkAddress: 
+      clueId: c2
+      part: 
+    evidence:
+    - id: c1
+      title: Backup
+      whyItMatters: An unplugged backup could not be encrypted.
+      supportsVerdict: 1
+    - id: c2
+      title: Deadline
+      whyItMatters: Ransom deadlines are pressure, not a promise.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - Pay right away, because paying always returns the files
+    - Disconnect the laptop, report it to IT or an adult, and restore your files
+      from the unplugged backup after the laptop is cleaned
+    - Plug in the backup drive now to copy more files
+    - Ignore it and keep using the laptop
+    correctChoice: 1
+    feedback: Best move! Paying is no guarantee. A backup kept unplugged is what
+      saves your files.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.1.4 Malicious Code, Ransomware (pp.
+      23-24); Cybersecurity Handbook (Greece NCSA), Ch. 10, sub-control 10.11 (pp.
+      43-47); Ch. 16 Data Backups (pp. 61-62)
+    hint: Stop the spread first. Why does it matter that the backup was unplugged?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B24
+    channel: 2
+    sender: MegaDeals PH
+    senderDetail: Facebook page, created 5 days ago
+    subject: 'Facebook page: MegaDeals PH (created 5 days ago)'
+    body: '"FLASH SALE! Brand-new smartphones for only PHP 2,999 (95% off)! TODAY
+      ONLY. Pay by GCash or bank transfer to reserve. No cash on delivery."'
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: The handbook warns against messages with strange claims and offers
+      that are "too good to be true". A new page, a huge discount, a one-day deadline
+      and payment only by transfer (which is hard to get back) are classic signs
+      of a fake online seller. NIST notes that criminals use easily made, unverified
+      social media accounts to deceive people.
+    trigger: 2
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 1
+      match: created 5 days ago
+      label: Page age
+      finding: A brand-new page.
+      linkAddress: 
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: 95% off
+      label: Price
+      finding: A price too good to be true.
+      linkAddress: 
+      clueId: c2
+      part: 
+    - id: c3
+      field: 3
+      match: No cash on delivery
+      label: Payment
+      finding: Only payments that can't be reversed.
+      linkAddress: 
+      clueId: c3
+      part: 
+    evidence:
+    - id: c1
+      title: Page age
+      whyItMatters: A brand-new page.
+      supportsVerdict: 1
+    - id: c2
+      title: Price
+      whyItMatters: A price too good to be true.
+      supportsVerdict: 1
+    - id: c3
+      title: Payment
+      whyItMatters: Only payments that can't be reversed.
+      supportsVerdict: 1
+    consequence:
+      kind: 0
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices: []
+    correctChoice: 0
+    feedback: Scam! 95% off, today only, transfer only, from a 5-day-old page. If
+      it's too good to be true, it is.
+    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 10 Teleworking, sub-control
+      10.13 (pp. 43-47); NIST SP 800-12 Rev. 1, Sec. 4.1.1 Fraud and Theft, Social
+      Media (pp. 21-22)
+    hint: How old is the page, and how does it want to be paid?
     activity:
       kind: 0
       title: 
@@ -355,7 +556,7 @@ MonoBehaviour:
     body: No extra records are needed in this room. Everything you need is in each
       question.
   - title: How This Room Works
-    body: '1. 3 questions arrive one at a time, in a new order each attempt.
+    body: '1. 7 questions arrive one at a time, in a new order each attempt.
 
 
       2.
@@ -371,7 +572,7 @@ MonoBehaviour:
 
 
       Goal:
-      score 435+ to finish the investigation.'
+      score 1110+ to finish the investigation.'
   firstMessageDelay: 8
   delayBetweenMessages: {x: 8, y: 14}
   minimumActivityDelay: 4
@@ -391,17 +592,17 @@ MonoBehaviour:
     overtimePenaltyPerStep: 10
     maxTimePenalty: 60
     minCorrectPoints: 240
-  oneStarScore: 150
-  twoStarScore: 435
-  threeStarScore: 900
-  minScoreToUnlockNext: 435
+  oneStarScore: 540
+  twoStarScore: 1110
+  threeStarScore: 2100
+  minScoreToUnlockNext: 1110
   nextLevelId: 
   nextSceneName: 
   lessons:
-  - Tell a normal data request from identity theft.
-  - Treat QR codes like links, and look for stickers placed on top.
-  - 'Respond to an unauthorised e-wallet transfer: report through official channels
-    and secure the account.'
+  - Verify requests through a separate channel, even from a real account.
+  - Read app permissions before you accept them.
+  - 'Your accounts and personal data are valuable: never share or rent them.'
+  - 'In an incident: isolate, report, then restore from a clean backup.'
   learningSummary: 
   performanceHigh: Outstanding! The campus network is secure - every flagged message
     was correctly identified.

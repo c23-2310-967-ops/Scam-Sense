@@ -129,6 +129,25 @@ public class QuizManager : MonoBehaviour
         // Questions that are not in this room's content (inactive / removed by a teacher) never hold a gate shut.
         var ids = new System.Collections.Generic.HashSet<string>();
         if (level != null) foreach (var m in level.messages) if (m != null) ids.Add(m.id);
+        // Rooms whose gates name slots: slot n = the n-th drawn question after the tutorial's guided one
+        // (LevelContentResolver.Draw puts them in slot order: Easy, then Medium, then Hard).
+        var slots = new System.Collections.Generic.List<string>();
+        if (level != null)
+            foreach (var m in level.messages)
+                if (m != null && !(level.tutorial && m.id == level.tutorialFirstQuestion)) slots.Add(m.id);
+        // An email or web page that only a locked computer shows goes into a slot that waits for that computer.
+        var terminals = FindObjectsByType<ComputerTerminal>(FindObjectsSortMode.None);
+        var lockIds = new System.Collections.Generic.List<string>();
+        foreach (var t in terminals) { var l = t.GetComponent<ComputerLock>(); if (l != null && !string.IsNullOrEmpty(l.ElementId)) lockIds.Add(l.ElementId); }
+        bool NeedsLock(string id)
+        {
+            var m = level.messages.Find(x => x != null && x.id == id);
+            if (m == null || !MessageChannels.OnComputer(m.channel)) return false;
+            foreach (var t in terminals) if (t.GetComponent<ComputerLock>() == null && t.Serves(m)) return false;
+            return true;
+        }
+        if (level != null) slots = RoomPuzzleSet.ArrangeForLocks(puzzles.AuthoredSet, slots, NeedsLock, lockIds);
+        puzzles.BindSlots(slots);
         puzzles.SetActiveQuestions(ids);
     }
 

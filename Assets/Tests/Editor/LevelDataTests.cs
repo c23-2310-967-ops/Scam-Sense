@@ -146,12 +146,13 @@ public class LevelDataTests
     [Test]
     public void Rooms_MatchTheValidatedQuestionBank()
     {
-        // The built-in (fallback) questions in each level asset match the question bank the game plays.
+        // The built-in (fallback) questions in each level asset are the bank's canonical draw (no shuffle): the
+        // validated questions the level asks, in slot order. Online and bundled play draw a new set each attempt.
         var data = QuestionBankTools.LoadBankFile();
         Assert.AreEqual(Catalog.levels.Count, data.levels.Count, "The question bank must define one room per level in the catalog");
         foreach (var level in Catalog.levels)
         {
-            var qs = LevelContentResolver.ActiveQuestions(data, level.levelId);
+            var qs = LevelContentResolver.PlayedQuestions(data, level.levelId);
             CollectionAssert.AreEqual(qs.Select(q => q.questionId).ToList(), level.messages.Select(m => m.id).ToList(),
                 $"{level.name} is out of date with {QuestionBankTools.BankPath} - run Tools > Scam Sense > Content > Bake Fallback Content into Levels");
             for (int i = 0; i < qs.Count; i++)
@@ -235,7 +236,7 @@ public class LevelDataTests
             if (i < 2) Assert.IsFalse(l.scoring.HasTimePressure, $"{l.name}: the first two rooms have no time pressure");
             Assert.LessOrEqual(l.scoring.wrongPenalty, l.scoring.basePoints / 5, $"{l.name}: a mistake shouldn't cost more than a fifth of a right answer");
             var room = data.levels.First(r => r.levelId == l.levelId);
-            float avg = LevelContentResolver.ActiveQuestions(data, l.levelId).Average(q => Level(q.difficulty));
+            float avg = LevelContentResolver.PlayedQuestions(data, l.levelId).Average(q => Level(q.difficulty));   // what one attempt asks
             Assert.GreaterOrEqual(avg, prevAvg, $"{l.name}: easier on average than the room before");
             prevAvg = avg;
             Assert.IsFalse(string.IsNullOrWhiteSpace(room.intro), $"{l.name}: the briefing must say what the room teaches");
@@ -259,38 +260,74 @@ public class LevelDataTests
         Assert.IsEmpty(problems, string.Join("\n", problems));
     }
 
-    // ---------- Interactive activities ----------
+    // ---------- Validation (2026-12-06) ----------
 
-    static readonly string[] CurriculumIds =
+    /// <summary>The 30 curriculum questions (E01-H10) and the two Level 1 extras (L01, L02) have no validation record.</summary>
+    static readonly string[] UnvalidatedIds =
         Enumerable.Range(1, 10).Select(i => $"E{i:00}").Concat(Enumerable.Range(1, 10).Select(i => $"M{i:00}"))
-                  .Concat(Enumerable.Range(1, 10).Select(i => $"H{i:00}")).ToArray();
-
-    static List<ScamMessage> CurriculumMessages() =>
-        Levels().SelectMany(l => l.messages).Where(m => CurriculumIds.Contains(m.id)).ToList();
-
-    /// <summary>All 30 validated questions as the game plays them, whether they are in a room or in the reserve.</summary>
-    static List<ScamMessage> AllCurriculumMessages() =>
-        QuestionBankTools.LoadBankFile().questions.Where(q => q.isActive && CurriculumIds.Contains(q.questionId))
-            .Select(q => QuestionMapper.ToMessage(q, q.levelId == "level_1")).ToList();
+                  .Concat(Enumerable.Range(1, 10).Select(i => $"H{i:00}")).Concat(new[] { "L01", "L02" }).ToArray();
 
     [Test]
-    public void All30CurriculumQuestions_AreInARoomOrTheReserve_Once()
+    public void QuestionsWithoutAValidationRecord_StayPending_AndOutOfThePools()
     {
-        var reserve = QuestionBankTools.LoadBankFile().questions.Where(q => q.isActive && string.IsNullOrEmpty(q.levelId) && CurriculumIds.Contains(q.questionId)).Select(q => q.questionId);
-        var ids = CurriculumMessages().Select(m => m.id).Concat(reserve).ToList();
-        CollectionAssert.AreEquivalent(CurriculumIds, ids, "a validated question is missing, or is both in a room and in the reserve");
+        var data = QuestionBankTools.LoadBankFile();
+        foreach (var id in UnvalidatedIds)
+        {
+            var q = data.questions.SingleOrDefault(x => x.questionId == id);
+            if (q == null) continue;
+            Assert.AreEqual(QuestionValidationRules.Pending, QuestionValidationRules.TeacherStatus(q), $"{id}: no teacher validation record exists - it must stay Pending");
+            Assert.AreEqual(QuestionValidationRules.Pending, QuestionValidationRules.ExpertStatus(q), $"{id}: no expert validation record exists - it must stay Pending");
+            Assert.IsFalse(q.isActive && !string.IsNullOrEmpty(q.levelId), $"{id}: never validated, so it must not be in a level");
+        }
+    }
+
+    [Test]
+    public void EveryRecordedVerdict_NamesItsReviewerAndRecord()
+    {
+        foreach (var q in QuestionBankTools.LoadBankFile().questions)
+            foreach (var (track, r) in new[] { ("teacher", q.validation?.teacher), ("expert", q.validation?.expert) })
+            {
+                if (QuestionValidationRules.StatusOf(r) == QuestionValidationRules.Pending) continue;
+                Assert.IsFalse(string.IsNullOrWhiteSpace(r.reviewer), $"{q.questionId}: {track} verdict without a reviewer");
+                Assert.IsFalse(string.IsNullOrWhiteSpace(r.document), $"{q.questionId}: {track} verdict without the form it comes from");
+            }
+    }
+
+    [Test]
+    public void EveryRoom_AsksOnlyValidatedQuestions()
+    {
+        var data = QuestionBankTools.LoadBankFile();
+        string rule = QuestionValidationRules.Rule(data);
+        foreach (var level in Levels())
+        {
+            foreach (var m in level.messages)
+            {
+                var q = data.questions.Single(x => x.questionId == m.id);
+                Assert.IsTrue(QuestionValidationRules.MeetsRule(q, rule), $"{level.name} / {m.id}: built in but not validated ({QuestionValidationRules.BlockReason(q, rule)})");
+            }
+            foreach (var q in LevelContentResolver.PoolQuestions(data, level.levelId))
+                Assert.IsTrue(QuestionValidationRules.MeetsRule(q, rule), $"{level.levelId} pool: {q.questionId} is not validated");
+        }
+    }
+
+    // ---------- Interactive activities ----------
+
+    /// <summary>Every question a level can draw, as the game plays it.</summary>
+    static List<ScamMessage> PoolMessages()
+    {
+        var data = QuestionBankTools.LoadBankFile();
+        return data.levels.SelectMany(l => LevelContentResolver.PoolQuestions(data, l.levelId))
+                   .Select(q => QuestionMapper.ToMessage(q, q.levelId == "level_1")).ToList();
     }
 
     [Test]
     public void Activities_AreValidAndFair()
     {
         var problems = new List<string>();
-        int count = 0;
-        foreach (var m in AllCurriculumMessages())   // rooms and reserve: a reserve question can be switched back on
+        foreach (var m in PoolMessages())
         {
             problems.AddRange(InvestigationSession.Validate(m).Select(p => $"{m.id}: {p}"));
             if (!m.HasActivity) continue;
-            count++;
             var a = m.activity;
             if (!m.HasChoices) problems.Add($"{m.id}: activities are shown with the case-question window (choice questions only)");
             if (!MessageInvestigation.Investigates(m)) problems.Add($"{m.id}: activity has nothing to inspect");
@@ -309,16 +346,18 @@ public class LevelDataTests
                         && !word.Contains(".example"))
                         problems.Add($"{m.id}/{item.key}: '{word}' is not a fictional .example address");
         }
-        Assert.GreaterOrEqual(count, 15, "most scenario questions should be played as activities");
         Assert.IsEmpty(problems, string.Join("\n", problems));
     }
 
     [Test]
     public void Activities_AreSpreadAcrossEveryRoom()
     {
-        foreach (var level in Levels().Where(l => l.messages.Any(m => CurriculumIds.Contains(m.id))))
-            Assert.GreaterOrEqual(level.messages.Count(m => m.HasActivity || (m.HasInvestigation && !m.HasChoices)), Mathf.Min(3, (level.MessageCount + 1) / 2),
-                $"{level.name}: at least half of a room's questions (up to three) should be interactive investigations");
+        // 2026-12-06: the validated questions are mostly case questions (multiple choice, read in the case window).
+        // Every SCAM / LEGITIMATE message a level can draw is still an investigation: it has clickable clues.
+        var data = QuestionBankTools.LoadBankFile();
+        foreach (var room in data.levels)
+            foreach (var q in LevelContentResolver.PoolQuestions(data, room.levelId).Where(q => !q.HasChoices))
+                Assert.IsTrue(QuestionMapper.ToMessage(q, room.tutorial).HasInvestigation, $"{room.levelId} / {q.questionId}: a SCAM / LEGITIMATE message needs clickable clues");
     }
 
     [Test]

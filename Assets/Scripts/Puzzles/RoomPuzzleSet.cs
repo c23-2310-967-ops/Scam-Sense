@@ -30,4 +30,45 @@ public class RoomPuzzleSet : ScriptableObject
     public PuzzleItem Item(string id) => string.IsNullOrEmpty(id) ? null : items.Find(i => i != null && i.id == id);
     public CodeSecret Secret(string id) => string.IsNullOrEmpty(id) ? null : secrets.Find(s => s != null && s.id == id);
     public QuestionGate Gate(string questionId) => string.IsNullOrEmpty(questionId) ? null : gates.Find(g => g != null && g.questionId == questionId);
+
+    /// <summary>Gate ids "slot1", "slot2"... stand for the 1st, 2nd... question drawn for the attempt (PuzzleDirector.BindSlots).</summary>
+    public const string SlotPrefix = "slot";
+
+    public static string Slot(int n) => SlotPrefix + n;
+
+    /// <summary>1-based slot number, or 0 if <paramref name="id"/> is a real question id.</summary>
+    public static int SlotNumber(string id) =>
+        id != null && id.StartsWith(SlotPrefix, System.StringComparison.Ordinal) && int.TryParse(id.Substring(SlotPrefix.Length), out int n) && n > 0 ? n : 0;
+
+    public static bool UsesSlots(RoomPuzzleSet set) => set != null && set.gates.Exists(g => g != null && SlotNumber(g.questionId) > 0);
+
+    /// <summary>True if slot <paramref name="slot"/>'s gate waits for <paramref name="elementId"/> (it is opened, or a flag it sets).</summary>
+    public static bool SlotWaitsFor(RoomPuzzleSet set, int slot, string elementId)
+    {
+        var g = set != null ? set.Gate(Slot(slot)) : null;
+        var e = set != null ? set.Element(elementId) : null;
+        if (g == null || e == null) return false;
+        return g.requires.Exists(c => c != null &&
+            ((c.type == PuzzleConditionType.ElementOpened && c.id == elementId) ||
+             (c.type == PuzzleConditionType.Flag && e.rewards.Exists(r => r != null && r.type == PuzzleRewardType.SetFlag && r.id == c.id))));
+    }
+
+    /// <summary>
+    /// The drawn questions in slot order, with each question that needs a locked element (an email or web page on a
+    /// locked computer) moved into a slot that waits for that element: it swaps with the nearest later question that
+    /// doesn't need it. Everything else keeps the draw's order (Easy, then Medium, then Hard).
+    /// </summary>
+    public static List<string> ArrangeForLocks(RoomPuzzleSet set, IList<string> ids, System.Func<string, bool> needsLock, ICollection<string> lockElements)
+    {
+        var list = new List<string>(ids ?? new string[0]);
+        if (set == null || needsLock == null || lockElements == null || lockElements.Count == 0) return list;
+        bool Waits(int i) { foreach (var e in lockElements) if (SlotWaitsFor(set, i + 1, e)) return true; return false; }
+        for (int k = 0; k < list.Count; k++)
+        {
+            if (!needsLock(list[k]) || Waits(k)) continue;
+            for (int j = k + 1; j < list.Count; j++)
+                if (Waits(j) && !needsLock(list[j])) { (list[k], list[j]) = (list[j], list[k]); break; }
+        }
+        return list;
+    }
 }

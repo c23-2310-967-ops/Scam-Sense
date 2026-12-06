@@ -213,11 +213,10 @@ MonoBehaviour:
     - type: 2
       id: it_bulletin
       title: IT security bulletin
-      body: 'Real security warnings come from <b>your antivirus app</b>, not from
-        web pages.
+      body: 'This office''s antivirus is <b>SecureShield</b>. Its alerts appear in
+        the corner of the taskbar.
 
-        Never call a phone number shown on a pop-up. Close the
-        browser and tell IT.'
+        IT help desk: ext. 2000.'
     hints:
     - 
     - 
@@ -265,21 +264,21 @@ MonoBehaviour:
       label: 
       text: Mochi was adopted in <b>2019</b>.
   gates:
-  - questionId: GC1
+  - questionId: slot1
     requires:
     - type: 2
       id: comms_desk
     arrival: 1
-    arrivalNote: 'Your phone buzzes: a new text.'
-  - questionId: E09
+    arrivalNote: Something new just arrived. Check it.
+  - questionId: slot2
     requires:
     - type: 1
       id: computer_unlocked
     - type: 2
       id: printer_cabinet
     arrival: 1
-    arrivalNote: Dana's computer is unlocked. Something is happening on the screen.
-  - questionId: M01
+    arrivalNote: Dana's computer is unlocked. Something new is waiting.
+  - questionId: slot3
     requires:
     - type: 1
       id: computer_unlocked
@@ -287,6 +286,18 @@ MonoBehaviour:
       id: ticket_log_read
     arrival: 1
     arrivalNote: 
+  - questionId: slot4
+    requires:
+    - type: 1
+      id: computer_unlocked
+    - type: 1
+      id: ticket_log_read
+    - type: 2
+      id: comms_desk
+    - type: 2
+      id: printer_cabinet
+    arrival: 1
+    arrivalNote: One more case is waiting.
   objectives:
   - id: unlock_computer
     text: Guess Dana's password from the desk.
@@ -314,18 +325,7 @@ MonoBehaviour:
       id: filing_cabinet
     focusElements:
     - filing_cabinet
-  citations:
-  - questionId: GC1
-    evidenceKey: todo
-    why: You already finished GCash ID verification in the app last year, so this
-      "verify now" text is fake.
-  - questionId: E09
-    evidenceKey: it_bulletin
-    why: Real warnings come from your antivirus app, never from a web page with a
-      phone number to call.
-  - questionId: M01
-    evidenceKey: ticket_log
-    why: You asked for this reset yourself at 09:14, and it comes from novacloud.example.
+  citations: []
   hints:
     subtleSeconds: 35
     nudgeSeconds: 70

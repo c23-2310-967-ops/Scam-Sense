@@ -20,33 +20,31 @@ MonoBehaviour:
     mistake, second login checks, fake Wi-Fi and fake bank texts.
   previewImage: {fileID: 21300000, guid: de67521957d88cb478527ddaa3a59230, type: 3}
   briefingTitle: "LEVEL 3 \u2014 THE DIGITAL TRAP"
-  briefingText: 'In this room: a fake bank text, a "family member" asking for money,
-    and a caller who wants your OTP.
+  briefingText: 'In this room: one-time codes, bank callers and second factors.
 
-    <b>3 questions</b> to solve.'
+    <b>5
+    questions</b> to solve.'
   caseNotes: []
   objectives:
-  - Answer all 3 questions.
-  - Score 295+ to unlock the next room.
+  - Answer all 5 questions.
+  - Score 430+ to unlock the next room.
   messages:
-  - id: M04
+  - id: B31
     channel: 5
     sender: Case Review
     senderDetail: 
-    subject: Identify the Threat
-    body: "<b>SMS from an unknown number:</b> \"Ma, si Migs 'to. Nasira phone ko,
-      bagong number ko 'to. Pa-send naman \u20B13,000 sa PayLite 0917 555 0188, emergency
-      lang. Wag ka muna tumawag, wala pa akong load.\" <b>What attack is this?</b>\n<i>In
-      English: \"Mom, it's Migs. My phone broke, this is my new number. Please send
-      \u20B13,000 to PayLite 0917 555 0188, it's an emergency. Don't call yet, I
-      have no load.\"</i>"
+    subject: 
+    body: Your phone suddenly shows "No SIM" for several hours, although you paid
+      your bill. That night you get an email saying your e-wallet MPIN was changed.
+      <b>What is most likely happening?</b>
     link: 
     correctVerdict: 0
     scenarioContext: 
-    explanation: 'A "family member" with a new number, a sudden emergency, a money
-      request and "don''t call me" are classic signs. This trick is called <b>social
-      engineering</b>: it uses your feelings, not hacking. Call Migs''s <i>old</i>
-      number, or ask something only he would know.'
+    explanation: The handbook says codes sent by SMS are more vulnerable, especially
+      to SIM swapping, where a criminal takes over your phone number. With your number,
+      they receive the OTPs needed to reset your e-wallet. Call your mobile network
+      and your e-wallet provider at once, and use an authenticator app where it is
+      offered.
     trigger: 0
     readingSeconds: 0
     stationId: 
@@ -54,64 +52,30 @@ MonoBehaviour:
     linkNote: 
     clues: []
     inspectables:
-    - id: from
-      field: 5
-      match: not in your contacts
-      label: Sender
-      finding: Not in your contacts. The first text explains it away with a 'new
-        number'.
+    - id: c1
+      field: 3
+      match: '"No SIM" for several hours'
+      label: No SIM
+      finding: Your number stopped working on your phone.
       linkAddress: 
-      clueId: 
-      part: from
-    - id: newnum
-      field: 5
-      match: bagong number ko 'to
-      label: '"New number"'
-      finding: Claiming to be family on a new number is how impersonators skip your
-        contacts list.
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: your e-wallet MPIN was changed
+      label: MPIN changed
+      finding: Someone reset your e-wallet the same night.
       linkAddress: 
-      clueId: newnum
-      part: m1
-    - id: money
-      field: 5
-      match: "Pa-send naman \u20B13,000"
-      label: The request
-      finding: 'The whole story leads to one thing: send money now.'
-      linkAddress: 
-      clueId: money
-      part: m2
-    - id: urgent
-      field: 5
-      match: emergency lang
-      label: Emergency
-      finding: An invented emergency rushes you past checking.
-      linkAddress: 
-      clueId: urgent
-      part: m2
-    - id: nocall
-      field: 5
-      match: Wag ka muna tumawag
-      label: '"Don''t call yet"'
-      finding: It stops you from calling Migs's old number - the easiest way to check.
-      linkAddress: 
-      clueId: nocall
-      part: m3
+      clueId: c2
+      part: 
     evidence:
-    - id: newnum
-      title: Claims to be family on a new number
-      whyItMatters: Impersonation exploits trust, not technology.
+    - id: c1
+      title: No SIM
+      whyItMatters: Your number stopped working on your phone.
       supportsVerdict: 1
-    - id: money
-      title: Asks for money
-      whyItMatters: The goal of the story.
-      supportsVerdict: 1
-    - id: urgent
-      title: Invented emergency
-      whyItMatters: Urgency stops you from thinking.
-      supportsVerdict: 1
-    - id: nocall
-      title: Blocks you from checking
-      whyItMatters: Call the old number or ask something only Migs would know.
+    - id: c2
+      title: MPIN changed
+      whyItMatters: Someone reset your e-wallet the same night.
       supportsVerdict: 1
     consequence:
       kind: 4
@@ -121,125 +85,147 @@ MonoBehaviour:
       followUp: 1
       recheckDetails: []
     choices:
-    - 'Impersonation: someone pretending to be family with a "new number"'
-    - Malware infection
-    - A data breach
-    - A promotional spam message
-    correctChoice: 0
-    feedback: Impersonation! New number + emergency + "don't call" = <b>call the
-      old number first.</b>
-    curriculumRef: "Information Assurance in Security 1 (BIT1101) \u2014 Weeks 10\u201311:
-      Cybersecurity Threats and Attack Landscape"
-    hint: A new number, an emergency, a money request and "don't call me". How could
-      you check it's really him?
+    - Normal network maintenance
+    - 'SIM swapping: a criminal took over your number to receive your SMS codes'
+    - Your phone needs a software update
+    - Your prepaid load expired
+    correctChoice: 1
+    feedback: SIM swap! Losing signal and then an MPIN change is a red alert. Call
+      your network and e-wallet right away.
+    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 5 User Authentication
+      (pp. 26-28); Ch. 10, sub-control 10.6 (pp. 43-47)
+    hint: If someone else has your number, who gets your SMS codes?
     activity:
-      kind: 3
-      title: "Messages  \xB7  unknown number"
-      instruction: Read the texts. Click each warning sign.
-      items:
-      - key: from
-        role: 0
-        label: From
-        text: Unknown number (not in your contacts)
-      - key: m1
-        role: 2
-        label: Unknown number
-        text: Ma, si Migs 'to. Nasira phone ko, bagong number ko 'to.
-      - key: m2
-        role: 2
-        label: Unknown number
-        text: "Pa-send naman \u20B13,000 sa PayLite 0917 555 0188, emergency lang."
-      - key: m3
-        role: 2
-        label: Unknown number
-        text: Wag ka muna tumawag, wala pa akong load.
-      minClues: 2
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
       outcomes: []
-  - id: M08
-    channel: 0
-    sender: ExampleBank
-    senderDetail: In the same thread as your real ExampleBank messages
+  - id: B07
+    channel: 5
+    sender: Case Review
+    senderDetail: 
     subject: 
-    body: 'ExampleBank: Your account will be suspended TODAY. Update your details
-      at'
-    link: examplebank-ph.example/update
+    body: To log in to your e-wallet, you must type your password <b>and</b> enter
+      a code from an app on your phone. <b>Why is this safer than a password alone?</b>
+    link: 
     correctVerdict: 0
-    scenarioContext: 'Trusted domain (case files): examplebank.example'
-    explanation: 'Scammers can fake the sender name on a text, so it can land in
-      your real bank''s chat. Look at the link instead: <b>examplebank-ph.example</b>
-      isn''t the bank''s real site, and "suspended TODAY" is pressure. Many banks
-      don''t send links by text at all.'
-    trigger: 3
+    scenarioContext: 
+    explanation: NIST lists ways to prove identity, including something you know
+      (a password or PIN) and something you have (a token, such as a phone). Using
+      two of them means a stolen password alone is not enough. It lowers the risk
+      but does not stop every scam.
+    trigger: 0
     readingSeconds: 0
     stationId: 
     requestedAction: 
     linkNote: 
     clues: []
     inspectables:
-    - id: thread
-      field: 1
-      match: 
-      label: The thread
-      finding: Scammers can fake the sender name so a text lands in your real bank's
-        thread. The thread proves nothing.
-      linkAddress: 
-      clueId: spoof
-      part: 
-    - id: today
+    - id: c1
       field: 3
-      match: suspended TODAY
-      label: Deadline
-      finding: A same-day threat pushes you to act before you check.
+      match: type your password
+      label: Two steps
+      finding: You need the password and also the code.
       linkAddress: 
-      clueId: urgent
+      clueId: c1
       part: 
-    - id: request
+    - id: c2
       field: 3
-      match: Update your details at
-      label: The request
-      finding: Banks don't ask you to update your details through a text link.
+      match: a code from an app on your phone
+      label: The code
+      finding: The code comes from a device you hold.
       linkAddress: 
-      clueId: request
-      part: 
-    - id: link
-      field: 4
-      match: 
-      label: Link
-      finding: examplebank-ph.example is not examplebank.example (the trusted domain
-        in your case files).
-      linkAddress: examplebank-ph.example/update
-      clueId: domain
+      clueId: c2
       part: 
     evidence:
-    - id: spoof
-      title: Sender name can be faked
-      whyItMatters: Even in your real bank's thread.
+    - id: c1
+      title: Two steps
+      whyItMatters: You need the password and also the code.
       supportsVerdict: 1
-    - id: domain
-      title: Wrong domain
-      whyItMatters: examplebank-ph.example isn't your bank.
-      supportsVerdict: 1
-    - id: urgent
-      title: Same-day threat
-      whyItMatters: Pressure to act now.
-      supportsVerdict: 1
-    - id: request
-      title: Asks for your details by link
-      whyItMatters: Banks don't do that.
+    - id: c2
+      title: The code
+      whyItMatters: The code comes from a device you hold.
       supportsVerdict: 1
     consequence:
-      kind: 0
+      kind: 4
       alertTitle: 
       alertBody: 
       overlookedClue: 
       followUp: 1
       recheckDetails: []
-    choices: []
+    choices:
+    - It makes the password shorter
+    - 'It needs two different kinds of proof: something you know and something you
+      have'
+    - It lets anyone log in faster
+    - It stops all scams forever
+    correctChoice: 1
+    feedback: Correct! A thief would need your password AND your phone.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 10.7 Identification and Authentication
+      (pp. 62-63); Cybersecurity Handbook (Greece NCSA), Ch. 5 User Authentication
+      (pp. 26-28)
+    hint: A password is something you know. What is the phone?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B25
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: While you pay at a store, someone behind you takes a photo of your credit
+      card, including the card number and the 3-digit CVV on the back. <b>Which security
+      goal was broken?</b>
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: NIST defines confidentiality as keeping authorised limits on who
+      can see and share information. Your card details were not changed (integrity)
+      and you can still use the card (availability), but someone who should not see
+      them now has them. Call your bank to block the card.
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: takes a photo of your credit card
+      label: The photo
+      finding: Someone now has your card details.
+      linkAddress: 
+      clueId: c1
+      part: 
+    evidence:
+    - id: c1
+      title: The photo
+      whyItMatters: Someone now has your card details.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - Confidentiality
+    - Integrity
+    - Availability
+    - None of them
     correctChoice: 0
-    feedback: 'Scam! Sender names can be <b>faked</b>. Check the link: it''s not
-      examplebank.example.'
-    curriculumRef: "Cyber Forensics (BIT2226) \u2014 Mobile Device Forensics"
-    hint: 'Ignore the sender name. Look at the link: is it the bank''s trusted address?'
+    feedback: Confidentiality! Your card details were seen by someone who shouldn't
+      have them.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 1.4 Important Terminology (pp. 2-3)
+    hint: Was the data changed, blocked, or seen by someone who shouldn't see it?
     activity:
       kind: 0
       title: 
@@ -251,18 +237,19 @@ MonoBehaviour:
     channel: 5
     sender: Case Review
     senderDetail: 
-    subject: What Should You Do?
-    body: "<b>A phone call:</b> \"Good afternoon, this is the Fraud Department of
-      your bank. We see a suspicious \u20B125,000 purchase on your card ending 4821.
-      To block it, please read me the 6-digit OTP we just sent to your phone.\" The
-      caller already knows your full name. <b>What should you do?</b>"
+    subject: 
+    body: <b>A phone call:</b> "Good afternoon, this is the Fraud Department of your
+      bank. We see a suspicious PHP 25,000 purchase on your card ending 4821. To
+      block it, please read me the 6-digit OTP we just sent to your phone." The caller
+      already knows your full name. <b>What should you do?</b>
     link: 
     correctVerdict: 0
     scenarioContext: 
-    explanation: 'An OTP is a one-time key: whoever has it can <b>approve</b> a payment,
-      not block one. Real bank staff never ask for your OTP, PIN or CVV. Knowing
-      your name proves nothing, because leaked personal data is easy to buy. Hang
-      up and call the official number on your card.'
+    explanation: 'NIST notes that phone calls are the most basic form of social engineering,
+      and the handbook lists impersonated phone calls among the attacks people should
+      learn to spot. An OTP is a one-time key: whoever has it can approve a payment,
+      not block one. Real bank staff never ask for your OTP, PIN or CVV, and knowing
+      your name proves nothing.'
     trigger: 0
     readingSeconds: 0
     stationId: 
@@ -270,42 +257,30 @@ MonoBehaviour:
     linkNote: 
     clues: []
     inspectables:
-    - id: otp
+    - id: c1
       field: 3
       match: read me the 6-digit OTP
-      label: The request
-      finding: An OTP approves payments. Anyone who asks for it wants to use it.
+      label: Request
+      finding: The caller wants your one-time code.
       linkAddress: 
-      clueId: otp
+      clueId: c1
       part: 
-    - id: name
+    - id: c2
       field: 3
       match: already knows your full name
-      label: Knows your name
-      finding: Scammers buy leaked data. Knowing your name proves nothing.
+      label: Your name
+      finding: Leaked personal data is easy to buy, so a name proves nothing.
       linkAddress: 
-      clueId: trust
-      part: 
-    - id: fear
-      field: 3
-      match: "suspicious \u20B125,000 purchase"
-      label: Scary purchase
-      finding: Fear of losing money makes you obey quickly.
-      linkAddress: 
-      clueId: fear
+      clueId: c2
       part: 
     evidence:
-    - id: otp
-      title: Asks for your OTP
-      whyItMatters: Banks never ask for it.
+    - id: c1
+      title: Request
+      whyItMatters: The caller wants your one-time code.
       supportsVerdict: 1
-    - id: trust
-      title: Uses personal details to seem real
-      whyItMatters: Leaked data is cheap.
-      supportsVerdict: 1
-    - id: fear
-      title: Creates panic
-      whyItMatters: Panic skips checking.
+    - id: c2
+      title: Your name
+      whyItMatters: Leaked personal data is easy to buy, so a name proves nothing.
       supportsVerdict: 1
     consequence:
       kind: 4
@@ -320,11 +295,74 @@ MonoBehaviour:
     - Give your card's CVV instead of the OTP
     - Ask them to email you the request first
     correctChoice: 1
-    feedback: Hang up! No real bank asks for your OTP. <b>Call the number on the
-      back of your card.</b>
-    curriculumRef: "Computer Security (BIT1225) \u2014 Authentication and Access
-      Control"
-    hint: What does an OTP actually let someone do? How can you reach the real bank?
+    feedback: Hang up! No real bank asks for your OTP. Call the number on the back
+      of your card.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.1.1 Fraud and Theft, Social Engineering
+      (pp. 21-22) and Sec. 10.7 Identification and Authentication (pp. 62-63); Cybersecurity
+      Handbook (Greece NCSA), Ch. 12, sub-control 12.2 (pp. 51-52)
+    hint: 'What does an OTP do: block a payment, or approve one?'
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B17
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: An online game Paolo plays was hacked, and its user passwords were leaked.
+      Paolo uses the <b>same password</b> for the game and his school email. <b>What
+      is the main risk, and what should he do?</b>
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: The handbook lists stealing a password from a personal account that
+      is also used for another account as a common way credentials are compromised.
+      It advises a different password for each account and two-factor authentication
+      where supported.
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: same password
+      label: Reuse
+      finding: One leaked password can open every account that uses it.
+      linkAddress: 
+      clueId: c1
+      part: 
+    evidence:
+    - id: c1
+      title: Reuse
+      whyItMatters: One leaked password can open every account that uses it.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - No risk, because only the game was hacked
+    - Attackers can try the leaked password on his other accounts; he should change
+      it everywhere, use a different password for each account and turn on two-factor
+      authentication
+    - He should delete the game only
+    - He should post a warning on social media and keep the password
+    correctChoice: 1
+    feedback: Exactly! One leaked password can open every account that shares it.
+      Make each one unique.
+    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 5 User Authentication
+      (pp. 26-28); Ch. 10, sub-control 10.6 (pp. 43-47)
+    hint: If the leaked password opens the game, what else could it open?
     activity:
       kind: 0
       title: 
@@ -338,9 +376,9 @@ MonoBehaviour:
     sender: Security Team
     senderDetail: security@yourcompany.example
     subject: Welcome to the operations room
-    body: Your workstation OPS-WS3 is ready. The case-files computer by the west
-      wall holds trusted contacts, order history, account activity and the IT policy.
-      Compare every flagged message with it before you decide.
+    body: Your workstation OPS-WS3 is ready. Strange calls have been coming in today.
+      Search the room for records and compare every flagged message with them before
+      you decide.
     link: 
     correctVerdict: 0
     scenarioContext: 
@@ -453,7 +491,7 @@ MonoBehaviour:
     body: No extra records are needed in this room. Everything you need is in each
       question.
   - title: How This Room Works
-    body: '1. 3 questions arrive one at a time, in a new order each attempt.
+    body: '1. 5 questions arrive one at a time, in a new order each attempt.
 
 
       2.
@@ -469,7 +507,7 @@ MonoBehaviour:
 
 
       Goal:
-      score 295+ to unlock the next room.'
+      score 430+ to unlock the next room.'
   firstMessageDelay: 10
   delayBetweenMessages: {x: 10, y: 20}
   minimumActivityDelay: 5
@@ -489,17 +527,16 @@ MonoBehaviour:
     overtimePenaltyPerStep: 5
     maxTimePenalty: 25
     minCorrectPoints: 160
-  oneStarScore: 110
-  twoStarScore: 295
-  threeStarScore: 600
-  minScoreToUnlockNext: 295
+  oneStarScore: 245
+  twoStarScore: 430
+  threeStarScore: 1000
+  minScoreToUnlockNext: 430
   nextLevelId: level_4
   nextSceneName: Room4_DigitalForensicsLab
   lessons:
-  - Spot scams that use feelings and rush you, and check through a number you know.
-  - Know that the name on your phone doesn't prove who sent a text.
-  - Never share an OTP, PIN or CVV, even with someone who says they are from your
-    bank.
+  - 'An OTP approves payments: never share it.'
+  - Two-factor login protects you only while you keep the code to yourself.
+  - Fake callers and support pages pretend to be your bank.
   learningSummary: 
   performanceHigh: Outstanding analysis! You weighed every clue against the evidence
     and made sharp decisions.

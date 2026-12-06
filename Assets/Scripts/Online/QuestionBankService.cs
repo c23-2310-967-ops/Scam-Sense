@@ -130,6 +130,31 @@ public static class QuestionBankService
     public static async Task<System.Collections.Generic.List<HistoryEntry>> HistoryAsync(string questionId) =>
         SupabaseClient.ParseArray<HistoryEntry>(await Client.RpcAsync("question_history", "{\"p_question\":" + QuestionEditing.Str(questionId) + "}"));
 
+    // ---------- Validation (supabase/migrations/20261206120000_question_validation.sql) ----------
+
+    /// <summary>
+    /// Records a teacher or expert verdict. Teachers: teacher track only, in their own name (the server fills it in).
+    /// Admins: either track, from the signed form (reviewer required unless Pending). The other track is never touched.
+    /// </summary>
+    public static async Task<Result> SetValidationAsync(string questionId, string track, string status, string comments,
+                                                        string reviewer = null, string role = null, string date = null,
+                                                        string ratings = null, string document = null)
+    {
+        string S(string s) => s == null ? "null" : QuestionEditing.Str(s);
+        var r = Parse(await Client.RpcAsync("set_question_validation",
+            "{\"p_question\":" + S(questionId) + ",\"p_track\":" + S(track) + ",\"p_status\":" + S(status) +
+            ",\"p_comments\":" + S(comments ?? "") + ",\"p_reviewer\":" + S(reviewer) + ",\"p_role\":" + S(role) +
+            ",\"p_date\":" + S(date) + ",\"p_ratings\":" + S(ratings) + ",\"p_document\":" + S(document) + "}"));
+        if (r.ok) AfterChange();
+        return r;
+    }
+
+    [Serializable] public class ValidationEvent { public string track, status, reviewer, role, comments, decided_at; }
+
+    /// <summary>Every verdict recorded for a question, newest first.</summary>
+    public static async Task<System.Collections.Generic.List<ValidationEvent>> ValidationHistoryAsync(string questionId) =>
+        SupabaseClient.ParseArray<ValidationEvent>(await Client.RpcAsync("question_validation_history", "{\"p_question\":" + QuestionEditing.Str(questionId) + "}"));
+
     static Result Parse(string json) => (string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<Result>(json)) ?? new Result { ok = false, error = "The server didn't answer." };
 
     /// <summary>The game downloads the new content now, so the next level played on this PC uses it.</summary>

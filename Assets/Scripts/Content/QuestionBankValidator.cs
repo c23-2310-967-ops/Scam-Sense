@@ -57,14 +57,36 @@ public static class QuestionBankValidator
                 issues.Add(Warn(q.questionId, $"level '{q.levelId}' does not exist, so this question is never asked"));
         }
 
+        if (!string.IsNullOrEmpty(bank.playRule) && !QuestionValidationRules.PlayRules.Contains(bank.playRule))
+            issues.Add(Warn("", $"playRule '{bank.playRule}' is not {string.Join(" or ", QuestionValidationRules.PlayRules)}; EitherApproved is used"));
+        string rule = QuestionValidationRules.Rule(bank);
+        foreach (var q in bank.questions.Where(q => q != null && q.isActive))
+            foreach (var (who, r) in new[] { ("teacher", q.validation?.teacher), ("expert", q.validation?.expert) })
+                if (r != null && !string.IsNullOrEmpty(r.status) && !QuestionValidationRules.Statuses.Contains(r.status))
+                    issues.Add(Warn(q.questionId, $"{who} validation status '{r.status}' is not one of {string.Join(", ", QuestionValidationRules.Statuses)} (counts as Pending)"));
+
         foreach (var l in bank.levels.Where(l => l != null && !string.IsNullOrWhiteSpace(l.levelId)))
         {
             var active = bank.questions.Where(q => q != null && q.isActive && q.levelId == l.levelId).ToList();
+            var playable = active.Where(q => QuestionValidationRules.MeetsRule(q, rule)).ToList();
+            int asked = l.draw != null && l.draw.IsSet ? l.draw.Total : playable.Count;
             if (active.Count == 0) issues.Add(Warn(l.levelId, "no active questions: the level's built-in fallback questions will be used"));
-            else if (active.Count < LevelContentRules.MinQuestionsPerRoom || active.Count > LevelContentRules.MaxQuestionsPerRoom)
-                issues.Add(Warn(l.levelId, $"{active.Count} active questions (a room is designed for {LevelContentRules.MinQuestionsPerRoom}-{LevelContentRules.MaxQuestionsPerRoom})"));
-            if (l.tutorial && !string.IsNullOrEmpty(l.firstQuestion) && !active.Any(q => q.questionId == l.firstQuestion))
-                issues.Add(Warn(l.levelId, $"firstQuestion '{l.firstQuestion}' is not an active question of this level; the order is fully shuffled"));
+            else if (playable.Count == 0) issues.Add(Warn(l.levelId, "no validated question: the level's built-in fallback questions will be used"));
+            else if (asked < LevelContentRules.MinQuestionsPerRoom || asked > LevelContentRules.MaxQuestionsPerRoom)
+                issues.Add(Warn(l.levelId, $"{asked} questions per attempt (a room is designed for {LevelContentRules.MinQuestionsPerRoom}-{LevelContentRules.MaxQuestionsPerRoom})"));
+            if (l.draw != null && l.draw.IsSet)
+                foreach (var d in Difficulties)
+                {
+                    int want = l.draw.For(d);
+                    if (want <= 0) continue;
+                    // Twins (same conceptGroup) count once: an attempt never draws two of them.
+                    int have = playable.Where(q => q.difficulty == d && (l.firstQuestion != q.questionId || !l.tutorial))
+                                       .GroupBy(q => string.IsNullOrEmpty(q.conceptGroup) ? "#" + q.questionId : q.conceptGroup).Count()
+                             + (l.tutorial && playable.Any(q => q.questionId == l.firstQuestion && q.difficulty == d) ? 1 : 0);
+                    if (have < want) issues.Add(Warn(l.levelId, $"draws {want} {d} but only {have} validated {d} question(s) are in its pool"));
+                }
+            if (l.tutorial && !string.IsNullOrEmpty(l.firstQuestion) && !playable.Any(q => q.questionId == l.firstQuestion))
+                issues.Add(Warn(l.levelId, $"firstQuestion '{l.firstQuestion}' is not an active, validated question of this level; the order is fully shuffled"));
             if (l.inbox != null)
                 foreach (var m in l.inbox)
                 {

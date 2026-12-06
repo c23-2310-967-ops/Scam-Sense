@@ -35,7 +35,7 @@ public static class RoomPuzzleContent
     }
 
     // ------------------------------------------------------------------ Level 1: home office (tutorial)
-    // Questions: E03 (guided), E02 (phone), L01 (behind the computer PIN).
+    // Questions: 3 Easy drawn per attempt: the guided B23 first, then slot1 (drawer) and slot2 (computer PIN).
 
     static void Level1(RoomPuzzleSet s)
     {
@@ -86,20 +86,19 @@ public static class RoomPuzzleContent
             fragments = { new CodeFragment { index = -1, elementId = "bedroom_photo", text = "PIN on the back of the bedroom photo: <b>{secret:computer_pin}</b>" } },
         });
 
-        // The delivery text arrives once the order list is in your evidence, so you can use it.
-        Gate(s, "E02", "Your phone buzzes: a new text.", Cond(PuzzleConditionType.ElementOpened, "bedside_drawer"));
-        Gate(s, "L01", "The computer is unlocked. A new email is waiting.", Cond(PuzzleConditionType.Flag, "computer_unlocked"), Cond(PuzzleConditionType.ElementOpened, "coat_rack"));
+        // Questions are drawn at random each attempt (LevelContentRecord.draw), so gates name slots: slot1 = the 1st
+        // drawn question after the guided one, slot2 the 2nd. Slots are in Easy -> Medium -> Hard order.
+        Gate(s, Slot(1), "Something new just arrived. Check it.", Cond(PuzzleConditionType.ElementOpened, "bedside_drawer"));
+        Gate(s, Slot(2), "The computer is unlocked. Something new is waiting.", Cond(PuzzleConditionType.Flag, "computer_unlocked"), Cond(PuzzleConditionType.ElementOpened, "coat_rack"));
 
         Objective(s, "search", "Search your room for evidence about your week.", new[] { "bedside_drawer", "coat_rack" },
             Cond(PuzzleConditionType.ElementOpened, "bedside_drawer"), Cond(PuzzleConditionType.ElementOpened, "coat_rack"));
         Objective(s, "unlock_computer", "Find the PIN and unlock your computer.", new[] { "bedroom_photo", "home_computer" }, Cond(PuzzleConditionType.Flag, "computer_unlocked"));
 
-        Cite(s, "E02", "orders", "You ordered nothing this month, so there is no parcel to deliver.");
-        Cite(s, "L01", "library_slip", "You reserved a book on Monday, so a \"your book is ready\" email is expected.");
     }
 
     // ------------------------------------------------------------------ Level 2: the office (covering for Dana)
-    // Questions: GC1 (phone, arrives on its own), E09 and M01 (on Dana's computer).
+    // Questions: 3 Easy + 1 Medium drawn per attempt, in slots 1-4 (to-do list, computer, IT tickets, all desk work).
     // Redesign (2026-12-01): "read the desk like an attacker". No keys: the whole puzzle is guessing Dana's weak
     // password from what is on the desk. Three pieces of evidence, each one backs up one message.
 
@@ -157,7 +156,7 @@ public static class RoomPuzzleContent
             id = "printer_cabinet", kind = PuzzleElementKind.Clue, displayName = "printer tray",
             flavourText = "The last printout is an IT bulletin pinned for all staff.",
             rewards = { Evidence("it_bulletin", "IT security bulletin",
-                "Real security warnings come from <b>your antivirus app</b>, not from web pages.\nNever call a phone number shown on a pop-up. Close the browser and tell IT.") },
+                "This office's antivirus is <b>SecureShield</b>. Its alerts appear in the corner of the taskbar.\nIT help desk: ext. 2000.") },
         });
         Add(s, new PuzzleElement
         {
@@ -176,22 +175,20 @@ public static class RoomPuzzleContent
             },
         });
 
-        Gate(s, "GC1", "Your phone buzzes: a new text.", Cond(PuzzleConditionType.ElementOpened, "comms_desk"));
-        Gate(s, "E09", "Dana's computer is unlocked. Something is happening on the screen.", Cond(PuzzleConditionType.Flag, "computer_unlocked"), Cond(PuzzleConditionType.ElementOpened, "printer_cabinet"));
-        Gate(s, "M01", "", Cond(PuzzleConditionType.Flag, "computer_unlocked"), Cond(PuzzleConditionType.Flag, "ticket_log_read"));
+        Gate(s, Slot(1), "Something new just arrived. Check it.", Cond(PuzzleConditionType.ElementOpened, "comms_desk"));
+        Gate(s, Slot(2), "Dana's computer is unlocked. Something new is waiting.", Cond(PuzzleConditionType.Flag, "computer_unlocked"), Cond(PuzzleConditionType.ElementOpened, "printer_cabinet"));
+        Gate(s, Slot(3), "", Cond(PuzzleConditionType.Flag, "computer_unlocked"), Cond(PuzzleConditionType.Flag, "ticket_log_read"));
+        Gate(s, Slot(4), "One more case is waiting.", Cond(PuzzleConditionType.Flag, "computer_unlocked"), Cond(PuzzleConditionType.Flag, "ticket_log_read"), Cond(PuzzleConditionType.ElementOpened, "comms_desk"), Cond(PuzzleConditionType.ElementOpened, "printer_cabinet"));
 
         Objective(s, "unlock_computer", "Guess Dana's password from the desk.", new[] { "cat_photo", "wall_calendar", "dana_computer" }, Cond(PuzzleConditionType.Flag, "computer_unlocked"));
         Objective(s, "desk_papers", "Read the printer tray and your to-do list.", new[] { "printer_cabinet", "comms_desk" },
             Cond(PuzzleConditionType.ElementOpened, "printer_cabinet"), Cond(PuzzleConditionType.ElementOpened, "comms_desk"));
         Objective(s, "tickets", "Check today's IT tickets in the filing cabinet.", new[] { "filing_cabinet" }, Cond(PuzzleConditionType.ElementOpened, "filing_cabinet"));
 
-        Cite(s, "GC1", "todo", "You already finished GCash ID verification in the app last year, so this \"verify now\" text is fake.");
-        Cite(s, "E09", "it_bulletin", "Real warnings come from your antivirus app, never from a web page with a phone number to call.");
-        Cite(s, "M01", "ticket_log", "You asked for this reset yourself at 09:14, and it comes from novacloud.example.");
     }
 
     // ------------------------------------------------------------------ Level 3: cyber-ops room
-    // Questions: M08 (phone, arrives on its own), CC2 (behind the two-factor locker), M04 (family photo).
+    // Questions: 1 Easy + 3 Medium + 1 Hard drawn per attempt, in slots 1-5 (shelf box, photo, badge, locker, all).
     // Redesign (2026-12-01): "the code that must never leave your hands". No digit hunt: scanning your badge (something
     // you HAVE) texts you a real one-time code (something you KNOW) that opens the locker. Right after, a "bank" caller
     // asks for the code you just received. Each piece of evidence backs up one message.
@@ -206,7 +203,7 @@ public static class RoomPuzzleContent
         Item(s, "staff_badge", "staff badge", "Your OPS-WS3 badge: something you HAVE.");
 
         Add(s, Look("server_rack", "server rack", "Humming quietly. Every light is green."));
-        Add(s, Look("awareness_poster", "awareness poster", "\"STOP - CHECK - VERIFY. Never share a one-time code, not even with IT.\""));
+        Add(s, Look("awareness_poster", "awareness poster", "\"STOP - CHECK - VERIFY. Think before you click.\""));
         Add(s, Look("coffee_cabinet", "coffee cabinet", "Mugs, instant coffee and a note: \"Wash your own cup!\""));
         Add(s, Look("wall_clock", "wall clock", "10:20. The calls started at 10:02."));
         Add(s, Look("network_cabinet", "network cabinet", "Patch cables and two seized cafe Wi-Fi routers, labelled for analysis."));
@@ -251,7 +248,7 @@ public static class RoomPuzzleContent
             id = "shelf_box", kind = PuzzleElementKind.Clue, displayName = "box on the top shelf",
             flavourText = "Inside: your welcome letter from ExampleBank, kept for reference.",
             rewards = { Evidence("bank_letter", "ExampleBank welcome letter",
-                "\"Our only website is <b>examplebank.example</b>. We never send links by text and never ask you to update your details by message.\"") },
+                "\"Welcome to ExampleBank. Our only website is <b>examplebank.example</b>, and our app is ExampleBank Mobile.\"") },
             hints = Hints("Important letters get filed up high.", "Slide out the box on the top shelf."),
         });
         Add(s, new PuzzleElement
@@ -268,9 +265,11 @@ public static class RoomPuzzleContent
             fragments = { new CodeFragment { index = -1, elementId = "badge_reader", text = "Code texted to your phone: <b>{secret:locker_pin}</b>" } },
         });
 
-        Gate(s, "CC2", "Your phone rings: \"Bank Fraud Department\".", Cond(PuzzleConditionType.ElementOpened, "mfa_locker"));
-        Gate(s, "M04", "", Cond(PuzzleConditionType.ElementOpened, "family_photo"));
-        Gate(s, "M08", "Your phone buzzes: a text from \"ExampleBank\".", Cond(PuzzleConditionType.ElementOpened, "shelf_box"));
+        Gate(s, Slot(1), "Something new just arrived. Check it.", Cond(PuzzleConditionType.ElementOpened, "shelf_box"));
+        Gate(s, Slot(2), "", Cond(PuzzleConditionType.ElementOpened, "family_photo"));
+        Gate(s, Slot(3), "Your phone rings.", Cond(PuzzleConditionType.ElementOpened, "badge_reader"));
+        Gate(s, Slot(4), "", Cond(PuzzleConditionType.ElementOpened, "mfa_locker"));
+        Gate(s, Slot(5), "One more case is waiting.", Cond(PuzzleConditionType.ElementOpened, "mfa_locker"), Cond(PuzzleConditionType.ElementOpened, "shelf_box"), Cond(PuzzleConditionType.ElementOpened, "family_photo"));
 
         Objective(s, "find_badge", "Find your staff badge.", new[] { "archive_box" }, Cond(PuzzleConditionType.HasItem, "staff_badge"));
         Objective(s, "scan_badge", "Scan your badge at the locker to get a one-time code.", new[] { "badge_reader" }, Cond(PuzzleConditionType.ElementOpened, "badge_reader"));
@@ -278,13 +277,10 @@ public static class RoomPuzzleContent
         Objective(s, "personal", "Check the box on the top shelf and the photo on your desk.", new[] { "shelf_box", "family_photo" },
             Cond(PuzzleConditionType.ElementOpened, "shelf_box"), Cond(PuzzleConditionType.ElementOpened, "family_photo"));
 
-        Cite(s, "M08", "bank_letter", "ExampleBank's only website is examplebank.example and it never sends links by text. This link is examplebank-ph.example.");
-        Cite(s, "CC2", "otp_sms", "Real codes come with a warning: no one will ever ask for them. A caller asking for your code is a scammer, whatever name they use.");
-        Cite(s, "M04", "family_photo", "Migs's real number is saved in your phone. Call that number to check before sending money.");
     }
 
     // ------------------------------------------------------------------ Level 4: forensics lab
-    // Questions: CC3 (email, arrives on its own), M10 (USB in the analysis laptop), M09 (voicemail).
+    // Questions: 4 Medium + 2 Hard drawn per attempt, in slots 1-6 (records, custody, locker, voicemail, laptop, all).
     // Redesign (2026-12-01): "follow procedure, then cross-check". The chain of custody stays (stamp, form, locker,
     // sandbox laptop); the voicemail extension hunt is gone: the lab phone's voicemail light blinks, and the staff
     // directory is used to check who really called. Each piece of evidence backs up one message.
@@ -349,21 +345,25 @@ public static class RoomPuzzleContent
             id = "staff_directory", kind = PuzzleElementKind.Clue, displayName = "staff directory",
             flavourText = "The printed staff directory by the door.",
             rewards = { Evidence("staff_directory", "Staff directory",
-                "<b>Dean Reyes</b>   office ext. <b>2104</b>   reyes@uphs-school.example\n<b>IT Help Desk</b>   ext. 2000\n\n" +
+                "<b>Dean Reyes</b>   office ext. <b>2104</b>   reyes@uphsl-binan.example\n<b>IT Help Desk</b>   ext. 2000\n\n" +
                 "Password resets go to the <b>school account only</b>.") },
             hints = Hints("Who is the dean, really?", "Read the staff directory by the door."),
         });
         Add(s, new PuzzleElement
         {
             id = "archive_cabinet", kind = PuzzleElementKind.Container, displayName = "records cabinet",
-            rewards = { Evidence("card_records", "Card account records",
+            flavourText = "Your own drawer: you keep your bank papers here to compare with the messages you get.",
+            rewards = { Evidence("card_records", "Your card records",
                 "Your bank's real domain: <b>yourbank.example</b>.\nCard ending 4821: statements usually arrive in the second week of the month.\nThis month's spending: <b>₱3,215.40</b>.") },
             hints = Hints("Old records can prove what is real.", "Open the records cabinet."),
         });
 
-        Gate(s, "M10", "The analysis laptop found a suspicious file.", Cond(PuzzleConditionType.ElementOpened, "sandbox_laptop"));
-        Gate(s, "M09", "", Cond(PuzzleConditionType.ElementOpened, "lab_phone"), Cond(PuzzleConditionType.ElementOpened, "staff_directory"));
-        Gate(s, "CC3", "A new email: your card statement.", Cond(PuzzleConditionType.ElementOpened, "archive_cabinet"));
+        Gate(s, Slot(1), "Something new just arrived. Check it.", Cond(PuzzleConditionType.ElementOpened, "archive_cabinet"));
+        Gate(s, Slot(2), "", Cond(PuzzleConditionType.HasItem, "stamped_form"));
+        Gate(s, Slot(3), "", Cond(PuzzleConditionType.ElementOpened, "evidence_locker"));
+        Gate(s, Slot(4), "", Cond(PuzzleConditionType.ElementOpened, "lab_phone"), Cond(PuzzleConditionType.ElementOpened, "staff_directory"));
+        Gate(s, Slot(5), "The analysis laptop finished. A new case is waiting.", Cond(PuzzleConditionType.ElementOpened, "sandbox_laptop"));
+        Gate(s, Slot(6), "One more case is waiting.", Cond(PuzzleConditionType.ElementOpened, "sandbox_laptop"), Cond(PuzzleConditionType.ElementOpened, "staff_directory"), Cond(PuzzleConditionType.ElementOpened, "archive_cabinet"));
 
         Objective(s, "records", "Check your card records in the records cabinet.", new[] { "archive_cabinet" }, Cond(PuzzleConditionType.ElementOpened, "archive_cabinet"));
         Objective(s, "custody", "Log the evidence: stamp the custody form.", new[] { "evidence_stamp", "custody_form" }, Cond(PuzzleConditionType.HasItem, "stamped_form"));
@@ -372,13 +372,10 @@ public static class RoomPuzzleContent
         Objective(s, "voicemail", "Play the voicemail, then check the staff directory.", new[] { "lab_phone", "staff_directory" },
             Cond(PuzzleConditionType.ElementOpened, "lab_phone"), Cond(PuzzleConditionType.ElementOpened, "staff_directory"));
 
-        Cite(s, "CC3", "card_records", "It comes from yourbank.example, arrives in the second week, and ₱3,215.40 matches what you spent.");
-        Cite(s, "M10", "seized_items", "Nobody sent this file: it was found on a desk with a guess on a sticky note. An unexpected .docm that asks to enable content is a trap.");
-        Cite(s, "M09", "staff_directory", "The real Dean Reyes is on ext. 2104 with a school email. Call that number back; resets go to the school account only.");
     }
 
     // ------------------------------------------------------------------ Level 5: MacLab (finale)
-    // Questions: H07 (web page, arrives on its own), H09 (QR poster), GC3 (incident drop box).
+    // Questions: 3 Medium + 4 Hard drawn per attempt, in slots 1-7 (notice board, cabinets, QR poster, drop box).
     // Redesign (2026-12-01): "put the whole picture together, then respond". No code at all: the incident drop box
     // accepts the report once the three reports by the entrance are collected. The spare ID card under the QR sticker
     // stays. Each piece of evidence backs up one message.
@@ -407,7 +404,7 @@ public static class RoomPuzzleContent
             id = "notice_board", kind = PuzzleElementKind.Clue, displayName = "student notice board",
             flavourText = "A printout of a student-group post: \"Scholarship Grant 2027 - apply today!\" It uses the school logo.",
             rewards = { Evidence("scholarship_post", "Scholarship post",
-                "A \"Scholarship Grant 2027\" form shared in a student group, with the school logo.\nThe Scholarship Office's notice beside it: <b>\"We never ask for your MPIN or a selfie with your ID.\"</b>") },
+                "A \"Scholarship Grant 2027\" form shared in a student group, with the school logo.\nThe Scholarship Office's notice beside it: <b>\"Official scholarship forms are posted only on the student portal. Contact: scholarship@uphsl-binan.example.\"</b>") },
             hints = Hints("Notice boards hold more than notices.", "Read the student notice board by the entrance."),
         });
         Add(s, new PuzzleElement
@@ -424,7 +421,7 @@ public static class RoomPuzzleContent
             id = "records_cabinet", kind = PuzzleElementKind.Container, displayName = "records cabinet",
             rewards = { Evidence("helpdesk_notes", "Help-desk notes",
                 "Several students reported fake \"GCash rewards\" pages on social media this week.\n" +
-                "<b>If money is taken:</b> report it at once in the GCash app's Help Center, change your MPIN, and tell the school IT office.") },
+                "Two said money left their GCash account <b>within an hour</b> of typing their MPIN on one of those pages.") },
             hints = Hints("IT keeps notes on every report.", "Open the records cabinet."),
         });
         Add(s, new PuzzleElement
@@ -446,18 +443,19 @@ public static class RoomPuzzleContent
             hints = Hints("A report needs all of its evidence.", "Collect the notice-board post, the QR sticker and the help-desk notes, then use the incident drop box."),
         });
 
-        Gate(s, "H07", "", Cond(PuzzleConditionType.ElementOpened, "notice_board"));
-        Gate(s, "H09", "", Cond(PuzzleConditionType.ElementOpened, "qr_poster"));
-        Gate(s, "GC3", "The incident report is in your evidence.", Cond(PuzzleConditionType.ElementOpened, "drop_box"));
+        Gate(s, Slot(1), "", Cond(PuzzleConditionType.ElementOpened, "notice_board"));
+        Gate(s, Slot(2), "", Cond(PuzzleConditionType.ElementOpened, "supply_cabinet"));
+        Gate(s, Slot(3), "", Cond(PuzzleConditionType.ElementOpened, "records_cabinet"));
+        Gate(s, Slot(4), "", Cond(PuzzleConditionType.ElementOpened, "qr_poster"));
+        Gate(s, Slot(5), "The reports are filed. A new case is waiting.", Cond(PuzzleConditionType.ElementOpened, "drop_box"));
+        Gate(s, Slot(6), "", Cond(PuzzleConditionType.ElementOpened, "drop_box"), Cond(PuzzleConditionType.ElementOpened, "qr_poster"));
+        Gate(s, Slot(7), "The last case is waiting.", Cond(PuzzleConditionType.ElementOpened, "drop_box"), Cond(PuzzleConditionType.ElementOpened, "qr_poster"), Cond(PuzzleConditionType.ElementOpened, "notice_board"));
 
         Objective(s, "entrance", "Collect the reports by the entrance.", new[] { "notice_board", "supply_cabinet", "records_cabinet" },
             Cond(PuzzleConditionType.ElementOpened, "notice_board"), Cond(PuzzleConditionType.HasItem, "id_card"), Cond(PuzzleConditionType.ElementOpened, "records_cabinet"));
         Objective(s, "qr", "Check the canteen QR poster.", new[] { "qr_poster" }, Cond(PuzzleConditionType.ElementOpened, "qr_poster"));
         Objective(s, "dropbox", "File the three reports in the incident drop box.", new[] { "drop_box" }, Cond(PuzzleConditionType.ElementOpened, "drop_box"));
 
-        Cite(s, "H07", "scholarship_post", "The real Scholarship Office never asks for your MPIN or a selfie with your ID.");
-        Cite(s, "H09", "qr_sticker", "The QR code is a sticker over the real one, so it leads to a fake payment page.");
-        Cite(s, "GC3", "helpdesk_notes", "Report it at once in the GCash app's Help Center and change your MPIN.");
     }
 
     // ------------------------------------------------------------------ helpers
@@ -478,6 +476,7 @@ public static class RoomPuzzleContent
     static PuzzleReward Note(string key, string title, string body) => new PuzzleReward { type = PuzzleRewardType.NoteText, id = key, title = title, body = body };
     static PuzzleReward Evidence(string key, string title, string body) => new PuzzleReward { type = PuzzleRewardType.AddEvidence, id = key, title = title, body = body };
 
+    static string Slot(int n) => RoomPuzzleSet.Slot(n);
     static void Gate(RoomPuzzleSet s, string questionId, string note, params PuzzleCondition[] conds) =>
         s.gates.Add(new QuestionGate { questionId = questionId, requires = new List<PuzzleCondition>(conds), arrivalNote = note, arrival = GateArrival.Immediate });
 

@@ -115,7 +115,7 @@ public static class PuzzleSetValidator
             if (g == null) continue;
             string at = $"{where}/gate {g.questionId}";
             CheckConditions(at, g.requires);
-            if (levelQuestionIds != null && !levelQuestionIds.Contains(g.questionId))
+            if (levelQuestionIds != null && RoomPuzzleSet.SlotNumber(g.questionId) == 0 && !levelQuestionIds.Contains(g.questionId))
                 issues.Add(Warn(at, "question is not active in this level: the gate is ignored and its reward is just a document"));
             if (g.requires == null || g.requires.Count == 0) issues.Add(Warn(at, "gate with no conditions (it is always open)"));
         }

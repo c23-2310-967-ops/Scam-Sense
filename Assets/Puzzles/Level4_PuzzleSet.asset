@@ -209,7 +209,7 @@ MonoBehaviour:
     - type: 2
       id: staff_directory
       title: Staff directory
-      body: '<b>Dean Reyes</b>   office ext. <b>2104</b>   reyes@uphs-school.example
+      body: '<b>Dean Reyes</b>   office ext. <b>2104</b>   reyes@uphsl-binan.example
 
         <b>IT
         Help Desk</b>   ext. 2000
@@ -225,7 +225,8 @@ MonoBehaviour:
     kind: 1
     displayName: records cabinet
     prompt: 
-    flavourText: 
+    flavourText: 'Your own drawer: you keep your bank papers here to compare with
+      the messages you get.'
     zone: 
     requires: []
     requiresHint: 
@@ -240,7 +241,7 @@ MonoBehaviour:
     rewards:
     - type: 2
       id: card_records
-      title: Card account records
+      title: Your card records
       body: "Your bank's real domain: <b>yourbank.example</b>.\nCard ending 4821:
         statements usually arrive in the second week of the month.\nThis month's
         spending: <b>\u20B13,215.40</b>."
@@ -250,13 +251,25 @@ MonoBehaviour:
     - Open the records cabinet.
   secrets: []
   gates:
-  - questionId: M10
+  - questionId: slot1
     requires:
     - type: 2
-      id: sandbox_laptop
+      id: archive_cabinet
     arrival: 1
-    arrivalNote: The analysis laptop found a suspicious file.
-  - questionId: M09
+    arrivalNote: Something new just arrived. Check it.
+  - questionId: slot2
+    requires:
+    - type: 0
+      id: stamped_form
+    arrival: 1
+    arrivalNote: 
+  - questionId: slot3
+    requires:
+    - type: 2
+      id: evidence_locker
+    arrival: 1
+    arrivalNote: 
+  - questionId: slot4
     requires:
     - type: 2
       id: lab_phone
@@ -264,12 +277,22 @@ MonoBehaviour:
       id: staff_directory
     arrival: 1
     arrivalNote: 
-  - questionId: CC3
+  - questionId: slot5
     requires:
+    - type: 2
+      id: sandbox_laptop
+    arrival: 1
+    arrivalNote: The analysis laptop finished. A new case is waiting.
+  - questionId: slot6
+    requires:
+    - type: 2
+      id: sandbox_laptop
+    - type: 2
+      id: staff_directory
     - type: 2
       id: archive_cabinet
     arrival: 1
-    arrivalNote: 'A new email: your card statement.'
+    arrivalNote: One more case is waiting.
   objectives:
   - id: records
     text: Check your card records in the records cabinet.
@@ -310,19 +333,7 @@ MonoBehaviour:
     focusElements:
     - lab_phone
     - staff_directory
-  citations:
-  - questionId: CC3
-    evidenceKey: card_records
-    why: "It comes from yourbank.example, arrives in the second week, and \u20B13,215.40
-      matches what you spent."
-  - questionId: M10
-    evidenceKey: seized_items
-    why: 'Nobody sent this file: it was found on a desk with a guess on a sticky
-      note. An unexpected .docm that asks to enable content is a trap.'
-  - questionId: M09
-    evidenceKey: staff_directory
-    why: The real Dean Reyes is on ext. 2104 with a school email. Call that number
-      back; resets go to the school account only.
+  citations: []
   hints:
     subtleSeconds: 40
     nudgeSeconds: 80

@@ -40,14 +40,28 @@ public class RoomInvestigationTests
         return set;
     }
 
-    static LevelDefinition ResolvedLevel(string levelId)
+    static LevelDefinition ResolvedLevel(string levelId, int? seed = null)
     {
         foreach (var g in AssetDatabase.FindAssets("t:LevelDefinition"))
         {
             var l = AssetDatabase.LoadAssetAtPath<LevelDefinition>(AssetDatabase.GUIDToAssetPath(g));
-            if (l != null && l.levelId == levelId) return LevelContentResolver.Resolve(l).level;
+            if (l != null && l.levelId == levelId)
+                return (seed == null ? LevelContentResolver.Resolve(l, QuestionBankRepository.Current)
+                                     : LevelContentResolver.Resolve(l, QuestionBankRepository.Current, new System.Random(seed.Value))).level;
         }
         return null;
+    }
+
+    /// <summary>The drawn questions as the game binds them to slots (QuizManager.BindPuzzles): the tutorial's guided one excluded.</summary>
+    static List<string> SlotQuestions(LevelDefinition level) =>
+        level.messages.Where(m => m != null && !(level.tutorial && m.id == level.tutorialFirstQuestion)).Select(m => m.id).ToList();
+
+    /// <summary>The gate that holds <paramref name="id"/> back in an attempt whose questions fill the slots in <paramref name="slots"/> order.</summary>
+    static QuestionGate GateFor(RoomPuzzleSet set, List<string> slots, string id)
+    {
+        if (!RoomPuzzleSet.UsesSlots(set)) return set.Gate(id);
+        int i = slots.IndexOf(id);
+        return i < 0 ? null : set.Gate(RoomPuzzleSet.Slot(i + 1));
     }
 
     [TestCaseSource(nameof(Levels))]
@@ -59,8 +73,14 @@ public class RoomInvestigationTests
         var ids = new HashSet<string>(resolved.messages.Select(m => m.id));
         var issues = PuzzleSetValidator.Validate(set, null, ids);
         Assert.IsFalse(PuzzleSetValidator.HasErrors(issues), string.Join("\n", issues));
+        // 2026-12-06: gates name slots ("slot1"...); each attempt fills them with the questions it drew.
+        int slots = SlotQuestions(resolved).Count;
         foreach (var g in set.gates)
-            Assert.IsTrue(ids.Contains(g.questionId), $"Level {level}: gate {g.questionId} is not an active question of the level (it would never be asked)");
+        {
+            int n = RoomPuzzleSet.SlotNumber(g.questionId);
+            if (n > 0) Assert.LessOrEqual(n, slots, $"Level {level}: gate {g.questionId}, but an attempt only draws {slots} questions after the guided one");
+            else Assert.IsTrue(ids.Contains(g.questionId), $"Level {level}: gate {g.questionId} is not an active question of the level (it would never be asked)");
+        }
         // 2026-12-03: questions come from the investigation. Only the Level 1 tutorial starts with a guided question;
         // in every other room each question waits for the evidence that proves it.
         if (level == 1) Assert.Less(set.gates.Count, ids.Count, "Level 1: the guided first question arrives without a puzzle");
@@ -170,29 +190,65 @@ public class RoomInvestigationTests
     public void LockedComputers_NeverHoldAnUngatedMessage(int level)
     {
         var set = Set(level);
-        var resolved = ResolvedLevel(set.levelId);
         var scene = EditorSceneManager.OpenScene(RoomInvestigationBuilder.Scenes[level - 1], OpenSceneMode.Single);
         var all = scene.GetRootGameObjects();
         var locks = all.SelectMany(r => r.GetComponentsInChildren<ComputerLock>(true)).ToList();
         if (locks.Count == 0) Assert.Pass("no locked computer in this room");
         var terminals = all.SelectMany(r => r.GetComponentsInChildren<ComputerTerminal>(true)).ToList();
 
-        foreach (var l in locks)
+        var lockIds = locks.Select(l => l.ElementId).ToList();
+        // Every attempt draws its own questions: check many draws, arranged the way QuizManager.BindPuzzles does.
+        for (int seed = 0; seed < 200; seed++)
         {
-            var term = l.GetComponent<ComputerTerminal>();
-            Assert.IsNotNull(term, "ComputerLock sits on a ComputerTerminal");
-            foreach (var m in resolved.messages.Where(m => MessageChannels.OnComputer(m.channel) && term.Serves(m)))
+            var resolved = ResolvedLevel(set.levelId, seed);
+            bool NeedsLock(string id)
             {
-                // Another unlocked computer that serves it is fine; otherwise the message must wait for this unlock.
-                bool elsewhere = terminals.Any(t => t != term && t.GetComponent<ComputerLock>() == null && t.Serves(m));
-                if (elsewhere) continue;
-                var gate = set.Gate(m.id);
-                Assert.IsNotNull(gate, $"{m.id} ({m.channel}) could arrive on the locked computer before it is unlocked - gate it behind '{l.ElementId}'");
-                // Simulate: with everything except this computer solved, the gate must still be closed.
-                var state = new PuzzleState();
-                var engine = new PuzzleEngine(set, state);
-                Assert.IsFalse(engine.IsQuestionOpen(m.id), $"{m.id} is open from the start but needs the locked computer");
+                var m = resolved.messages.Find(x => x != null && x.id == id);
+                return m != null && MessageChannels.OnComputer(m.channel) && !terminals.Any(t => t.GetComponent<ComputerLock>() == null && t.Serves(m));
+            }
+            var slots = RoomPuzzleSet.ArrangeForLocks(set, SlotQuestions(resolved), NeedsLock, lockIds);
+            int waiting = Enumerable.Range(1, slots.Count).Count(n => lockIds.Any(e => RoomPuzzleSet.SlotWaitsFor(set, n, e)));
+            if (slots.Count(NeedsLock) > waiting) continue;   // more computer questions drawn than slots behind the computer: reported by Draw_RarelyOverfillsTheLockedComputer
+            foreach (var l in locks)
+            {
+                var term = l.GetComponent<ComputerTerminal>();
+                Assert.IsNotNull(term, "ComputerLock sits on a ComputerTerminal");
+                foreach (var m in resolved.messages.Where(m => MessageChannels.OnComputer(m.channel) && term.Serves(m)))
+                {
+                    // Another unlocked computer that serves it is fine; otherwise the message must wait for this unlock.
+                    bool elsewhere = terminals.Any(t => t != term && t.GetComponent<ComputerLock>() == null && t.Serves(m));
+                    if (elsewhere) continue;
+                    var gate = GateFor(set, slots, m.id);
+                    Assert.IsNotNull(gate, $"draw {seed}: {m.id} ({m.channel}) could arrive on the locked computer before it is unlocked - gate it behind '{l.ElementId}'");
+                    if (RoomPuzzleSet.UsesSlots(set))
+                        Assert.IsTrue(RoomPuzzleSet.SlotWaitsFor(set, slots.IndexOf(m.id) + 1, l.ElementId),
+                                      $"draw {seed}: {m.id} is in a slot that doesn't wait for '{l.ElementId}'");
+                    else
+                        Assert.IsFalse(new PuzzleEngine(set, new PuzzleState()).IsQuestionOpen(m.id), $"{m.id} is open from the start but needs the locked computer");
+                }
             }
         }
+    }
+
+    /// <summary>
+    /// A room with a locked computer and more drawn computer questions than slots behind it can't keep them all
+    /// back (the question then waits on the locked screen until the player unlocks it). Keep that rare.
+    /// </summary>
+    [TestCaseSource(nameof(Levels))]
+    public void Draw_RarelyOverfillsTheLockedComputer(int level)
+    {
+        var set = Set(level);
+        if (!RoomPuzzleSet.UsesSlots(set)) Assert.Pass("fixed gates");
+        int over = 0;
+        for (int seed = 0; seed < 200; seed++)
+        {
+            var resolved = ResolvedLevel(set.levelId, seed);
+            var slots = SlotQuestions(resolved);
+            int computer = slots.Count(id => MessageChannels.OnComputer(resolved.messages.First(m => m.id == id).channel));
+            int waiting = Enumerable.Range(1, slots.Count).Count(n => set.gates.Exists(g => g.questionId == RoomPuzzleSet.Slot(n) &&
+                              g.requires.Exists(c => c.type == PuzzleConditionType.Flag && c.id == "computer_unlocked")));
+            if (computer > waiting && set.elements.Exists(e => e.rewards.Exists(r => r.type == PuzzleRewardType.SetFlag && r.id == "computer_unlocked"))) over++;
+        }
+        Assert.LessOrEqual(over, 20, $"Level {level}: {over} of 200 draws have more computer questions than slots behind the locked computer");
     }
 }

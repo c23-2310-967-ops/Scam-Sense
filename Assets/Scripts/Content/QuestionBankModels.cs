@@ -21,6 +21,12 @@ public class QuestionBankFile
     /// <summary>Free text that changes on every edit, e.g. "2026-11-28.1". Shown in logs; cloud bundles use the last edit time.</summary>
     public string contentVersion = "";
     public string source = "";
+    /// <summary>
+    /// Which validation lets a question reach players (<see cref="QuestionValidationRules"/>):
+    /// "EitherApproved" (default) = the teacher OR the expert approved it and neither asked for a revision or rejected it;
+    /// "BothApproved" = the teacher AND the expert approved it. Pending, Needs Revision and Rejected questions never play.
+    /// </summary>
+    public string playRule = QuestionValidationRules.EitherApproved;
     /// <summary>Allowed category names. A question with another category still plays (validator warning).</summary>
     public string[] categories = new string[0];
     public List<LevelContentRecord> levels = new List<LevelContentRecord>();
@@ -48,8 +54,96 @@ public class LevelContentRecord
     public bool tutorial;
     /// <summary>Tutorial rooms: the question asked first (must be active in this level).</summary>
     public string firstQuestion = "";
+    /// <summary>
+    /// How many questions of each difficulty an attempt draws at random from this level's pool (its validated, active
+    /// questions). All zero = ask every playable question of the level (the old behaviour).
+    /// </summary>
+    public QuestionDraw draw = new QuestionDraw();
     /// <summary>Older, already-read emails in the computer inbox (never scored). Empty list = keep the asset's.</summary>
     public List<QuestionRecord> inbox = new List<QuestionRecord>();
+}
+
+/// <summary>Questions per difficulty drawn for one attempt of a level.</summary>
+[Serializable]
+public class QuestionDraw
+{
+    public int easy, medium, hard;
+    public int Total => Math.Max(0, easy) + Math.Max(0, medium) + Math.Max(0, hard);
+    public bool IsSet => Total > 0;
+    public int For(string difficulty) => difficulty == "Hard" ? hard : difficulty == "Medium" ? medium : easy;
+}
+
+/// <summary>Teacher validation and expert validation of one question: two separate records, never merged.</summary>
+[Serializable]
+public class QuestionValidation
+{
+    public ValidationRecord teacher = new ValidationRecord();
+    public ValidationRecord expert = new ValidationRecord();
+}
+
+/// <summary>One validator's verdict on a question, copied from the signed validation form.</summary>
+[Serializable]
+public class ValidationRecord
+{
+    /// <summary>Pending, Approved, Needs Revision or Rejected (<see cref="QuestionValidationRules.Statuses"/>).</summary>
+    public string status = QuestionValidationRules.Pending;
+    public string reviewer = "";
+    /// <summary>Position / designation, e.g. "Assistant Dean / Vice Dean".</summary>
+    public string role = "";
+    /// <summary>The reviewer's Scam Sense account, when they recorded it themselves. Empty for paper forms.</summary>
+    public string reviewerUserId = "";
+    /// <summary>ISO date of the verdict (yyyy-mm-dd). Empty when the form has no date.</summary>
+    public string date = "";
+    /// <summary>The reviewer's comments / requested revisions, word for word.</summary>
+    public string comments = "";
+    /// <summary>Criteria ratings as written on the form, e.g. "Accuracy 4, Relevance 4, Clarity 3, ...".</summary>
+    public string ratings = "";
+    /// <summary>The form the verdict comes from.</summary>
+    public string document = "";
+}
+
+/// <summary>Validation status values and the rule that decides which questions reach players.</summary>
+public static class QuestionValidationRules
+{
+    public const string Pending = "Pending", Approved = "Approved", NeedsRevision = "Needs Revision", Rejected = "Rejected";
+    public static readonly string[] Statuses = { Pending, Approved, NeedsRevision, Rejected };
+    public const string EitherApproved = "EitherApproved", BothApproved = "BothApproved";
+    public static readonly string[] PlayRules = { EitherApproved, BothApproved };
+
+    /// <summary>"" and unknown values count as Pending.</summary>
+    public static string StatusOf(ValidationRecord r)
+    {
+        string s = r?.status ?? "";
+        foreach (var known in Statuses) if (string.Equals(s, known, StringComparison.OrdinalIgnoreCase)) return known;
+        return Pending;
+    }
+
+    public static string TeacherStatus(QuestionRecord q) => StatusOf(q?.validation?.teacher);
+    public static string ExpertStatus(QuestionRecord q) => StatusOf(q?.validation?.expert);
+
+    /// <summary>May players get this question? (Content checks are separate: QuestionBankValidator.)</summary>
+    public static bool MeetsRule(QuestionRecord q, string rule)
+    {
+        if (q == null) return false;
+        string t = TeacherStatus(q), x = ExpertStatus(q);
+        if (t == NeedsRevision || t == Rejected || x == NeedsRevision || x == Rejected) return false;
+        return rule == BothApproved ? t == Approved && x == Approved : t == Approved || x == Approved;
+    }
+
+    /// <summary>Why a question is not playable, for the editor panel ("" = it is).</summary>
+    public static string BlockReason(QuestionRecord q, string rule)
+    {
+        if (q == null) return "missing";
+        string t = TeacherStatus(q), x = ExpertStatus(q);
+        if (t == Rejected || x == Rejected) return "rejected";
+        if (t == NeedsRevision || x == NeedsRevision) return "needs revision";
+        if (rule == BothApproved && !(t == Approved && x == Approved)) return "needs both approvals";
+        if (t != Approved && x != Approved) return "not yet validated";
+        return "";
+    }
+
+    public static string Rule(QuestionBankFile bank) =>
+        bank != null && bank.playRule == BothApproved ? BothApproved : EitherApproved;
 }
 
 /// <summary>
@@ -127,6 +221,19 @@ public class QuestionRecord
 
     /// <summary>Author's notes (not shown in game).</summary>
     public string notes = "";
+
+    // ---- Source and validation ----
+    /// <summary>ISO dates (yyyy-mm-dd).</summary>
+    public string createdAt = "";
+    public string updatedAt = "";
+    /// <summary>Where the question comes from: "Source-Based", "Curriculum Set 1", "Curriculum Set 2", "Game Original".</summary>
+    public string sourceSet = "";
+    /// <summary>Its id on the validation form (a B or C number).</summary>
+    public string sourceRef = "";
+    /// <summary>Questions teaching the same idea share a group; one attempt never draws two of them.</summary>
+    public string conceptGroup = "";
+    /// <summary>Teacher and expert verdicts (separate). Missing = Pending, so the question never reaches players.</summary>
+    public QuestionValidation validation = new QuestionValidation();
 
     public bool HasChoices => choices != null && choices.Length >= 2;
 }
