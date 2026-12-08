@@ -840,7 +840,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
     void BuildPhone(RectTransform parent)
     {
         Color ink = new Color32(0x0F, 0x17, 0x2A, 255);
-        Color grey = new Color32(0x47, 0x55, 0x69, 255);
+        Color grey = new Color32(0x33, 0x41, 0x55, 255);
 
         phone = UIKit.Rect("Phone", parent);
         phone.sizeDelta = new Vector2(500, 920);
@@ -899,9 +899,11 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         UIKit.Vertical(bubble, 20, 12);
         UIKit.Size(bubble, 400);
 
-        smsBody = UIKit.Text(bubble, "Body", "", 28, ink);
-        smsBody.lineSpacing = 8f;
-        smsLink = UIKit.Text(bubble, "Link", "", 24, new Color32(0x1D, 0x4E, 0xD8, 255));
+        // The phone is shown small and at an angle in the player's hand, so its message uses the heavier
+        // face and a larger size: thin text at that size blurs.
+        smsBody = UIKit.Text(bubble, "Body", "", 31, ink, bold: true);
+        smsBody.lineSpacing = 6f;
+        smsLink = UIKit.Text(bubble, "Link", "", 27, new Color32(0x1D, 0x4E, 0xD8, 255), bold: true);
 
         var input = UIKit.Rect("InputBar", screen);
         UIKit.Place(input, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 28), new Vector2(430, 52));

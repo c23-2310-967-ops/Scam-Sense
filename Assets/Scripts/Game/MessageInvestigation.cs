@@ -187,6 +187,9 @@ public class MessageInvestigation : MonoBehaviour
     public static void Bind(TMP_Text text, Func<string> build)
     {
         if (text == null || build == null) return;
+        // The link colours are tuned for the dark panels. On a light screen (phone, mail app: dark ink text)
+        // they would be pale on pale, so use darker shades of the same colours there.
+        if (OnLightSurface(text)) { var raw = build; build = () => ForLightSurface(raw()); }
         text.text = build();
         var a = Active;
         if (a == null || a.session == null) return;
@@ -196,6 +199,20 @@ public class MessageInvestigation : MonoBehaviour
         link.clicked = id => { if (Active != null) Active.Inspect(id); };
         text.raycastTarget = true;
     }
+
+    /// <summary>Dark text colour = the text sits on a light background.</summary>
+    static bool OnLightSurface(TMP_Text text)
+    {
+        Color c = text.color;
+        return 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b < 0.35f;
+    }
+
+    /// <summary>Same meaning, readable on white: cyan → deep blue, gold → dark amber, greys → slate.</summary>
+    static string ForLightSurface(string rich) => string.IsNullOrEmpty(rich) ? rich : rich
+        .Replace("=" + HexLink, "=#0369A1")
+        .Replace("=" + HexClue, "=#B45309")
+        .Replace("=" + HexSeen, "=#475569")
+        .Replace("=#94A3B8", "=#64748B");
 
     /// <summary>
     /// Rich text for one field of <paramref name="msg"/>: literal text (never parsed as tags), with the
