@@ -454,9 +454,9 @@ MonoBehaviour:
 
       Goal:
       score 345+ to unlock the next room.'
-  firstMessageDelay: 8
-  delayBetweenMessages: {x: 10, y: 20}
-  minimumActivityDelay: 4
+  firstMessageDelay: 3
+  delayBetweenMessages: {x: 2, y: 4}
+  minimumActivityDelay: 2
   scoring:
     basePoints: 150
     speedBonus: 0

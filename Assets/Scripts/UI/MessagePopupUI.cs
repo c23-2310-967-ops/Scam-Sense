@@ -179,6 +179,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
 
     // Choice questions
     private RectTransform questionWindow;
+    private QuestionSceneView sceneView;
     private TMP_Text questionKicker, questionBody, questionPrompt;
     private const int MaxChoices = 4;
     private readonly Button[] choiceButtons = new Button[MaxChoices];
@@ -348,7 +349,16 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         StyleCaseReview(msg);   // Level 1: report style; other rooms: unchanged light sheet
         questionKicker.text = string.IsNullOrEmpty(msg.subject) ? "CASE QUESTION" : msg.subject.ToUpperInvariant();
         // Underlined clues when the question is investigated (Level 1 tutorial); plain rich text otherwise.
-        MessageInvestigation.Bind(questionBody, () => MessageInvestigation.MarkRich(msg, InspectField.Body, msg.body));
+        // Rooms 2-5: the scenario is framed as a call, chat, web page... and the sheet keeps the question itself.
+        string sheetText = msg.body;
+        var scene = QuestionScenes.For(msg);
+        if (!ReportStyle && !msg.HasActivity && QuestionScenes.TrySplit(msg.body, scene.quote, out var parts))
+        {
+            sceneView.Show(msg, scene.Kind, parts);
+            sheetText = parts.question;
+        }
+        else sceneView.Hide();
+        MessageInvestigation.Bind(questionBody, () => MessageInvestigation.MarkRich(msg, InspectField.Body, sheetText));
 
         // Interactive activity: the simulated app and evidence board sit under the case text.
         bool activity = msg.HasActivity;
@@ -730,6 +740,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         UIKit.Size(div, -1, 2);
         qwCaseHeader = UIKit.Header(body, "The case");
         qwCaseHeader.gameObject.SetActive(false);
+        sceneView = QuestionSceneView.Build(body);
         questionBody = UIKit.Text(body, "Scenario", "", 27, ink);
         questionBody.lineSpacing = 10f;
         activityView = ActivityView.Build(body, -1f);

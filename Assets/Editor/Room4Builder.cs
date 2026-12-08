@@ -344,6 +344,7 @@ public static class Room4Builder
         R3.BuildCaseFilesUI(ui, cft, vp, "EVIDENCE WALL  ·  CASE-04");
         var so = new SerializedObject(cft);
         so.FindProperty("displayName").stringValue = "Inspect the evidence wall";
+        so.FindProperty("source").enumValueIndex = (int)CaseFilesTerminal.PageSource.EvidenceFound;
         so.ApplyModifiedPropertiesWithoutUndo();
         var l4 = AssetDatabase.LoadAssetAtPath<LevelDefinition>(Level4Path);
         if (l4 != null) LabelTabs(cft, l4.caseFiles);
@@ -442,9 +443,10 @@ public static class Room4Builder
         vp.rotation = Quaternion.LookRotation(Vector3.right);
         var ui = R3.WorldCanvas("NetworkUI", term, new Vector3(sx - 0.031f, sy, tz), Vector3.left, 0.96f, new Vector2(1280, 747), true);
         var cft = term.gameObject.AddComponent<CaseFilesTerminal>();
-        R3.BuildCaseFilesUI(ui, cft, vp, "NETWORK ANALYSIS  ·  CASE-04");
+        R3.BuildCaseFilesUI(ui, cft, vp, "CASE LOG  ·  CASE-04");
         var so = new SerializedObject(cft);
-        so.FindProperty("displayName").stringValue = "Use the network analysis station";
+        so.FindProperty("displayName").stringValue = "Read the case log";
+        so.FindProperty("source").enumValueIndex = (int)CaseFilesTerminal.PageSource.AnswerLog;
         so.FindProperty("useOwnPages").boolValue = true;
         var pagesProp = so.FindProperty("fallbackPages");
         var pages = Level4Content.NetworkStationPages();

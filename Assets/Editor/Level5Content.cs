@@ -83,9 +83,9 @@ public static class Level5Content
             },
         };
 
-        l.firstMessageDelay = 8f;
-        l.delayBetweenMessages = new UnityEngine.Vector2(8f, 14f);
-        l.minimumActivityDelay = 4f;
+        l.firstMessageDelay = 3f;
+        l.delayBetweenMessages = new UnityEngine.Vector2(2f, 4f);
+        l.minimumActivityDelay = 2f;
 
         // The hardest case: more points per answer, a larger wrong-answer penalty and a little more time pressure
         // than Level 4 - but reading time still grows with each message, so careful investigation is never punished.

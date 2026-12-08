@@ -1,0 +1,27 @@
+{
+    "scenes": [
+        { "id": "B01", "kind": "Call" },
+        { "id": "C01", "kind": "Chat" },
+        { "id": "C05", "kind": "Chat", "quote": true },
+        { "id": "C07", "kind": "Call" },
+        { "id": "B04", "kind": "Email" },
+        { "id": "C02", "kind": "Chat" },
+        { "id": "CC2", "kind": "Call", "quote": true },
+        { "id": "B30", "kind": "Chat", "quote": true },
+        { "id": "B40", "kind": "Browser" },
+        { "id": "B34", "kind": "Email" },
+        { "id": "C10", "kind": "Browser" },
+        { "id": "B32", "kind": "Browser" },
+        { "id": "B11", "kind": "Email" },
+        { "id": "C17", "kind": "Call" },
+        { "id": "B09", "kind": "Social", "quote": true },
+        { "id": "B37", "kind": "Call" },
+        { "id": "C13", "kind": "Form" },
+        { "id": "B05", "kind": "Browser" },
+        { "id": "B08", "kind": "Network" },
+        { "id": "B15", "kind": "Files", "quote": true },
+        { "id": "C18", "kind": "Chat", "quote": true },
+        { "id": "C19", "kind": "Browser" },
+        { "id": "C20", "kind": "Email" }
+    ]
+}

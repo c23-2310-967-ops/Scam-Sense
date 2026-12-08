@@ -567,4 +567,23 @@ public class QuestionBankTests
     }
 
     static string Json(List<ScamMessage> list) => string.Join("\n", (list ?? new List<ScamMessage>()).Select(m => JsonUtility.ToJson(m)));
+
+    [Test]
+    public void Scenes_KeepEveryWordAndClueOfTheQuestion()
+    {
+        var questions = JsonUtility.FromJson<QuestionBankFile>(Resources.Load<TextAsset>(QuestionBankRepository.BundledResource).text).questions.ToList();
+        foreach (var s in QuestionScenes.All) Assert.IsTrue(questions.Exists(q => q.questionId == s.id && q.HasChoices), s.id);
+        foreach (var q in questions)
+        {
+            if (!q.HasChoices) continue;
+            var scene = QuestionScenes.For(new ScamMessage { id = q.questionId });
+            Assert.IsTrue(QuestionScenes.TrySplit(q.message, scene.quote, out var p), q.questionId);
+            string Flat(string t) => System.Text.RegularExpressions.Regex.Replace(t, @"\s+", "");
+            Assert.AreEqual(Flat(q.message), Flat(p.before + p.quote + p.after + p.question), q.questionId);
+            Assert.AreEqual(scene.quote, p.quote.Length > 0, q.questionId + ": speech bubble");
+            foreach (var c in q.clues)
+                Assert.IsTrue(p.before.Contains(c.match) || p.quote.Contains(c.match) || p.after.Contains(c.match) || p.question.Contains(c.match),
+                              $"{q.questionId}: clue '{c.match}' is split between two parts");
+        }
+    }
 }

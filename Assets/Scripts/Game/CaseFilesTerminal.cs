@@ -33,8 +33,8 @@ public class CaseFilesTerminal : MonoBehaviour
     [SerializeField] private Button exitButton;
 
     [Header("Content")]
-    [Tooltip("Off = the screen is on standby and can't be opened (its records don't belong to the current case).")]
-    [SerializeField] private bool available = true;
+    [Tooltip("Case Files: the level's pages (or this station's own). Evidence Found: what the player has found in the room so far. Answer Log: the questions answered so far, with their explanations.")]
+    [SerializeField] private PageSource source = PageSource.CaseFiles;
     [Tooltip("Show this station's own pages (below) instead of the level's Case Files. Lets one scene have several different evidence stations.")]
     [SerializeField] private bool useOwnPages;
     [Tooltip("This station's pages when Use Own Pages is ticked; otherwise used only if the level has no Case Files.")]
@@ -52,6 +52,8 @@ public class CaseFilesTerminal : MonoBehaviour
     [SerializeField] private QuizManager quiz;
     [Tooltip("Optional: records which pages the player has viewed (used by a FinalCaseTerminal).")]
     [SerializeField] private EvidenceTracker evidence;
+
+    public enum PageSource { CaseFiles, EvidenceFound, AnswerLog }
 
     public bool InUse { get; private set; }
 
@@ -85,12 +87,12 @@ public class CaseFilesTerminal : MonoBehaviour
 
     void OnEnable()
     {
-        if (quiz != null) quiz.StateChanged += RefreshStatus;
+        if (quiz != null) quiz.StateChanged += OnQuizChanged;
     }
 
     void OnDisable()
     {
-        if (quiz != null) quiz.StateChanged -= RefreshStatus;
+        if (quiz != null) quiz.StateChanged -= OnQuizChanged;
         InteractionPrompt.Clear(this);
         InteractionGate.RemoveEscapeHandler(this);
         InteractionGate.Release(this);
@@ -105,8 +107,16 @@ public class CaseFilesTerminal : MonoBehaviour
         hands = cam != null ? cam.GetComponent<FloatingHand>() : null;
         screenCanvas.worldCamera = cam;
 
+        RefreshPages();
+        RefreshStatus();
+    }
+
+    /// <summary>Loads the pages. The live sources change during the level, so they are read again as it goes on.</summary>
+    void RefreshPages()
+    {
         var level = gameManager != null ? gameManager.Level : null;
-        pages = !useOwnPages && level != null && level.caseFiles != null && level.caseFiles.Count > 0 ? level.caseFiles : fallbackPages;
+        pages = source == PageSource.EvidenceFound ? EvidencePages() : source == PageSource.AnswerLog ? AnswerPages() :
+                !useOwnPages && level != null && level.caseFiles != null && level.caseFiles.Count > 0 ? level.caseFiles : fallbackPages;
 
         // Label the scene's tab buttons from the data; hide extra ones.
         for (int i = 0; i < (tabButtons != null ? tabButtons.Length : 0); i++)
@@ -116,23 +126,47 @@ public class CaseFilesTerminal : MonoBehaviour
             tabButtons[i].gameObject.SetActive(used);
             if (used) UIKit.SetLabel(tabButtons[i], pages[i].title.ToUpperInvariant());
         }
-        if (!available)
-        {
-            foreach (var b in tabButtons) if (b != null) b.gameObject.SetActive(false);
-            if (pageTitle != null) pageTitle.text = "Standby";
-            pageBody.text = "";
-            if (statusText != null) statusText.text = "";
-            if (newMessageBanner != null) newMessageBanner.SetActive(false);
-            if (exitButton != null) exitButton.gameObject.SetActive(false);
-            return;
-        }
-        ShowPage(0);
+        ShowPage(currentPage);
+    }
+
+    static List<CaseFile> EvidencePages()
+    {
+        var list = new List<CaseFile>();
+        var puzzles = PuzzleDirector.Current;
+        if (puzzles != null && puzzles.State != null)
+            foreach (var e in puzzles.State.Evidence) list.Add(new CaseFile { title = e.title, body = e.body });
+        if (list.Count == 0) list.Add(new CaseFile { title = "No evidence yet", body = "Search the room. What you find is pinned here." });
+        return list;
+    }
+
+    /// <summary>Two answered questions per page, so a whole level fits on the tabs.</summary>
+    List<CaseFile> AnswerPages()
+    {
+        var list = new List<CaseFile>();
+        if (quiz != null && quiz.Scoring != null)
+            for (int i = 0; i < quiz.Scoring.Results.Count; i++)
+            {
+                var r = quiz.Scoring.Results[i];
+                if (r.message == null) continue;
+                if (i % 2 == 0) list.Add(new CaseFile { title = $"Question {i + 1}", body = "" });
+                var page = list[list.Count - 1];
+                if (i % 2 == 1) { page.title = $"Questions {i}-{i + 1}"; page.body += "\n\n"; }
+                string answer = r.message.HasChoices ? r.message.ChoiceText(r.message.correctChoice) : UIKit.VerdictWord(r.message.correctVerdict);
+                page.body += $"<color={(r.isCorrect ? UIKit.HexSafe : UIKit.HexWarning)}><b>{i + 1}. {(r.isCorrect ? "✓ Correct" : "× Not quite")}</b></color>   Best answer: <b>{answer}</b>\n{r.message.explanation}";
+            }
+        if (list.Count == 0) list.Add(new CaseFile { title = "No answers yet", body = "Each question you answer is logged here with its explanation." });
+        return list;
+    }
+
+    void OnQuizChanged()
+    {
+        if (pages != null && source != PageSource.CaseFiles) RefreshPages();
         RefreshStatus();
     }
 
     void Update()
     {
-        if (!available || InUse || cam == null) return;
+        if (InUse || cam == null) return;
 
         bool focused = !InteractionGate.UIOpen && !PauseMenu.IsPaused && IsLookedAt();
         if (!focused)
@@ -175,7 +209,7 @@ public class CaseFilesTerminal : MonoBehaviour
         currentPage = Mathf.Clamp(index, 0, pages.Count - 1);
         if (pageTitle != null) pageTitle.text = pages[currentPage].title;
         pageBody.text = pages[currentPage].body;
-        if (InUse && evidence != null) evidence.Record(pages[currentPage].title);   // only pages the player actually viewed
+        if (InUse && evidence != null && source == PageSource.CaseFiles) evidence.Record(pages[currentPage].title);   // only pages the player actually viewed
 
         // Selected tab: brighter label and a "›" marker (never colour alone).
         for (int i = 0; i < (tabButtons != null ? tabButtons.Length : 0); i++)
@@ -190,9 +224,9 @@ public class CaseFilesTerminal : MonoBehaviour
 
     void RefreshStatus()
     {
-        bool waiting = available && quiz != null && quiz.PendingMessage != null;
+        bool waiting = quiz != null && quiz.PendingMessage != null;
         if (newMessageBanner != null) newMessageBanner.SetActive(waiting);
-        if (statusText != null && available && quiz != null && quiz.Level != null)
+        if (statusText != null && quiz != null && quiz.Level != null)
             statusText.text = $"Messages reviewed {quiz.Scoring.Results.Count}/{quiz.Level.MessageCount}";
     }
 
@@ -200,7 +234,7 @@ public class CaseFilesTerminal : MonoBehaviour
 
     public void Enter()
     {
-        if (!available || InUse || cam == null) return;
+        if (InUse || cam == null) return;
         InUse = true;
         InteractionPrompt.Clear(this);
         InteractionGate.Acquire(this);
@@ -214,7 +248,8 @@ public class CaseFilesTerminal : MonoBehaviour
         if (hud != null) hud.SetVisible(false);
 
         if (raycaster != null) raycaster.enabled = true;
-        if (evidence != null && pages != null && currentPage < pages.Count) evidence.Record(pages[currentPage].title);
+        if (source != PageSource.CaseFiles) RefreshPages();
+        else if (evidence != null && pages != null && currentPage < pages.Count) evidence.Record(pages[currentPage].title);
         RefreshStatus();
         if (camRoutine != null) StopCoroutine(camRoutine);
         camRoutine = StartCoroutine(MoveCamera(true));

@@ -12331,7 +12331,7 @@ MonoBehaviour:
   statusText: {fileID: 1687880807}
   newMessageBanner: {fileID: 281612162}
   exitButton: {fileID: 1758994554}
-  available: 0
+  source: 1
   useOwnPages: 0
   fallbackPages: []
   displayName: Inspect the evidence wall
@@ -52347,7 +52347,7 @@ MonoBehaviour:
   statusText: {fileID: 2097395139}
   newMessageBanner: {fileID: 1065365924}
   exitButton: {fileID: 155006504}
-  available: 0
+  source: 2
   useOwnPages: 1
   fallbackPages:
   - title: Verified Domains
@@ -52395,7 +52395,7 @@ MonoBehaviour:
 
       Server address
       is from a reserved documentation range; all records are fictional.'
-  displayName: Use the network analysis station
+  displayName: Read the case log
   interactDistance: 3
   useKey: 19
   cameraMoveTime: 0.45
@@ -56164,7 +56164,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "NETWORK ANALYSIS  \xB7  CASE-04"
+  m_text: "CASE LOG  \xB7  CASE-04"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9f218889fa08d9c419d3fd0ac2a268c8, type: 2}
   m_sharedMaterial: {fileID: 5074371098355712780, guid: 9f218889fa08d9c419d3fd0ac2a268c8, type: 2}

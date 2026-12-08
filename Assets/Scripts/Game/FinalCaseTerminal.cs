@@ -83,6 +83,7 @@ public class FinalCaseTerminal : MonoBehaviour, IMessagePresenter
     bool hasSelection;
     MessageVerdict selected;
     GameManager gameManager;
+    PuzzleDirector puzzles;
 
     // ---------- Unity ----------
 
@@ -124,7 +125,14 @@ public class FinalCaseTerminal : MonoBehaviour, IMessagePresenter
         player = p != null ? p.transform : (cam != null ? cam.transform.root : null);
         hands = cam != null ? cam.GetComponent<FloatingHand>() : null;
         screenCanvas.worldCamera = cam;
+        puzzles = PuzzleDirector.Current;
+        if (puzzles != null) puzzles.Progressed += RefreshStatus;
         RefreshStatus();
+    }
+
+    void OnDestroy()
+    {
+        if (puzzles != null) puzzles.Progressed -= RefreshStatus;
     }
 
     void Update()
@@ -160,7 +168,7 @@ public class FinalCaseTerminal : MonoBehaviour, IMessagePresenter
     // ---------- Prerequisites ----------
 
     ScamMessage PendingCase => quiz != null && quiz.PendingMessage != null && quiz.PendingMessage.channel == MessageChannel.Case ? quiz.PendingMessage : null;
-    /// <summary>The level has a final case to submit here. Without one the terminal is on standby and shows no prompt.</summary>
+    /// <summary>The level has a final case to submit here. Without one the screen follows the investigation and shows no prompt.</summary>
     bool HasCase
     {
         get
@@ -202,8 +210,7 @@ public class FinalCaseTerminal : MonoBehaviour, IMessagePresenter
         if (level == null) return;
         if (!HasCase)
         {
-            foreach (var t in lockedView.GetComponentsInChildren<TMP_Text>(true)) t.text = "";   // checklist and station directions
-            if (statusText != null) statusText.text = $"<color={UIKit.HexSecondary}>Standby</color>";
+            ShowProgress(level);
             return;
         }
         int earlier = Mathf.Max(0, level.MessageCount - 1);
@@ -223,6 +230,25 @@ public class FinalCaseTerminal : MonoBehaviour, IMessagePresenter
                             : $"<color={UIKit.HexWarning}>LOCKED · COMPLETE THE CHECKLIST</color>";
         }
     }
+
+    /// <summary>No final case in this level: the screen follows the investigation instead (nothing to open).</summary>
+    void ShowProgress(LevelDefinition level)
+    {
+        int answered = quiz.Scoring != null && quiz.Scoring.Results != null ? quiz.Scoring.Results.Count : 0;
+        var sb = new StringBuilder();
+        var engine = PuzzleDirector.Current != null ? PuzzleDirector.Current.Engine : null;
+        if (engine != null && engine.Set != null)
+            foreach (var o in engine.Set.objectives)
+                if (o != null) sb.AppendLine(Line(engine.AllMet(o.completeWhen), engine.Text(o.text)));
+        sb.AppendLine(Line(answered >= level.MessageCount, $"Answer the case questions  ({answered}/{level.MessageCount})"));
+        checklistText.text = sb.ToString().TrimEnd();
+        if (statusText != null)
+            statusText.text = CaseClosed ? $"<color={UIKit.HexSafe}>CASE CLOSED</color>" : $"<color={UIKit.HexAccent}>INVESTIGATION IN PROGRESS</color>";
+        if (stationHint == null) stationHint = lockedView.transform.Find("Hint")?.GetComponent<TMP_Text>();
+        if (stationHint != null) stationHint.text = "<b>Evidence wall</b> (west): what you have found.   <b>Case log</b> (east desk): your answers so far.";
+    }
+
+    TMP_Text stationHint;
 
     static string Line(bool done, string text) =>
         done ? $"<color={UIKit.HexSafe}>✓ DONE</color>   {text}" : $"<color={UIKit.HexWarning}>• TO DO</color>   <color={UIKit.HexSecondary}>{text}</color>";

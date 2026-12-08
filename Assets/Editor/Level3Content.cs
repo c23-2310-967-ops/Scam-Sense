@@ -224,9 +224,9 @@ public static class Level3Content
             },
         };
 
-        l.firstMessageDelay = 10f;
-        l.delayBetweenMessages = new UnityEngine.Vector2(10f, 20f);
-        l.minimumActivityDelay = 5f;
+        l.firstMessageDelay = 3f;
+        l.delayBetweenMessages = new UnityEngine.Vector2(2f, 4f);
+        l.minimumActivityDelay = 2f;
 
         // 6 messages, 100 points max each = 600. Passing 435 (about 73%): each room asks for a higher share than the last.
         l.oneStarScore = 1;

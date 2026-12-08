@@ -106,7 +106,7 @@ public static class RoomPuzzleContent
     {
         s.levelId = "level_2";
         s.summary = "Dana is out sick. Guess Dana's weak password from what's on the desk, then judge what arrives. Each piece of evidence backs up one message.";
-        s.introTip = "You're covering for Dana, who is out sick, and Dana's computer is locked. People often use what they love as a password. Look around Dana's desk (E).";
+        s.introTip = "You're covering for Dana, who is out sick. Dana and IT approved this test: can you guess Dana's password? People often use what they love. Look around the desk (E).";
         s.hints = new PuzzleHintTuning { subtleSeconds = 35f, nudgeSeconds = 70f, allowSkip = true, skipAfterSeconds = 40f };
 
         Add(s, Look("wall_clock", "wall clock", "9:40. Dana usually starts at 8:00."));

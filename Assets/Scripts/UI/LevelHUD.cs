@@ -154,7 +154,7 @@ public class LevelHUD : MonoBehaviour
         {
             // The same toast serves emails, web pages and case questions: name what actually arrived.
             if (emailApp != null)
-                emailApp.text = msg.channel == MessageChannel.Question ? "CASE FILE  ·  New question"
+                emailApp.text = msg.channel == MessageChannel.Question ? $"CASE QUESTION  ·  {QuestionScenes.Title(QuestionScenes.For(msg).Kind)}"
                               : msg.channel == MessageChannel.Website ? "BROWSER  ·  New page to check"
                               : msg.channel == MessageChannel.Case ? "CASE FILE  ·  Final case"
                               : "MAIL  ·  New email";

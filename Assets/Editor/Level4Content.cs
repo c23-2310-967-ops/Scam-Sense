@@ -234,9 +234,9 @@ public static class Level4Content
             },
         };
 
-        l.firstMessageDelay = 10f;
-        l.delayBetweenMessages = new UnityEngine.Vector2(10f, 20f);
-        l.minimumActivityDelay = 5f;
+        l.firstMessageDelay = 3f;
+        l.delayBetweenMessages = new UnityEngine.Vector2(2f, 4f);
+        l.minimumActivityDelay = 2f;
 
         // Level scoring (LevelDefinition.scoring): 250 points per message, 8 messages = 2000 base. Passing 1500 (75%):
         // each room asks for a higher share than the last.
