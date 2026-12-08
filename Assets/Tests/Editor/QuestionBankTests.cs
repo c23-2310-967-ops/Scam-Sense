@@ -583,6 +583,16 @@ public class QuestionBankTests
     }
 
     [Test]
+    public void PhoneQuestions_EveryLevelHasSome_AndTheyStayOffTheComputer()
+    {
+        var bank = JsonUtility.FromJson<QuestionBankFile>(Resources.Load<TextAsset>(QuestionBankRepository.BundledResource).text).questions;
+        var onPhone = bank.Where(q => q.HasChoices && QuestionScenes.OnPhone(QuestionMapper.ToMessage(q, false)) && ComputerApps.For(QuestionMapper.ToMessage(q, false)) == ComputerApp.None).ToList();
+        for (int level = 1; level <= 5; level++) Assert.IsTrue(onPhone.Exists(q => q.levelId == "level_" + level), "level " + level);
+        Assert.AreEqual(QuestionScenes.All.Count(s => s.phone), onPhone.Count);
+        Assert.IsFalse(onPhone.Exists(q => q.questionId == "B18"), "a plain case file");
+    }
+
+    [Test]
     public void Scenes_KeepEveryWordAndClueOfTheQuestion()
     {
         var questions = JsonUtility.FromJson<QuestionBankFile>(Resources.Load<TextAsset>(QuestionBankRepository.BundledResource).text).questions.ToList();
@@ -595,6 +605,11 @@ public class QuestionBankTests
             string Flat(string t) => System.Text.RegularExpressions.Regex.Replace(t, @"\s+", "");
             Assert.AreEqual(Flat(q.message), Flat(p.before + p.quote + p.after + p.question), q.questionId);
             Assert.AreEqual(scene.quote, p.quote.Length > 0, q.questionId + ": speech bubble");
+            QuestionScenes.TrySplit(q.message, false, out var whole);
+            var pieces = QuestionScenes.Segments(whole.before, scene.quote);   // the phone screen
+            Assert.AreEqual(Flat(whole.before), Flat(string.Concat(pieces.Select(x => x.text))), q.questionId);
+            foreach (var c in q.clues)
+                Assert.IsTrue(whole.question.Contains(c.match) || pieces.Exists(x => x.text.Contains(c.match)), $"{q.questionId}: clue '{c.match}' is split on the phone");
             foreach (var c in q.clues)
                 Assert.IsTrue(p.before.Contains(c.match) || p.quote.Contains(c.match) || p.after.Contains(c.match) || p.question.Contains(c.match),
                               $"{q.questionId}: clue '{c.match}' is split between two parts");

@@ -335,6 +335,11 @@ public class QuizManager : MonoBehaviour
     /// </summary>
     public bool OpensOnComputer(ScamMessage m) => m != null && (MessageChannels.OnComputer(m.channel) || m == computerQuestion);
 
+    /// <summary>A case question about a call, text or something on a phone: its scenario is shown on the player's phone.</summary>
+    public bool OpensOnPhone(ScamMessage m) => m != null && !OpensOnComputer(m) && QuestionScenes.OnPhone(m);
+
+    static bool IsCall(ScamMessage m) => QuestionScenes.For(m).Kind == ActivityKind.Call;
+
     bool ComputerFree(ScamMessage m)
     {
         foreach (var c in computers)
@@ -354,7 +359,7 @@ public class QuizManager : MonoBehaviour
         computerQuestion = forComputer && ComputerFree(Current) ? Current : null;
         if (hud != null) hud.ShowNotification(Current, NeedsComputer(Current) ? (string.IsNullOrEmpty(Current.stationId) ? (Current.HasChoices ? "Check it on a computer" : "Read it at a computer") : $"Flagged on workstation {Current.stationId}")
                                                      : NeedsCaseTerminal(Current) ? "Submit at the final case terminal"
-                                                     : $"Press {UIKit.Key(InteractionPrompt.KeyName(interactKey))} to read");   // key cap, like every other key hint
+                                                     : $"Press {UIKit.Key(InteractionPrompt.KeyName(interactKey))} to {(OpensOnPhone(Current) ? IsCall(Current) ? "answer" : "look" : "read")}", OpensOnPhone(Current));   // key cap, like every other key hint
         if (hud != null)
         {
             string key = UIKit.Key(InteractionPrompt.KeyName(interactKey));
@@ -362,12 +367,18 @@ public class QuizManager : MonoBehaviour
                           : NeedsComputer(Current) ? (string.IsNullOrEmpty(Current.stationId)
                                 ? $"New {ComputerApps.Item(ComputerApps.For(Current))}! Look at a computer screen and press {key}."
                                 : $"Go to workstation <b>{Current.stationId}</b>, look at the screen and press {key}.")
+                          : OpensOnPhone(Current) ? (IsCall(Current) ? $"Your phone is ringing! Press {key} to answer it." : $"Something new on your phone! Press {key} to look.")
                           : Current.channel == MessageChannel.Question ? $"New case question! Press {key} to open it."
                           : $"New message on your phone! Press {key} to read it.");
         }
         OfferFirstTimeTip();
-        if (levelAudio != null) levelAudio.PlayNotification(Current.channel);
+        PlayNotificationSound();
         StateChanged?.Invoke();
+    }
+
+    void PlayNotificationSound()
+    {
+        if (levelAudio != null) levelAudio.PlayNotification(OpensOnPhone(Current) ? MessageChannel.SMS : Current.channel);
     }
 
     /// <summary>
@@ -395,7 +406,7 @@ public class QuizManager : MonoBehaviour
             {
                 reminderTimer = 0f;
                 if (hud != null) hud.NudgeNotification();
-                if (levelAudio != null) levelAudio.PlayNotification(Current.channel);
+                PlayNotificationSound();
             }
         }
 
@@ -647,6 +658,7 @@ public class QuizManager : MonoBehaviour
         if (phase == Phase.Notified && !NeedsStation(Current))
             InteractionPrompt.Set(this, InteractionPrompt.KeyName(interactKey),
                 Current.channel == MessageChannel.Chat ? "Read new chat message" : Current.channel == MessageChannel.SMS ? "Read new text message"
+                : OpensOnPhone(Current) ? (IsCall(Current) ? "Answer the call" : "Check your phone")
                 : Current.channel == MessageChannel.Question ? "Open case question" : "Read new email", priority: 3);
         else
             InteractionPrompt.Set(this, "", device.idleLabel, priority: 1);

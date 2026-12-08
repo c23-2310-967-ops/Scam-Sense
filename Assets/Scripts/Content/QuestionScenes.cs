@@ -18,6 +18,12 @@ public static class QuestionScenes
         public string kind = "";
         /// <summary>The words in quotes after a colon are what was said or posted: they get a speech bubble.</summary>
         public bool quote;
+        /// <summary>It happens on a phone: the scenario is shown on the player's phone instead of the case sheet.</summary>
+        public bool phone;
+        /// <summary>Heading on the phone screen. Empty = the kind's title.</summary>
+        public string title = "";
+        /// <summary>The phone's status bar says "No SIM".</summary>
+        public bool noSignal;
 
         public ActivityKind Kind => Enum.TryParse(kind, out ActivityKind k) && k != ActivityKind.None ? k : ActivityKind.Evidence;
     }
@@ -50,6 +56,42 @@ public static class QuestionScenes
         k == ActivityKind.Call ? "Phone call" : k == ActivityKind.Chat ? "Chat" : k == ActivityKind.Browser ? "Web page"
         : k == ActivityKind.Email ? "Email" : k == ActivityKind.Social ? "Social media post" : k == ActivityKind.Form ? "Online form"
         : k == ActivityKind.Network ? "Wi-Fi" : k == ActivityKind.Files ? "Computer screen" : "Case file";
+
+    /// <summary>
+    /// The question is read on the phone when it isn't opened on a computer: the ones marked for it, and any chat.
+    /// </summary>
+    public static bool OnPhone(ScamMessage m)
+    {
+        if (m == null || m.channel != MessageChannel.Question || !m.HasChoices || m.HasActivity) return false;
+        var s = For(m);
+        return (s.phone || s.Kind == ActivityKind.Chat) && TrySplit(m.body, false, out _);
+    }
+
+    public static string PhoneTitle(Scene s) => string.IsNullOrEmpty(s.title) ? Title(s.Kind) : s.title;
+
+    /// <summary>
+    /// The scenario in reading order, with every quote after a colon (what was said or sent) as its own piece.
+    /// A quote in brackets, such as a translation, stays with its sentence.
+    /// </summary>
+    public static List<(string text, bool said)> Segments(string scenario, bool quote)
+    {
+        var list = new List<(string, bool)>();
+        int from = 0;
+        void Add(int to, bool said)
+        {
+            string t = scenario.Substring(from, to - from).Trim();
+            if (t.Length > 0) list.Add((t, said));
+            from = to;
+        }
+        if (quote)
+            foreach (Match m in Regex.Matches(scenario, ":(</b>)? (\"[^\"]+\")(?![)])"))
+            {
+                Add(m.Groups[2].Index, false);
+                Add(m.Groups[2].Index + m.Groups[2].Length, true);
+            }
+        Add(scenario.Length, false);
+        return list;
+    }
 
     /// <summary>False when the text has no scenario followed by a bold question: show it whole, as before.</summary>
     public static bool TrySplit(string body, bool quote, out Parts parts)

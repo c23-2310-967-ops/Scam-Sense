@@ -39,7 +39,7 @@ public class LevelHUD : MonoBehaviour
     private TMP_Text levelTitle, objectivesText, notesText, reviewedText, scoreText, caseStatusText, toastText, nextText;
     private GameObject nextBlock;
     private RectTransform phoneBanner, emailToast;
-    private TMP_Text phoneSender, phonePreview, phoneHint, emailSender, emailSubject, emailHint, emailApp;
+    private TMP_Text phoneApp, phoneSender, phonePreview, phoneHint, emailSender, emailSubject, emailHint, emailApp;
     private CanvasGroup phoneGroup, emailGroup, toastGroup;
     private Coroutine toastRoutine, bannerRoutine, nudgeRoutine;
     private Vector2 phoneRest, emailRest;
@@ -140,13 +140,14 @@ public class LevelHUD : MonoBehaviour
     }
 
     /// <summary>Shows the incoming-message notification. <paramref name="hint"/> says how to open it.</summary>
-    public void ShowNotification(ScamMessage msg, string hint)
+    public void ShowNotification(ScamMessage msg, string hint, bool phoneQuestion = false)
     {
         HideNotification();
-        bool sms = MessageChannels.OnPhone(msg.channel);   // texts and chats arrive on the phone
+        bool sms = phoneQuestion || MessageChannels.OnPhone(msg.channel);   // texts and chats arrive on the phone
         if (sms)
         {
-            phoneSender.text = msg.sender;
+            phoneApp.text = phoneQuestion && QuestionScenes.For(msg).Kind != ActivityKind.Chat ? "PHONE  ·  now" : "MESSAGES  ·  now";
+            phoneSender.text = phoneQuestion ? QuestionScenes.PhoneTitle(QuestionScenes.For(msg)) : msg.sender;
             phonePreview.text = msg.body;
             phoneHint.text = hint;
         }
@@ -418,8 +419,8 @@ public class LevelHUD : MonoBehaviour
         var appIcon = UIKit.Rect("AppIcon", phoneBanner);
         UIKit.Place(appIcon, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -20), new Vector2(36, 36));
         UIKit.AddImage(appIcon, UIKit.SafeButton, rounded: true).raycastTarget = false;
-        var appName = UIKit.Text(phoneBanner, "AppName", "MESSAGES  ·  now", 20, new Color32(0x47, 0x55, 0x69, 255), bold: true);
-        UIKit.Place(appName.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(72, -24), new Vector2(500, 30));
+        phoneApp = UIKit.Text(phoneBanner, "AppName", "MESSAGES  ·  now", 20, new Color32(0x47, 0x55, 0x69, 255), bold: true);
+        UIKit.Place(phoneApp.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(72, -24), new Vector2(500, 30));
         phoneSender = UIKit.Text(phoneBanner, "Sender", "", 26, new Color32(0x0F, 0x17, 0x2A, 255), bold: true);
         UIKit.Place(phoneSender.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(22, -64), new Vector2(676, 34));
         phonePreview = UIKit.Text(phoneBanner, "Preview", "", 23, new Color32(0x1E, 0x29, 0x3B, 255));

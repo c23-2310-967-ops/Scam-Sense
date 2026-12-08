@@ -209,7 +209,8 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         if (left == null || !MessageInvestigation.ScreenRect(left, out var l) || !MessageInvestigation.ScreenRect(decisionCard, out var d)) return false;
         // Case questions: the gap beside the card is narrow, so the finding card goes under the question sheet.
         if (left == questionWindow) area = Rect.MinMaxRect(l.xMin, 16f, l.xMax, l.yMin - 16f);
-        else area = Rect.MinMaxRect(l.xMax + 20f, d.yMin, d.xMin - 20f, d.yMax);
+        // Beside the wide answer card, the finding card's close button (on its corner) needs room too.
+        else area = Rect.MinMaxRect(l.xMax + 20f, d.yMin, d.xMin - (shownChoices.Length > 0 ? 56f : 20f) * root.localScale.x, d.yMax);
         return area.width > 0f && area.height > 0f;
     }
 
@@ -220,6 +221,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
 
     // SMS view
     private RectTransform phone;
+    private PhoneQuestionView phoneQuestion;
     private TMP_Text smsSender, smsDetail, smsBody, smsLink, smsAvatar;
 
     // Email view
@@ -279,6 +281,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         SetChoiceMode(false);
         if (citeRow != null) citeRow.Show(msg);
 
+        phoneQuestion.Hide();
         bool sms = MessageChannels.OnPhone(msg.channel);   // text messages and chats use the phone layout
         phone.gameObject.SetActive(sms);
         emailWindow.gameObject.SetActive(!sms);
@@ -344,9 +347,9 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
     /// <summary>A case question: the scenario on the left, its choices (in this attempt's order) on the card.</summary>
     void ShowQuestion(ScamMessage msg)
     {
-        phone.gameObject.SetActive(false);
+        bool onPhone = quiz != null ? quiz.OpensOnPhone(msg) : QuestionScenes.OnPhone(msg);
+        phone.gameObject.SetActive(onPhone);
         emailWindow.gameObject.SetActive(false);
-        questionWindow.gameObject.SetActive(true);
         StyleCaseReview(msg);   // Level 1: report style; other rooms: unchanged light sheet
         questionKicker.text = string.IsNullOrEmpty(msg.subject) ? "CASE QUESTION" : msg.subject.ToUpperInvariant();
         // Underlined clues when the question is investigated (Level 1 tutorial); plain rich text otherwise.
@@ -378,7 +381,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
             questionBody.lineSpacing = 10f;
         }
 
-        channelHeader.text = activity ? $"{ActivityView.KindLabel(msg.activity.kind)} investigation" : "Case question";
+        channelHeader.text = onPhone ? "On your phone" : activity ? $"{ActivityView.KindLabel(msg.activity.kind)} investigation" : "Case question";
         questionPrompt.text = "Choose the best answer.";
         hintText.text = "";
         hintText.gameObject.SetActive(activity);   // activities show the clue-gate status here; plain questions need no extra line
@@ -389,6 +392,16 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         feedbackGroup.SetActive(false);
         decisionGroup.SetActive(true);
         SetChoiceMode(true);
+        if (onPhone)
+        {
+            // The phone shows what happened; the card asks the question.
+            questionWindow.gameObject.SetActive(false);
+            QuestionScenes.TrySplit(msg.body, false, out var asked);
+            string ask = asked.question.Replace("<b>", "").Replace("</b>", "");   // the card's heading is already bold
+            MessageInvestigation.Bind(questionPrompt, () => MessageInvestigation.MarkRich(msg, InspectField.Body, ask));
+            questionPrompt.fontSize = 29;
+            phoneQuestion.Show(msg, scene, asked.before);
+        }
         if (citeRow != null) citeRow.Show(msg);
 
         // Buttons follow this attempt's shuffled order; letters A-D are by position on screen.
@@ -416,6 +429,11 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
 
         var sc = quiz != null ? quiz.Scoring : null;
         SetTimer(0f, sc != null && sc.HasTimePressure ? sc.ReadingAllowance(msg) : 0f, sc != null ? sc.PointsFor(msg, true, 0f) : 0);
+        if (onPhone && EnsurePocket())
+        {
+            ShowOnHandheld();
+            return;
+        }
         RestoreDesktopLayout();
         // Investigated questions sit at the top so the finding card has room under the question sheet.
         if (MessageInvestigation.Investigates(msg)) row.childAlignment = TextAnchor.UpperCenter;
@@ -424,7 +442,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         content.localScale = Vector3.one;
         var answers = new RectTransform[count];
         for (int i = 0; i < count; i++) answers[i] = (RectTransform)choiceButtons[i].transform;
-        review.Play(answers);
+        if (!onPhone) review.Play(answers);
     }
 
     /// <summary>Switches the decision card between SCAM / LEGITIMATE and the choice buttons.</summary>
@@ -435,6 +453,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         legitButton.gameObject.SetActive(!on);
         for (int i = 0; i < MaxChoices; i++) choiceButtons[i].gameObject.SetActive(false);
         decisionCard.sizeDelta = new Vector2(on ? ChoiceCardWidth : CardWidth, decisionCard.sizeDelta.y);
+        questionPrompt.fontSize = 34;
         UIKit.TintPanel(decisionCard, UIKit.PopupTone.Info);   // back to the neutral look after a result
         if (skipGateButton != null) skipGateButton.gameObject.SetActive(false);
         gateLocked = false;
@@ -491,6 +510,8 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         phone.localScale = Vector3.one;
         phone.sizeDelta = new Vector2(PocketPhone.ScreenUnitsW, PocketPhone.ScreenUnitsH);
 
+        pocket.ExtraRightUnits = decisionCard.sizeDelta.x > CardWidth ? decisionCard.sizeDelta.x - CardWidth + 100f : 0f;   // case questions have a wider card
+
         dimmer.enabled = false;
         row.childAlignment = TextAnchor.MiddleRight;
         decisionCard.gameObject.SetActive(false);
@@ -504,6 +525,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         {
             phoneReady = true;   // QuizManager starts counting response time from here
             decisionCard.gameObject.SetActive(true);
+            if (shownChoices.Length > 0) RelayoutQuestion();   // hidden until now, so its long answers were never fitted
             StartCoroutine(PopIn());
         });
     }
@@ -945,6 +967,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         var ph = UIKit.Text(input, "Placeholder", "Text Message", 21, grey, TextAlignmentOptions.MidlineLeft);
         UIKit.Stretch(ph.rectTransform, 0);
         ph.margin = new Vector4(22, 0, 22, 0);
+        phoneQuestion = PhoneQuestionView.Build(screen);
     }
 
     void BuildEmail(RectTransform parent)

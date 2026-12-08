@@ -17,6 +17,7 @@ public static class ComputerApps
         if (m.channel == MessageChannel.Website) return ComputerApp.Web;
         if (m.channel != MessageChannel.Question || !m.HasChoices || m.HasActivity) return ComputerApp.None;
         var scene = QuestionScenes.For(m);
+        if (scene.phone) return ComputerApp.None;
         if (!QuestionScenes.TrySplit(m.body, scene.quote, out _)) return ComputerApp.None;
         switch (scene.Kind)
         {

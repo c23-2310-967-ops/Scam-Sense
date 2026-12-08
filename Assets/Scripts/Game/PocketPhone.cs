@@ -59,6 +59,9 @@ public class PocketPhone : MonoBehaviour
     /// <summary>Canvas units of the phone screen (same size as MessagePopupUI's phone view).</summary>
     public const float ScreenUnitsW = 500f, ScreenUnitsH = 920f;
 
+    /// <summary>Extra width kept free on the right, for a wider decision card (case questions).</summary>
+    public float ExtraRightUnits { get; set; }
+
     /// <summary>World-space UI root on the phone's screen.</summary>
     public RectTransform ScreenRoot { get; private set; }
     /// <summary>True from the moment the phone starts coming out until it is back in the pocket.</summary>
@@ -224,7 +227,7 @@ public class PocketPhone : MonoBehaviour
         model.localScale = Vector3.one * h;
 
         // Held pose: centred in the free space left of the decision card, facing the eye.
-        float freeRight = reservedRightUnits / (1080f * Mathf.Max(0.5f, cam.aspect));
+        float freeRight = (reservedRightUnits + ExtraRightUnits) / (1080f * Mathf.Max(0.5f, cam.aspect));
         float cx = Mathf.Clamp((1f - freeRight) * 0.5f, 0.22f, 0.5f);
         Vector3 holdPos = cam.transform.InverseTransformPoint(cam.ViewportToWorldPoint(new Vector3(cx, viewportY, holdDistance)));
         Quaternion holdRot = Quaternion.LookRotation(holdPos.normalized, Vector3.up) * Quaternion.Euler(-3f, 0f, 2.5f * Side);
