@@ -327,6 +327,22 @@ public class PuzzleDirector : MonoBehaviour
     System.Collections.IEnumerator PresentRoutine(PuzzleNode node, PuzzleEngine.Result r)
     {
         presenting = true;
+        // A discovery with a cutscene: the film opens the furniture itself, then the evidence is shown as usual.
+        var film = puzzleSet != null ? CutsceneDirector.Find(CutsceneTrigger.Discovery, puzzleSet.levelId, r.element.id) : null;
+        if (film != null)
+        {
+            bool done = false;
+            CutsceneDirector.Play(film, () =>
+            {
+                if (node == null) return;
+                FurnitureSounds.Play(FurnitureSounds.Kind.Unlock, node.HighlightRoot.position, 0.8f);
+                node.ShowOpened(true);
+            }, () => done = true);
+            while (!done) yield return null;
+            presenting = false;
+            Reveal(r);
+            yield break;
+        }
         var o = node != null ? node.Openable : null;
         bool moves = o != null && o.motion != Openable.Motion.None;
         if (r.element.IsLocked && node != null)
@@ -338,7 +354,7 @@ public class PuzzleDirector : MonoBehaviour
             FurnitureSounds.Play(FurnitureSounds.Kind.PaperRustle, node.HighlightRoot.position, 0.6f);
 
         if (node != null) node.ShowOpened(true);
-        float wait = r.element.kind == PuzzleElementKind.Pickup ? 0.55f : moves ? o.OpenSeconds * 0.85f : node != null && node.screen != null ? 0.6f : 0.15f;
+        float wait = r.element.kind == PuzzleElementKind.Pickup ? 0.55f : moves ? o.OpenSeconds * 0.85f : node != null && node.screen != null ? 0.6f : FirstPersonArms.Active ? 0.4f : 0.15f;   // time to see the hand pick it up
         yield return new WaitForSeconds(wait);
         presenting = false;
         Reveal(r);

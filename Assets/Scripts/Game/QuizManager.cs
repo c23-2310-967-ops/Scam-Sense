@@ -246,7 +246,7 @@ public class QuizManager : MonoBehaviour
 
     void Update()
     {
-        if (level == null) return;
+        if (level == null || CutsceneDirector.IsPlaying) return;   // no message arrives during a cutscene
 
         switch (phase)
         {

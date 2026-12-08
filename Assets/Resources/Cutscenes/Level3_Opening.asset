@@ -1,0 +1,248 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a7b5a99b7f0bd941acb8fc7fffdf306, type: 3}
+  m_Name: Level3_Opening
+  m_EditorClassIdentifier: 
+  id: level_3_opening
+  trigger: 0
+  levelId: level_3
+  elementId: 
+  openAt: 0
+  playEveryTime: 0
+  drone: 0.5
+  shots:
+  - name: The phone rings
+    duration: 6
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: 2.6, y: 1.6, z: 2.5}
+    to: {x: 2.15, y: 1.3, z: 3.1}
+    fromLookAt: {x: 1.7, y: 0.85, z: 3.9}
+    toLookAt: {x: 1.72, y: 0.82, z: 3.87}
+    fromFov: 46
+    toFov: 42
+    fromLight: 0.12
+    toLight: 0.22
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 1.75, y: 1.05, z: 3.8}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.5
+    glowTo: 1.2
+    glowRange: 1.8
+    fadeIn: 1.6
+    fadeOut: 0.4
+    caption: 10:02 this morning. The phone rings.
+    captionAt: 1.4
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.8
+      kind: 0
+      clip: {fileID: 0}
+      volume: 0.7
+    - at: 2.6
+      kind: 0
+      clip: {fileID: 0}
+      volume: 0.8
+    - at: 4.4
+      kind: 0
+      clip: {fileID: 0}
+      volume: 0.9
+  - name: The caller
+    duration: 7
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: 1.2, y: 2, z: 0.8}
+    to: {x: 0.4, y: 2.25, z: 1.95}
+    fromLookAt: {x: 0, y: 2.7, z: 4.46}
+    toLookAt: {x: 0, y: 2.75, z: 4.46}
+    fromFov: 50
+    toFov: 46
+    fromLight: 0.12
+    toLight: 0.12
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 0, y: 2.6, z: 3.7}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.5
+    glowTo: 1.2
+    glowRange: 3.5
+    fadeIn: 0.3
+    fadeOut: 0.4
+    caption: They know our names. They want our codes.
+    captionAt: 2.8
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 2.78, z: 4.41}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 2.8, y: 0.98}
+      interval: 0.95
+      lines:
+      - '"This is your bank."'
+      - '"Your money is at risk."'
+      - '"I know your full name."'
+      - '"NOW READ ME THE CODE."'
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.95
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.45
+    - at: 1.9
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.55
+    - at: 2.85
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.65
+    - at: 3.8
+      kind: 4
+      clip: {fileID: 0}
+      volume: 0.8
+  - name: Two-factor locker
+    duration: 5
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: 3, y: 1.4, z: 1.9}
+    to: {x: 3.5, y: 1.35, z: 2.05}
+    fromLookAt: {x: 5.6, y: 1.05, z: 2.9}
+    toLookAt: {x: 5.6, y: 1.1, z: 2.85}
+    fromFov: 48
+    toFov: 46
+    fromLight: 0.35
+    toLight: 0.6
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 5, y: 1.5, z: 2.6}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 1
+    glowTo: 1.6
+    glowRange: 3
+    fadeIn: 0.5
+    fadeOut: 0.4
+    caption: The call log is locked away. It takes two keys.
+    captionAt: 0.9
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds: []
+  - name: At the door
+    duration: 5
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: 1.3, y: 1.35, z: -1.2}
+    to: {x: 2, y: 1.5, z: -1.5}
+    fromLookAt: {x: 3.6, y: 1.35, z: -3.4}
+    toLookAt: {x: 3.6, y: 1.4, z: -3.3}
+    fromFov: 46
+    toFov: 46
+    fromLight: 0.15
+    toLight: 0.35
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 2.6, y: 1.8, z: -2.3}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 1
+    glowTo: 1.5
+    glowRange: 4
+    fadeIn: 0.6
+    fadeOut: 0
+    caption: Your badge, and a code only you should see.
+    captionAt: 1
+    showActor: 1
+    actorAtPlayer: 1
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.8
+      kind: 2
+      clip: {fileID: 0}
+      volume: 0.7
+  - name: Into your eyes
+    duration: 5
+    fromPlayerView: 0
+    toPlayerView: 1
+    from: {x: 2, y: 1.5, z: -1.5}
+    to: {x: 0, y: 0, z: 0}
+    fromLookAt: {x: 3.6, y: 1.4, z: -3.3}
+    toLookAt: {x: 0, y: 0, z: 0}
+    fromFov: 46
+    toFov: 60
+    fromLight: 0.35
+    toLight: 1
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 2.6, y: 1.8, z: -2.3}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 1.5
+    glowTo: 0
+    glowRange: 4
+    fadeIn: 0
+    fadeOut: 0
+    caption: Don't read it to anyone, Investigator.
+    captionAt: 0.9
+    showActor: 1
+    actorAtPlayer: 1
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds: []

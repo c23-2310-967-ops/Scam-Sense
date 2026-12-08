@@ -1,0 +1,258 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a7b5a99b7f0bd941acb8fc7fffdf306, type: 3}
+  m_Name: Level1_Opening
+  m_EditorClassIdentifier: 
+  id: level_1_opening
+  trigger: 0
+  levelId: level_1
+  elementId: 
+  openAt: 0
+  playEveryTime: 0
+  drone: 0.5
+  shots:
+  - name: Server rack
+    duration: 6
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: -0.5, y: 3.1, z: 5.5}
+    to: {x: -0.2, y: 3.9, z: 5.5}
+    fromLookAt: {x: -0.85, y: 3.2, z: 6.9}
+    toLookAt: {x: -0.8, y: 3.7, z: 6.9}
+    fromFov: 42
+    toFov: 42
+    fromLight: 0.15
+    toLight: 0.3
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: -0.4, y: 3.7, z: 6.2}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.5
+    glowTo: 1.1
+    glowRange: 3
+    fadeIn: 2
+    fadeOut: 0.4
+    caption: Every day, someone gets a message that isn't real.
+    captionAt: 1.6
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.8
+      kind: 0
+      clip: {fileID: 0}
+      volume: 0.6
+  - name: Message alerts
+    duration: 7
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: 2.6, y: 4.6, z: 5.5}
+    to: {x: 2, y: 4.3, z: 6.05}
+    fromLookAt: {x: 1.5, y: 4.2, z: 7.37}
+    toLookAt: {x: 1.5, y: 4.22, z: 7.37}
+    fromFov: 48
+    toFov: 48
+    fromLight: 0.12
+    toLight: 0.12
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 1.45, y: 4.25, z: 6.9}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.4
+    glowTo: 1.1
+    glowRange: 2.5
+    fadeIn: 0.3
+    fadeOut: 0.4
+    caption: Most people decide in seconds.
+    captionAt: 2.6
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 1.45, y: 4.234, z: 7.36}
+      euler: {x: 8, y: 0, z: 0}
+      size: {x: 1.364, y: 0.841}
+      interval: 0.75
+      lines:
+      - Your parcel is on hold
+      - ACCOUNT LOCKED - act now
+      - You have won a new phone
+      - FINAL NOTICE - pay today
+      - Confirm your PIN
+      - LAST WARNING
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.75
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.4
+    - at: 1.5
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.45
+    - at: 2.25
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.5
+    - at: 3
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.55
+    - at: 3.75
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.6
+    - at: 4.5
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.65
+    - at: 6.4
+      kind: 4
+      clip: {fileID: 0}
+      volume: 0.8
+  - name: Case board
+    duration: 8
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: -0.15, y: 0.95, z: -4.1}
+    to: {x: -0.15, y: 1, z: -5}
+    fromLookAt: {x: 1.22, y: 0.96, z: -4.35}
+    toLookAt: {x: 1.22, y: 0.96, z: -4.9}
+    fromFov: 48
+    toFov: 44
+    fromLight: 0.3
+    toLight: 0.45
+    tint: {r: 1, g: 0.86, b: 0.7, a: 1}
+    glowPosition: {x: 0.4, y: 1.1, z: -4.7}
+    glowColor: {r: 1, g: 0.82, b: 0.58, a: 1}
+    glowFrom: 0.7
+    glowTo: 0.9
+    glowRange: 2.2
+    fadeIn: 0.8
+    fadeOut: 0.4
+    caption: We need people who stop and look.
+    captionAt: 2
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds: []
+  - name: Investigator
+    duration: 9
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: -4.75, y: 0, z: 0.05}
+    to: {x: -4.25, y: 0.05, z: -0.85}
+    fromLookAt: {x: -1.2, y: -0.3, z: -2.2}
+    toLookAt: {x: -1.2, y: -0.6, z: -2.1}
+    fromFov: 50
+    toFov: 50
+    fromLight: 0.1
+    toLight: 0.3
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 0.1, y: 0.1, z: -3.9}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 1.2
+    glowTo: 1.8
+    glowRange: 5
+    fadeIn: 0.8
+    fadeOut: 0
+    caption: That's you, Investigator.
+    captionAt: 3
+    showActor: 1
+    actorAtPlayer: 1
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 1.5
+      kind: 2
+      clip: {fileID: 0}
+      volume: 0.8
+  - name: Into your eyes
+    duration: 8
+    fromPlayerView: 0
+    toPlayerView: 1
+    from: {x: -4.25, y: 0.05, z: -0.85}
+    to: {x: 0, y: 0, z: 0}
+    fromLookAt: {x: -1.2, y: -0.6, z: -2.1}
+    toLookAt: {x: 0, y: 0, z: 0}
+    fromFov: 50
+    toFov: 60
+    fromLight: 0.3
+    toLight: 1
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 0.1, y: 0.1, z: -3.9}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 1.8
+    glowTo: 0
+    glowRange: 5
+    fadeIn: 0
+    fadeOut: 0
+    caption: Your first case starts at home.
+    captionAt: 2.2
+    showActor: 1
+    actorAtPlayer: 1
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: 1.2
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.5
+      kind: 0
+      clip: {fileID: 0}
+      volume: 0.8

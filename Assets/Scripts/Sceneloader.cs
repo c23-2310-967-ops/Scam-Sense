@@ -20,6 +20,8 @@ using UnityEngine.UI;
 public class SceneLoader : MonoBehaviour
 {
     public static SceneLoader Instance { get; private set; }
+    /// <summary>True from the start of a load until the loading screen has faded out.</summary>
+    public static bool Busy => Instance != null && Instance.busy;
 
     [Header("Timing")]
     public float fadeDuration = 0.45f;

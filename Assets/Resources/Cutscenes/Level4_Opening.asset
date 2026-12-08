@@ -1,0 +1,244 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a7b5a99b7f0bd941acb8fc7fffdf306, type: 3}
+  m_Name: Level4_Opening
+  m_EditorClassIdentifier: 
+  id: level_4_opening
+  trigger: 0
+  levelId: level_4
+  elementId: 
+  openAt: 0
+  playEveryTime: 0
+  drone: 0.5
+  shots:
+  - name: Evidence lockers
+    duration: 6
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: -2.4, y: 1.6, z: -0.9}
+    to: {x: -3, y: 1.5, z: -1.6}
+    fromLookAt: {x: -4.6, y: 1.2, z: -3.9}
+    toLookAt: {x: -4.7, y: 1.2, z: -3.9}
+    fromFov: 48
+    toFov: 44
+    fromLight: 0.12
+    toLight: 0.3
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: -4.4, y: 1.8, z: -3}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.6
+    glowTo: 1.1
+    glowRange: 3
+    fadeIn: 1.8
+    fadeOut: 0.4
+    caption: Someone left a USB drive on a student's desk.
+    captionAt: 1.6
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds: []
+  - name: The note
+    duration: 7
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: -3.6, y: 1.8, z: -0.3}
+    to: {x: -4, y: 1.7, z: 0.2}
+    fromLookAt: {x: -5.88, y: 1.62, z: 0.35}
+    toLookAt: {x: -5.88, y: 1.62, z: 0.4}
+    fromFov: 46
+    toFov: 42
+    fromLight: 0.12
+    toLight: 0.12
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: -5.2, y: 1.7, z: 0.4}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.4
+    glowTo: 1
+    glowRange: 2.5
+    fadeIn: 0.3
+    fadeOut: 0.4
+    caption: It's bait. It only takes one curious person.
+    captionAt: 3
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: -5.865, y: 1.62, z: 0.4}
+      euler: {x: 0, y: 270, z: 0}
+      size: {x: 1.82, y: 1.04}
+      interval: 0.95
+      lines:
+      - 'Note: "Grades file?"'
+      - NO PROFESSOR SENT IT
+      - 'Left by: unknown'
+      - 'OPENED BY: NOBODY YET'
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.95
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.45
+    - at: 1.9
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.55
+    - at: 2.85
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.65
+    - at: 3.8
+      kind: 4
+      clip: {fileID: 0}
+      volume: 0.8
+  - name: Voicemail light
+    duration: 5
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: -3.45, y: 1.28, z: -3.72}
+    to: {x: -3.62, y: 1.2, z: -3.55}
+    fromLookAt: {x: -3.88, y: 1.05, z: -3}
+    toLookAt: {x: -3.9, y: 1.04, z: -3}
+    fromFov: 46
+    toFov: 42
+    fromLight: 0.4
+    toLight: 0.5
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: -3.95, y: 1.22, z: -3.2}
+    glowColor: {r: 1, g: 0.25, b: 0.2, a: 1}
+    glowFrom: 0.5
+    glowTo: 1.3
+    glowRange: 1.2
+    fadeIn: 0.5
+    fadeOut: 0.4
+    caption: And there's a voicemail about a caller in a hurry.
+    captionAt: 0.9
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.6
+      kind: 0
+      clip: {fileID: 0}
+      volume: 0.6
+    - at: 2.6
+      kind: 0
+      clip: {fileID: 0}
+      volume: 0.7
+  - name: At the door
+    duration: 5
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: 2.4, y: 1.35, z: -0.8}
+    to: {x: 1.7, y: 1.5, z: -1.3}
+    fromLookAt: {x: 0.9, y: 1.35, z: -3.7}
+    toLookAt: {x: 0.9, y: 1.4, z: -3.6}
+    fromFov: 46
+    toFov: 46
+    fromLight: 0.15
+    toLight: 0.35
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 1.3, y: 1.9, z: -2.4}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.9
+    glowTo: 1.3
+    glowRange: 4
+    fadeIn: 0.6
+    fadeOut: 0
+    caption: Do this one by the book, Investigator.
+    captionAt: 1
+    showActor: 1
+    actorAtPlayer: 1
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.8
+      kind: 2
+      clip: {fileID: 0}
+      volume: 0.7
+  - name: Into your eyes
+    duration: 5
+    fromPlayerView: 0
+    toPlayerView: 1
+    from: {x: 1.7, y: 1.5, z: -1.3}
+    to: {x: 0, y: 0, z: 0}
+    fromLookAt: {x: 0.9, y: 1.4, z: -3.6}
+    toLookAt: {x: 0, y: 0, z: 0}
+    fromFov: 46
+    toFov: 60
+    fromLight: 0.35
+    toLight: 1
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 1.3, y: 1.9, z: -2.4}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 1.3
+    glowTo: 0
+    glowRange: 4
+    fadeIn: 0
+    fadeOut: 0
+    caption: Don't plug in anything until it's safe.
+    captionAt: 0.9
+    showActor: 1
+    actorAtPlayer: 1
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds: []

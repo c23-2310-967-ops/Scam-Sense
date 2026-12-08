@@ -239,6 +239,19 @@ public class FloatingHand : MonoBehaviour
     /// <summary>While true the right hand never reaches out for the E key (the phone is being used).</summary>
     public bool ReachSuppressed { get; set; }
 
+    /// <summary>Where a hand is (side +1 = right, -1 = left). FirstPersonArms bends the real arms to it.</summary>
+    public Transform HandRig(float side)
+    {
+        foreach (var h in hands) if (Mathf.Sign(h.side) == Mathf.Sign(side)) return h.rig;
+        return null;
+    }
+
+    /// <summary>True while the hands are hidden because a computer is in use.</summary>
+    public bool AllHidden { get; private set; }
+
+    /// <summary>The interact key was pressed on something in range.</summary>
+    public event System.Action<RaycastHit> Reached;
+
     /// <summary>
     /// Moves the LEFT hand toward the trouser pocket: 0 = its normal pose, 1 = at the pocket (out of view).
     /// Used by PocketPhone so the empty hand visibly reaches down before the phone comes up, and comes back
@@ -269,6 +282,7 @@ public class FloatingHand : MonoBehaviour
                 {
                     reachPoint = hit.point;
                     reachTimer = reachHoldTime;
+                    if (key.wasPressedThisFrame) Reached?.Invoke(hit);
                 }
                 else if (reachEvenIfNothingHit && key.wasPressedThisFrame)
                 {
@@ -287,6 +301,7 @@ public class FloatingHand : MonoBehaviour
     /// <summary>Hide/show the hands (e.g. while the camera is up close to a computer screen).</summary>
     public void SetHandsVisible(bool visible)
     {
+        AllHidden = !visible;
         foreach (var h in hands)
             if (h.rig != null) h.rig.gameObject.SetActive(visible);
     }

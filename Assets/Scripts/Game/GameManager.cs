@@ -140,9 +140,9 @@ public class GameManager : MonoBehaviour
         if (briefing != null)
         {
             InteractionGate.Acquire(this);
-            briefing.Show(level, max, BeginLevel);
+            CutsceneDirector.Play(CutsceneTrigger.LevelIntro, level.levelId, () => briefing.Show(level, max, BeginLevel));
         }
-        else BeginLevel();
+        else CutsceneDirector.Play(CutsceneTrigger.LevelIntro, level.levelId, BeginLevel);
     }
 
     void OnDestroy() => InteractionGate.Release(this);
@@ -166,6 +166,13 @@ public class GameManager : MonoBehaviour
         yield return new WaitForSecondsRealtime(resultsDelay);
         LevelResult r = EvaluateAndSave();
         InteractionGate.Acquire(this);
+        // Progress is saved by now, so quitting during the film loses nothing.
+        if (r.metRequirement) CutsceneDirector.Play(CutsceneTrigger.CaseClosed, level.levelId, () => ShowResults(r));
+        else ShowResults(r);
+    }
+
+    void ShowResults(LevelResult r)
+    {
         if (results != null) results.Show(r);
         else Debug.Log($"Level complete: {r.score}/{r.maxScore}, {r.stars} stars. {r.unlockMessage}", this);
     }

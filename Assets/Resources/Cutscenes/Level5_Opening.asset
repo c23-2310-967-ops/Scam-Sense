@@ -1,0 +1,236 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a7b5a99b7f0bd941acb8fc7fffdf306, type: 3}
+  m_Name: Level5_Opening
+  m_EditorClassIdentifier: 
+  id: level_5_opening
+  trigger: 0
+  levelId: level_5
+  elementId: 
+  openAt: 0
+  playEveryTime: 0
+  drone: 0.5
+  shots:
+  - name: Dark lab
+    duration: 6
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: 8.6, y: 2.3, z: -5.8}
+    to: {x: 7.4, y: 2.1, z: -5.4}
+    fromLookAt: {x: -1, y: -1.2, z: 0.5}
+    toLookAt: {x: -2, y: -0.9, z: 1.5}
+    fromFov: 44
+    toFov: 40
+    fromLight: 0.06
+    toLight: 0.16
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 3, y: 2.2, z: -1}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.5
+    glowTo: 1
+    glowRange: 7
+    fadeIn: 1.8
+    fadeOut: 0.4
+    caption: The scammers have reached the campus.
+    captionAt: 1.6
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds: []
+  - name: Incident screen
+    duration: 7
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: -1.7, y: 2.1, z: 3.9}
+    to: {x: -2.1, y: 2.05, z: 4.5}
+    fromLookAt: {x: -2.3, y: 1.8, z: 6.93}
+    toLookAt: {x: -2.3, y: 1.82, z: 6.93}
+    fromFov: 46
+    toFov: 44
+    fromLight: 0.12
+    toLight: 0.12
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: -2.3, y: 1.9, z: 6.2}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.4
+    glowTo: 1
+    glowRange: 2.5
+    fadeIn: 0.3
+    fadeOut: 0.4
+    caption: Three reports in one week.
+    captionAt: 3
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: -2.3, y: 1.85, z: 6.905}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.86, y: 1.04}
+      interval: 0.95
+      lines:
+      - 'Report 1: grant post'
+      - 'REPORT 2: QR POSTER'
+      - 'Report 3: GCash page'
+      - STUDENTS LOST MONEY
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.95
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.45
+    - at: 1.9
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.55
+    - at: 2.85
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.65
+    - at: 3.8
+      kind: 4
+      clip: {fileID: 0}
+      volume: 0.8
+  - name: By the entrance
+    duration: 5
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: 7.9, y: 1.6, z: 1.7}
+    to: {x: 8.2, y: 1.55, z: 2.5}
+    fromLookAt: {x: 9.96, y: 1.48, z: 2.4}
+    toLookAt: {x: 9.96, y: 1.48, z: 2.6}
+    fromFov: 48
+    toFov: 48
+    fromLight: 0.3
+    toLight: 0.42
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 9.1, y: 1.9, z: 2.7}
+    glowColor: {r: 1, g: 0.82, b: 0.58, a: 1}
+    glowFrom: 0.7
+    glowTo: 1.2
+    glowRange: 2.5
+    fadeIn: 0.5
+    fadeOut: 0.4
+    caption: Students walk past these every day.
+    captionAt: 0.9
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds: []
+  - name: At the door
+    duration: 5
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: 6.3, y: 1.35, z: 0.9}
+    to: {x: 6.9, y: 1.5, z: 0.5}
+    fromLookAt: {x: 9.1, y: 1.35, z: -0.15}
+    toLookAt: {x: 9.1, y: 1.4, z: -0.15}
+    fromFov: 46
+    toFov: 46
+    fromLight: 0.15
+    toLight: 0.35
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 7.8, y: 1.9, z: 0.2}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.9
+    glowTo: 1.2
+    glowRange: 4
+    fadeIn: 0.6
+    fadeOut: 0
+    caption: This is the last case, Investigator.
+    captionAt: 1
+    showActor: 1
+    actorAtPlayer: 1
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.8
+      kind: 2
+      clip: {fileID: 0}
+      volume: 0.7
+  - name: Into your eyes
+    duration: 5
+    fromPlayerView: 0
+    toPlayerView: 1
+    from: {x: 6.9, y: 1.5, z: 0.5}
+    to: {x: 0, y: 0, z: 0}
+    fromLookAt: {x: 9.1, y: 1.4, z: -0.15}
+    toLookAt: {x: 0, y: 0, z: 0}
+    fromFov: 46
+    toFov: 60
+    fromLight: 0.35
+    toLight: 1
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 7.8, y: 1.9, z: 0.2}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 1.2
+    glowTo: 0
+    glowRange: 4
+    fadeIn: 0
+    fadeOut: 0
+    caption: Collect the reports, and let's end this.
+    captionAt: 0.9
+    showActor: 1
+    actorAtPlayer: 1
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds: []

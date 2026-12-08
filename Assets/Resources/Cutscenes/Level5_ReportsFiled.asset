@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a7b5a99b7f0bd941acb8fc7fffdf306, type: 3}
+  m_Name: Level5_ReportsFiled
+  m_EditorClassIdentifier: 
+  id: level_5_dropbox
+  trigger: 1
+  levelId: level_5
+  elementId: drop_box
+  openAt: 1.6
+  playEveryTime: 0
+  drone: 0.4
+  shots:
+  - name: The drop box
+    duration: 3.4
+    fromPlayerView: 1
+    toPlayerView: 0
+    from: {x: 0, y: 0, z: 0}
+    to: {x: -6.15, y: 1.4, z: 5.6}
+    fromLookAt: {x: 0, y: 0, z: 0}
+    toLookAt: {x: -6.4, y: 1, z: 6.6}
+    fromFov: 60
+    toFov: 44
+    fromLight: 1
+    toLight: 0.4
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: -6.3, y: 1.5, z: 6}
+    glowColor: {r: 1, g: 0.82, b: 0.58, a: 1}
+    glowFrom: 0
+    glowTo: 0.8
+    glowRange: 2
+    fadeIn: 0
+    fadeOut: 0
+    caption: Three reports, filed together.
+    captionAt: 0.5
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.2
+      kind: 2
+      clip: {fileID: 0}
+      volume: 0.5
+  - name: New case
+    duration: 4.4
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: -7.6, y: 1.6, z: 3.9}
+    to: {x: -7.4, y: 1.6, z: 4.2}
+    fromLookAt: {x: -6.4, y: 1.4, z: 5.8}
+    toLookAt: {x: -6.4, y: 1.45, z: 5.8}
+    fromFov: 46
+    toFov: 42
+    fromLight: 0.35
+    toLight: 0.45
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: -6.9, y: 1.8, z: 5}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.7
+    glowTo: 1
+    glowRange: 3
+    fadeIn: 0
+    fadeOut: 0.3
+    caption: 'Then a new one: a student just lost money.'
+    captionAt: 0.5
+    showActor: 1
+    actorAtPlayer: 0
+    actorPosition: {x: -6.4, y: 1.08, z: 5.8}
+    actorYaw: 195
+    phoneAt: 0.5
+    feed:
+      position: {x: 0, y: 0, z: 0}
+      euler: {x: 0, y: 0, z: 0}
+      size: {x: 1.2, y: 0.75}
+      interval: 0.7
+      lines: []
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.1
+      kind: 0
+      clip: {fileID: 0}
+      volume: 0.7
+    - at: 1.2
+      kind: 4
+      clip: {fileID: 0}
+      volume: 0.6

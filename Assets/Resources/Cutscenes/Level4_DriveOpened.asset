@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a7b5a99b7f0bd941acb8fc7fffdf306, type: 3}
+  m_Name: Level4_DriveOpened
+  m_EditorClassIdentifier: 
+  id: level_4_laptop
+  trigger: 1
+  levelId: level_4
+  elementId: sandbox_laptop
+  openAt: 0
+  playEveryTime: 0
+  drone: 0.35
+  shots:
+  - name: The laptop
+    duration: 4
+    fromPlayerView: 1
+    toPlayerView: 0
+    from: {x: 0, y: 0, z: 0}
+    to: {x: 4.85, y: 1.25, z: -3.2}
+    fromLookAt: {x: 0, y: 0, z: 0}
+    toLookAt: {x: 5.05, y: 1.04, z: -3.86}
+    fromFov: 50
+    toFov: 40
+    fromLight: 1
+    toLight: 0.4
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 5, y: 1.2, z: -3.55}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0
+    glowTo: 0.6
+    glowRange: 1.5
+    fadeIn: 0
+    fadeOut: 0
+    caption: This laptop is offline. Nothing can spread from here.
+    captionAt: 0.8
+    showActor: 0
+    actorAtPlayer: 0
+    actorPosition: {x: 0, y: 0, z: 0}
+    actorYaw: 0
+    phoneAt: -1
+    feed:
+      position: {x: 5.05, y: 1.049, z: -3.856}
+      euler: {x: 345, y: 180, z: 0}
+      size: {x: 0.313, y: 0.194}
+      interval: 0.5
+      lines:
+      - 'Offline mode: ON'
+      - Reading USB drive...
+      - 1 file found
+      - Grades_Final.docm
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 1
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.4
+    - at: 2
+      kind: 1
+      clip: {fileID: 0}
+      volume: 0.6
+  - name: Not about grades
+    duration: 3.8
+    fromPlayerView: 0
+    toPlayerView: 0
+    from: {x: 5.75, y: 1.7, z: -2.1}
+    to: {x: 5.7, y: 1.65, z: -2.2}
+    fromLookAt: {x: 4.7, y: 1.36, z: -3.7}
+    toLookAt: {x: 4.7, y: 1.36, z: -3.7}
+    fromFov: 54
+    toFov: 52
+    fromLight: 0.3
+    toLight: 0.45
+    tint: {r: 0.55, g: 0.72, b: 1, a: 1}
+    glowPosition: {x: 4.9, y: 1.4, z: -3.5}
+    glowColor: {r: 0.45, g: 0.75, b: 1, a: 1}
+    glowFrom: 0.7
+    glowTo: 1
+    glowRange: 3
+    fadeIn: 0
+    fadeOut: 0.3
+    caption: This was never about grades.
+    captionAt: 0.4
+    showActor: 1
+    actorAtPlayer: 0
+    actorPosition: {x: 4.45, y: 1.08, z: -2.8}
+    actorYaw: 155
+    phoneAt: -1
+    feed:
+      position: {x: 5.05, y: 1.049, z: -3.856}
+      euler: {x: 345, y: 180, z: 0}
+      size: {x: 0.313, y: 0.194}
+      interval: 0.05
+      lines:
+      - 'Offline mode: ON'
+      - Reading USB drive...
+      - 1 file found
+      - Grades_Final.docm
+    redString:
+      points: []
+      startAt: 0.4
+      seconds: 1.5
+    sounds:
+    - at: 0.1
+      kind: 4
+      clip: {fileID: 0}
+      volume: 0.7

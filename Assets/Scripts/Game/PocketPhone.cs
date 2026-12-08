@@ -75,13 +75,20 @@ public class PocketPhone : MonoBehaviour
     private float progress;          // 0 = in pocket, 1 = held up (position along the path)
     private bool holdingGate;
 
-    private float Side => leftHanded ? -1f : 1f;
+    /// <summary>Where FirstPersonArms puts the wrist that holds the phone. Null when this script draws its own hand.</summary>
+    public Transform Grip { get; private set; }
+    /// <summary>The holding hand: -1 = left, +1 = right.</summary>
+    public float Side => leftHanded ? -1f : 1f;
 
     // Right-hand pocket and half-way poses, camera-local (mirrored for the left hand). The held pose comes from the viewport.
     private static readonly Vector3 PocketPos = new Vector3(0.30f, -0.62f, 0.16f);
     private static readonly Vector3 PocketEuler = new Vector3(80f, -40f, 65f);
     private static readonly Vector3 MidPos = new Vector3(0.24f, -0.33f, 0.34f);
     private static readonly Vector3 MidEuler = new Vector3(38f, -22f, 28f);
+
+    // With the investigator's real arms: closer, so the phone is life-size but fills the same part of the screen.
+    private const float ArmsHoldDistance = 0.25f;
+    private static readonly Vector3 GripPos = new Vector3(0.065f, -0.15f, 0.05f), GripFingers = new Vector3(-0.4f, 0.9f, 0.08f);
 
     Vector3 Mirror(Vector3 p) => new Vector3(p.x * Side, p.y, p.z);
     Quaternion MirrorRot(Vector3 euler) => Quaternion.Euler(euler.x, euler.y * Side, euler.z * Side);
@@ -306,6 +313,15 @@ public class PocketPhone : MonoBehaviour
         // Hand holding it from behind: palm on the back, fingers curling round the far edge, thumb along the
         // near edge, wrist and forearm leaving the bottom of the screen. Authored as a right hand; every hand
         // block is mirrored on X for the left hand (the phone itself is not mirrored).
+        if (GetComponentInChildren<FirstPersonArms>() != null)
+        {
+            holdDistance = ArmsHoldDistance;
+            Grip = new GameObject("Grip").transform;   // forward = fingers, up = back of the hand
+            Grip.SetParent(rig, false);
+            Grip.localPosition = Mirror(GripPos);
+            Grip.localRotation = Quaternion.LookRotation(Mirror(GripFingers), Vector3.forward);
+            return;
+        }
         var hand = new GameObject(leftHanded ? "LeftHand" : "RightHand").transform;
         hand.SetParent(model, false);
         HandBlock(hand, "Palm", new Vector3(0.06f, -0.2f, depth + 0.035f), new Vector3(0.46f, 0.46f, 0.07f), Vector3.zero, skin);
