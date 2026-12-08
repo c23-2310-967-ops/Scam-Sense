@@ -198,5 +198,5 @@ These are not used by the room scenes, but they are in the repository and their 
 
 | File | Used by | Note |
 |---|---|---|
-| `Assets/Scam Sense Menu/Wrath by Soundridemusic.mp3` (5.2 MB) | Menu assets | The file name names the artist, but no licence file is in the project. Confirm the licence before a public release. |
-| `Assets/Resources/GoldropspersonaluseRegular-9Ynn5.otf` (13.1 MB) | Nothing references it | The file name says "personal use". It appears unused; consider removing it after the team confirms. |
+| `Assets/Scam Sense Menu/Wrath by Soundridemusic.mp3` (5.2 MB) | Menu assets | The file name names the artist, but no licence file is in the project and a web search did not settle the terms. Confirm where it came from before a public release. |
+| `Assets/Archive/Fonts/GoldropspersonaluseRegular-9Ynn5.otf` (13.1 MB) | Nothing references it | The file name says "personal use". Moved out of `Resources`, so builds no longer include it. Delete it once the team confirms. |

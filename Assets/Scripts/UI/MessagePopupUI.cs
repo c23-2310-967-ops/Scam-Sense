@@ -466,7 +466,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         }
     }
 
-    const string DefaultHint = "Check: <b>who</b> sent it  ·  did <b>you</b> expect it?  ·  <b>pressure</b> to hurry?  ·  where <b>links</b> go";
+    const string DefaultHint = "Check: <b>sender</b> · <b>links</b> · <b>expected</b>? · <b>rushed</b>?";   // one line on the answer card
 
     public static char ChoiceLetter(int position) => (char)('A' + position);
 

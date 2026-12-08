@@ -5,7 +5,7 @@ Unity 6000.0.38f1 · new Input System · uGUI + TextMeshPro · Built-in render p
 ## 1. What I found before changing anything
 | Area | Existing state |
 |---|---|
-| Scenes | `Menu` (build 0), `Game` (build 1). Old `Capstone20/30/40%` scenes in `Assets/` (unused). |
+| Scenes | `Menu` (build 0), `Game` (build 1). Old `Capstone20/30/40%` scenes (unused, now in `Assets/Archive/Scenes`). |
 | Controller | `PlayerMotor` + `InputManager` (generated `PlayerInput` actions) on Player; `MouseLook`, `PlayerInteractor`, `FloatingHand`, `SeatedHeadLook` on Main Camera. |
 | Interaction | Doors: `PlayerInteractor` (raycast, IMGUI label). Chairs: `SittableChair` (distance-only, IMGUI label, root-position seat points, duplicate desk chair). `PlayerSitInteractor`/`ChairInteractable` exist but are unused. Level 1: `QuizManager` + `MessageDevice` + `InteractionGate`. |
 | Second floor | Open loft (≈12×14 m, floor y≈2.46) reached by the stairs + landing door; only a small table, two chairs, phone/papers/pen. |

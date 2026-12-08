@@ -406,10 +406,10 @@ public class ResultsUI : MonoBehaviour
         var h = UIKit.Horizontal(careerRow, 20, TextAnchor.UpperCenter);
         h.childForceExpandWidth = false;
         h.childForceExpandHeight = true;
-        UIKit.Size(careerRow, -1, 200);
+        UIKit.Size(careerRow, -1, 212);
 
         var card = UIKit.Rect("CareerCard", careerRow);
-        UIKit.Size(card, 920, 200);
+        UIKit.Size(card, 920, 212);
         UIKit.PanelImage(card, UIKit.PanelRaised);
         var badgeRt = UIKit.Rect("Badge", card);
         UIKit.Place(badgeRt, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(26, 0), new Vector2(140, 140));
@@ -418,18 +418,18 @@ public class ResultsUI : MonoBehaviour
         careerBadge.preserveAspect = true;
 
         careerOutcome = UIKit.Text(card, "Outcome", "", 19, UIKit.TextPrimary, TextAlignmentOptions.TopLeft, bold: true);
-        UIKit.Place(careerOutcome.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -16), new Vector2(520, 28));
+        UIKit.Place(careerOutcome.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -14), new Vector2(520, 28));
         careerOutcome.characterSpacing = 1.5f;
         careerOutcome.textWrappingMode = TextWrappingModes.NoWrap;
         careerOutcome.overflowMode = TextOverflowModes.Ellipsis;
         careerXp = UIKit.Text(card, "XpEarned", "+0 XP", 40, UIKit.Accent, TextAlignmentOptions.TopRight, bold: true);
         UIKit.Place(careerXp.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -10), new Vector2(200, 50));
         careerRank = UIKit.Text(card, "Rank", "", 30, UIKit.TextPrimary, TextAlignmentOptions.TopLeft, bold: true);
-        UIKit.Place(careerRank.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -44), new Vector2(600, 74));
+        UIKit.Place(careerRank.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -40), new Vector2(600, 74));
         careerRank.lineSpacing = -6f;
 
         var bar = UIKit.Rect("XpBar", card);
-        UIKit.Place(bar, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -120), new Vector2(700, 14));
+        UIKit.Place(bar, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -108), new Vector2(700, 14));
         UIKit.AddImage(bar, new Color(1f, 1f, 1f, 0.1f)).raycastTarget = false;
         barFill = UIKit.Rect("Fill", bar);
         barFill.anchorMin = Vector2.zero;
@@ -437,14 +437,14 @@ public class ResultsUI : MonoBehaviour
         barFill.offsetMin = barFill.offsetMax = Vector2.zero;
         UIKit.AddImage(barFill, UIKit.Accent).raycastTarget = false;
         careerProgress = UIKit.Text(card, "Progress", "", 18, UIKit.TextPrimary, TextAlignmentOptions.TopLeft);
-        UIKit.Place(careerProgress.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -140), new Vector2(710, 26));
+        UIKit.Place(careerProgress.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -126), new Vector2(710, 26));
         careerProgress.textWrappingMode = TextWrappingModes.NoWrap;
         careerLines = UIKit.Text(card, "XpLines", "", 15, UIKit.TextSecondary, TextAlignmentOptions.TopLeft);
-        UIKit.Place(careerLines.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -164), new Vector2(712, 36));
+        UIKit.Place(careerLines.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -150), new Vector2(712, 56));
         careerLines.lineSpacing = -4f;
 
         var ach = UIKit.Rect("Achievements", careerRow);
-        UIKit.Size(ach, 440, 200);
+        UIKit.Size(ach, 440, 212);
         UIKit.PanelImage(ach, UIKit.PanelRaised);
         var av = UIKit.Vertical(ach, 18, 6);
         av.childForceExpandHeight = false;

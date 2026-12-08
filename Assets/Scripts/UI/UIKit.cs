@@ -249,6 +249,32 @@ public static class UIKit
         return d;
     }
 
+    /// <summary>A web browser's top bar: three window buttons and the address field, whose text is returned.</summary>
+    public static TMP_Text BrowserBar(RectTransform bar, float fontSize)
+    {
+        AddImage(bar, new Color32(0x13, 0x22, 0x3A, 255), rounded: true).raycastTarget = false;
+        Color[] buttons = { Danger, Warning, Safe };
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            var b = Rect("WindowButton", bar);
+            Place(b, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(18 + i * 20, 0), new Vector2(13, 13));
+            AddImage(b, buttons[i], CircleSprite).raycastTarget = false;
+        }
+        var field = Rect("Address", bar);
+        Stretch(field);
+        field.offsetMin = new Vector2(88, 7);
+        field.offsetMax = new Vector2(-10, -7);
+        AddImage(field, new Color32(0x0A, 0x14, 0x26, 255), rounded: true).raycastTarget = false;
+        var t = Text(field, "Text", "", fontSize, TextPrimary, TextAlignmentOptions.MidlineLeft);
+        Stretch(t.rectTransform);
+        t.margin = new Vector4(14, 0, 14, 0);
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.enableAutoSizing = true;   // a long address shrinks a little instead of being cut off
+        t.fontSizeMax = fontSize;
+        t.fontSizeMin = 15f;
+        return t;
+    }
+
     // ---------- Layout ----------
 
     public static VerticalLayoutGroup Vertical(RectTransform r, int padding, float spacing, TextAnchor align = TextAnchor.UpperLeft)

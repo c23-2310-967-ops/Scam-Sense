@@ -17,7 +17,7 @@ public class QuestionSceneView : MonoBehaviour
 
     // Motion (CaseReviewAnimator drives the reveal)
     ActivityKind kind;
-    RectTransform self, body, loadBar, dots;
+    RectTransform self, address, body, loadBar, dots;
     CanvasGroup selfFade, bodyFade, bubbleFade;
     readonly List<RectTransform> shapes = new List<RectTransform>();
     readonly List<float> shapeHeights = new List<float>();
@@ -38,6 +38,11 @@ public class QuestionSceneView : MonoBehaviour
         UIKit.Size(bar, -1, 48);
         v.icon = UIKit.Rect("Icon", bar);
         UIKit.Place(v.icon, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(22, 0), new Vector2(60, 30));
+        v.address = UIKit.Rect("Address", bar);   // web pages: the title sits in an address bar
+        UIKit.Stretch(v.address);
+        v.address.offsetMin = new Vector2(84, 7);
+        v.address.offsetMax = new Vector2(-12, -7);
+        UIKit.AddImage(v.address, Frame, rounded: true).raycastTarget = false;
         v.title = UIKit.Text(bar, "Title", "", 21, UIKit.Accent, TextAlignmentOptions.MidlineLeft, bold: true);
         UIKit.Stretch(v.title.rectTransform);
         v.title.margin = new Vector4(96, 0, 20, 0);
@@ -72,6 +77,7 @@ public class QuestionSceneView : MonoBehaviour
         gameObject.SetActive(true);
         this.kind = kind;
         title.text = QuestionScenes.Title(kind).ToUpperInvariant();
+        address.gameObject.SetActive(kind == ActivityKind.Browser || kind == ActivityKind.Form);
         bubbleImage.color = kind == ActivityKind.Call ? new Color32(0x0F, 0x3D, 0x2E, 255)
                           : kind == ActivityKind.Files ? new Color32(0x4A, 0x16, 0x1C, 255) : new Color32(0x1B, 0x3A, 0x5C, 255);
         Set(before, m, parts.before);

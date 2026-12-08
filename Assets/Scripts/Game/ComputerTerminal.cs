@@ -125,6 +125,8 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
     private EvidenceCiteRow citeRow;
     private TMP_Text paneDetails, question;
     private GameObject paneDivider;
+    private RectTransform browserBar;   // web pages only: window buttons and the address bar
+    private TMP_Text browserAddress;
     private bool showingDetails;
     private GameObject toast;
 
@@ -616,8 +618,10 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
         MessageInvestigation.Bind(paneBody, () => MessageInvestigation.Mark(m, InspectField.Body, m.body));
         question.text = $"Is this {MessageChannels.Noun(m.channel)} a scam or legitimate?";
         bool hasLink = !string.IsNullOrEmpty(m.link);
-        paneLink.gameObject.SetActive(hasLink);
-        MessageInvestigation.Bind(paneLink, () => hasLink ? (site ? "Address bar: " : "Link in email: ") + $"<u>{MessageInvestigation.Mark(m, InspectField.Link, m.link)}</u>" : "");
+        MessageInvestigation.Bind(paneLink, () => hasLink ? $"Link in email: <u>{MessageInvestigation.Mark(m, InspectField.Link, m.link)}</u>" : "");
+        // A page without a recorded address shows where it was seen instead, so nothing is made up.
+        MessageInvestigation.Bind(browserAddress, () => !site ? "" : hasLink ? MessageInvestigation.Mark(m, InspectField.Link, m.link)
+            : $"<b>{MessageInvestigation.Mark(m, InspectField.Sender, m.sender)}</b>" + (string.IsNullOrEmpty(m.senderDetail) ? "" : $"  ·  {MessageInvestigation.Mark(m, InspectField.SenderDetail, m.senderDetail)}"));
 
         string details = UIKit.MessageDetailsText(m, quiz != null && quiz.Level != null ? quiz.Level.caseNotes : null);
         paneDetails.text = details;
@@ -631,10 +635,12 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
         paneDetails.gameObject.SetActive(details);
         paneBody.gameObject.SetActive(!details);
         // The details already list the sender, so the header lines make room for them.
-        paneFrom.gameObject.SetActive(!details);
+        bool site = shown != null && shown.channel == MessageChannel.Website, link = shown != null && !string.IsNullOrEmpty(shown.link);
+        browserBar.gameObject.SetActive(site && !details);
+        paneFrom.gameObject.SetActive(!details && (!site || link));   // otherwise the address bar already says it
         paneMeta.gameObject.SetActive(!details);
         if (paneDivider != null) paneDivider.SetActive(!details);
-        paneLink.gameObject.SetActive(!details && shown != null && !string.IsNullOrEmpty(shown.link));
+        paneLink.gameObject.SetActive(!details && link && !site);
         UIKit.SetLabel(detailsToggle, details ? "MESSAGE" : "DETAILS");
     }
 
@@ -840,6 +846,11 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
         UIKit.Stretch(pane);
         var pv = UIKit.Vertical(pane, 26, 10);
         pv.padding.top = 22;
+
+        browserBar = UIKit.Rect("BrowserBar", pane);
+        browserAddress = UIKit.BrowserBar(browserBar, 21f);
+        UIKit.Size(browserBar, -1, 50).flexibleHeight = 0f;
+        browserBar.gameObject.SetActive(false);
 
         paneSubject = UIKit.Text(pane, "Subject", "", 32, UIKit.TextPrimary, bold: true);
         paneFrom = UIKit.Text(pane, "From", "", 23, UIKit.TextPrimary);
