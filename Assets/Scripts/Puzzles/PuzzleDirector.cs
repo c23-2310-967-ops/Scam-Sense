@@ -40,8 +40,9 @@ public class PuzzleDirector : MonoBehaviour
 
     // ---------- Lifecycle ----------
 
-    [Tooltip("Keep opened furniture, items and clues between sessions and replays (per player profile).")]
-    [SerializeField] private bool persist = true;
+    [Tooltip("Carry an unfinished run's opened furniture, items and clues into the next visit (per player profile). " +
+             "Off: the questions start again on every visit, so the puzzles do too.")]
+    [SerializeField] private bool resumeUnfinishedRun = false;
 
     bool dirty;
     HashSet<string> activeQuestions;
@@ -51,7 +52,7 @@ public class PuzzleDirector : MonoBehaviour
         Current = this;
         EvidenceCitations.ResetRun();   // citations are counted per run of the room
         State = new PuzzleState { Seed = Environment.TickCount };
-        var saved = persist && puzzleSet != null ? PuzzleSave.Load(puzzleSet.levelId) : null;
+        var saved = resumeUnfinishedRun && puzzleSet != null ? PuzzleSave.Load(puzzleSet.levelId) : null;
         if (saved != null) State.Load(saved);
         State.Changed += () => dirty = true;
         // A save from before a room redesign may hold evidence the room no longer gives (Level 1's old calendar).
@@ -85,7 +86,7 @@ public class PuzzleDirector : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!dirty || !persist || puzzleSet == null) return;
+        if (!dirty || !resumeUnfinishedRun || puzzleSet == null) return;
         dirty = false;
         PuzzleSave.Save(Snapshot());
     }
@@ -96,14 +97,14 @@ public class PuzzleDirector : MonoBehaviour
     /// </summary>
     public void EndRun()
     {
-        persist = false;
+        resumeUnfinishedRun = false;
         dirty = false;
         if (puzzleSet != null) PuzzleSave.Clear(puzzleSet.levelId);
     }
 
     void OnDestroy()
     {
-        if (dirty && persist && puzzleSet != null) PuzzleSave.Save(Snapshot());
+        if (dirty && resumeUnfinishedRun && puzzleSet != null) PuzzleSave.Save(Snapshot());
         if (Current == this) Current = null;
     }
 

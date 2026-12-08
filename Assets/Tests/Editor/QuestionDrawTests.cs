@@ -110,6 +110,21 @@ public class QuestionDrawTests
         CollectionAssert.AreEquivalent(pool.Select(q => q.questionId), seen, $"{levelId}: some validated questions are never drawn");
     }
 
+    [TestCaseSource(nameof(LevelIds))]
+    public void EveryAttempt_HasItsPhoneAndComputerQuestions(string levelId)
+    {
+        var bank = Bank();
+        var min = QuestionScenes.Minimum(levelId);
+        Assert.IsNotNull(min);
+        Assert.GreaterOrEqual(min.phone, 1, "every level uses the phone");
+        for (int seed = 0; seed < 500; seed++)
+        {
+            var drawn = LevelContentResolver.PlayedQuestions(bank, levelId, new System.Random(seed)).Select(q => QuestionMapper.ToMessage(q, false)).ToList();
+            Assert.GreaterOrEqual(drawn.Count(QuestionScenes.AlwaysOnPhone), min.phone, $"{levelId} draw {seed}: phone");
+            Assert.GreaterOrEqual(drawn.Count(m => ComputerApps.For(m) != ComputerApp.None), min.computer, $"{levelId} draw {seed}: computer");
+        }
+    }
+
     [Test]
     public void TheCanonicalDraw_IsTheSameEveryTime()
     {

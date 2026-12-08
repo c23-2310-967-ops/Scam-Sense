@@ -1,4 +1,11 @@
 {
+    "minimums": [
+        { "levelId": "level_1", "phone": 1 },
+        { "levelId": "level_2", "phone": 1, "computer": 2 },
+        { "levelId": "level_3", "phone": 2 },
+        { "levelId": "level_4", "phone": 1 },
+        { "levelId": "level_5", "phone": 1 }
+    ],
     "scenes": [
         { "id": "GC2", "kind": "Chat", "quote": true, "phone": true, "title": "Text messages" },
         { "id": "C04", "kind": "Evidence", "phone": true, "title": "Phone updates" },

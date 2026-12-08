@@ -118,6 +118,7 @@ public static class LevelContentResolver
     ///   * no draw set: every pool question, in order;
     ///   * draw set: the tutorial's guided first question (if any), then draw.easy Easy, draw.medium Medium and
     ///     draw.hard Hard questions, never two from the same conceptGroup. rng null = lowest "order" first.
+    /// A random draw is repeated until it has the level's fewest phone and computer questions (QuestionScenes.Minimum).
     /// Result order = slot order: guided question, then Easy, Medium, Hard, so a room's later puzzle steps bring the
     /// harder questions. (QuizManager still shuffles the asking order among the questions that are open.)
     /// </summary>
@@ -126,6 +127,24 @@ public static class LevelContentResolver
         if (pool == null) return new List<QuestionRecord>();
         if (room == null || room.draw == null || !room.draw.IsSet) return pool.ToList();
 
+        var min = rng != null ? QuestionScenes.Minimum(room.levelId) : null;
+        if (min == null) return DrawOnce(pool, room, rng);
+        var messages = pool.ToDictionary(q => q, q => QuestionMapper.ToMessage(q, room.tutorial));
+        var phone = new HashSet<QuestionRecord>(pool.Where(q => QuestionScenes.AlwaysOnPhone(messages[q])));
+        var computer = new HashSet<QuestionRecord>(pool.Where(q => ComputerApps.For(messages[q]) != ComputerApp.None));
+        List<QuestionRecord> drawn = null;
+        for (int tries = 0; tries < MaxDraws; tries++)
+        {
+            drawn = DrawOnce(pool, room, rng);
+            if (drawn.Count(phone.Contains) >= min.phone && drawn.Count(computer.Contains) >= min.computer) break;
+        }
+        return drawn;   // a pool without enough of them (a teacher switched some off) plays what it has
+    }
+
+    const int MaxDraws = 200;
+
+    static List<QuestionRecord> DrawOnce(List<QuestionRecord> pool, LevelContentRecord room, System.Random rng)
+    {
         var picked = new List<QuestionRecord>();
         var groups = new HashSet<string>();
         bool Take(QuestionRecord q)

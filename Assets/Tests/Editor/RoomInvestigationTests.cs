@@ -204,7 +204,7 @@ public class RoomInvestigationTests
             bool NeedsLock(string id)
             {
                 var m = resolved.messages.Find(x => x != null && x.id == id);
-                return m != null && MessageChannels.OnComputer(m.channel) && !terminals.Any(t => t.GetComponent<ComputerLock>() == null && t.Serves(m));
+                return m != null && ForComputer(resolved, m) && !terminals.Any(t => t.GetComponent<ComputerLock>() == null && t.Serves(m));
             }
             var slots = RoomPuzzleSet.ArrangeForLocks(set, SlotQuestions(resolved), NeedsLock, lockIds);
             int waiting = Enumerable.Range(1, slots.Count).Count(n => lockIds.Any(e => RoomPuzzleSet.SlotWaitsFor(set, n, e)));
@@ -213,7 +213,7 @@ public class RoomInvestigationTests
             {
                 var term = l.GetComponent<ComputerTerminal>();
                 Assert.IsNotNull(term, "ComputerLock sits on a ComputerTerminal");
-                foreach (var m in resolved.messages.Where(m => MessageChannels.OnComputer(m.channel) && term.Serves(m)))
+                foreach (var m in resolved.messages.Where(m => ForComputer(resolved, m) && term.Serves(m)))
                 {
                     // Another unlocked computer that serves it is fine; otherwise the message must wait for this unlock.
                     bool elsewhere = terminals.Any(t => t != term && t.GetComponent<ComputerLock>() == null && t.Serves(m));
@@ -230,6 +230,9 @@ public class RoomInvestigationTests
         }
     }
 
+    static bool ForComputer(LevelDefinition level, ScamMessage m) =>   // as QuizManager.ForComputer
+        MessageChannels.OnComputer(m.channel) || (!level.tutorial && ComputerApps.For(m) != ComputerApp.None);
+
     /// <summary>
     /// A room with a locked computer and more drawn computer questions than slots behind it can't keep them all
     /// back (the question then waits on the locked screen until the player unlocks it). Keep that rare.
@@ -244,7 +247,7 @@ public class RoomInvestigationTests
         {
             var resolved = ResolvedLevel(set.levelId, seed);
             var slots = SlotQuestions(resolved);
-            int computer = slots.Count(id => MessageChannels.OnComputer(resolved.messages.First(m => m.id == id).channel));
+            int computer = slots.Count(id => ForComputer(resolved, resolved.messages.First(m => m.id == id)));
             int waiting = Enumerable.Range(1, slots.Count).Count(n => set.gates.Exists(g => g.questionId == RoomPuzzleSet.Slot(n) &&
                               g.requires.Exists(c => c.type == PuzzleConditionType.Flag && c.id == "computer_unlocked")));
             if (computer > waiting && set.elements.Exists(e => e.rewards.Exists(r => r.type == PuzzleRewardType.SetFlag && r.id == "computer_unlocked"))) over++;

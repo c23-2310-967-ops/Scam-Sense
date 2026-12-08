@@ -28,23 +28,40 @@ public static class QuestionScenes
         public ActivityKind Kind => Enum.TryParse(kind, out ActivityKind k) && k != ActivityKind.None ? k : ActivityKind.Evidence;
     }
 
-    [Serializable] class SceneList { public List<Scene> scenes = new List<Scene>(); }
+    /// <summary>The fewest questions each attempt at a level has on the phone and on a computer.</summary>
+    [Serializable]
+    public class LevelMinimum { public string levelId = ""; public int phone, computer; }
+
+    [Serializable]
+    class SceneList
+    {
+        public List<Scene> scenes = new List<Scene>();
+        public List<LevelMinimum> minimums = new List<LevelMinimum>();
+    }
 
     /// <summary>A question's text in reading order: before + quote + after = the scenario, then what is asked.</summary>
     public struct Parts { public string before, quote, after, question; }
 
-    static List<Scene> all;
+    static SceneList file;
     static readonly Scene CaseFile = new Scene();
 
-    public static IReadOnlyList<Scene> All
+    static SceneList File
     {
         get
         {
-            if (all != null) return all;
+            if (file != null) return file;
             var json = Resources.Load<TextAsset>("Content/question_scenes");
-            return all = json != null ? JsonUtility.FromJson<SceneList>(json.text).scenes : new List<Scene>();
+            return file = json != null ? JsonUtility.FromJson<SceneList>(json.text) : new SceneList();
         }
     }
+
+    public static IReadOnlyList<Scene> All => File.scenes;
+
+    public static LevelMinimum Minimum(string levelId) => File.minimums.Find(m => m.levelId == levelId);
+
+    /// <summary>Always arrives on the phone: a text, a chat message, or a question marked for the phone.</summary>
+    public static bool AlwaysOnPhone(ScamMessage m) =>
+        m != null && (MessageChannels.OnPhone(m.channel) || (OnPhone(m) && For(m).phone));
 
     public static Scene For(ScamMessage m)
     {

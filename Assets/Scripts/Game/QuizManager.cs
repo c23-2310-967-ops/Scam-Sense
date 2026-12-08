@@ -135,14 +135,14 @@ public class QuizManager : MonoBehaviour
         if (level != null)
             foreach (var m in level.messages)
                 if (m != null && !(level.tutorial && m.id == level.tutorialFirstQuestion)) slots.Add(m.id);
-        // An email or web page that only a locked computer shows goes into a slot that waits for that computer.
+        // An email, chat or web page that only a locked computer shows goes into a slot that waits for that computer.
         var terminals = FindObjectsByType<ComputerTerminal>(FindObjectsSortMode.None);
         var lockIds = new System.Collections.Generic.List<string>();
         foreach (var t in terminals) { var l = t.GetComponent<ComputerLock>(); if (l != null && !string.IsNullOrEmpty(l.ElementId)) lockIds.Add(l.ElementId); }
         bool NeedsLock(string id)
         {
             var m = level.messages.Find(x => x != null && x.id == id);
-            if (m == null || !MessageChannels.OnComputer(m.channel)) return false;
+            if (m == null || !ForComputer(m)) return false;
             foreach (var t in terminals) if (t.GetComponent<ComputerLock>() == null && t.Serves(m)) return false;
             return true;
         }
@@ -340,6 +340,9 @@ public class QuizManager : MonoBehaviour
 
     static bool IsCall(ScamMessage m) => QuestionScenes.For(m).Kind == ActivityKind.Call;
 
+    /// <summary>Belongs on a computer in this room (Level 1's computers have no apps: only emails and web pages).</summary>
+    bool ForComputer(ScamMessage m) => MessageChannels.OnComputer(m.channel) || (!level.tutorial && ComputerApps.For(m) != ComputerApp.None);
+
     bool ComputerFree(ScamMessage m)
     {
         foreach (var c in computers)
@@ -355,8 +358,7 @@ public class QuizManager : MonoBehaviour
     {
         phase = Phase.Notified;
         reminderTimer = 0f;
-        bool forComputer = Current.HasChoices && !level.tutorial && ComputerApps.For(Current) != ComputerApp.None;
-        computerQuestion = forComputer && ComputerFree(Current) ? Current : null;
+        computerQuestion = Current.HasChoices && ForComputer(Current) && ComputerFree(Current) ? Current : null;
         if (hud != null) hud.ShowNotification(Current, NeedsComputer(Current) ? (string.IsNullOrEmpty(Current.stationId) ? (Current.HasChoices ? "Check it on a computer" : "Read it at a computer") : $"Flagged on workstation {Current.stationId}")
                                                      : NeedsCaseTerminal(Current) ? "Submit at the final case terminal"
                                                      : $"Press {UIKit.Key(InteractionPrompt.KeyName(interactKey))} to {(OpensOnPhone(Current) ? IsCall(Current) ? "answer" : "look" : "read")}", OpensOnPhone(Current));   // key cap, like every other key hint
