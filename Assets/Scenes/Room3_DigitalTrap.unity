@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.3529412, g: 0.40784314, b: 0.5254902, a: 1}
-  m_AmbientEquatorColor: {r: 0.25490198, g: 0.3019608, b: 0.4, a: 1}
-  m_AmbientGroundColor: {r: 0.14901961, g: 0.1764706, b: 0.23921569, a: 1}
+  m_AmbientSkyColor: {r: 0.4, g: 0.4627451, b: 0.6039216, a: 1}
+  m_AmbientEquatorColor: {r: 0.3372549, g: 0.4, b: 0.54901963, a: 1}
+  m_AmbientGroundColor: {r: 0.3372549, g: 0.39607844, b: 0.5411765, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -52595,6 +52595,10 @@ MonoBehaviour:
   levelComplete: {fileID: 0}
   roomUnlocked: {fileID: 0}
   investigationWarning: {fileID: 0}
+  ringtone: {fileID: 0}
+  roomStyle: 2
+  musicLoop: {fileID: 0}
+  musicVolume: 0.18
   ambienceLoop: {fileID: 0}
   generateAmbience: 1
   ambienceVolume: 0.06
@@ -52640,7 +52644,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   puzzleSet: {fileID: 11400000, guid: 789b65a74222aba488a996bb5ed55016, type: 2}
   notebookKey: 28
-  persist: 1
+  resumeUnfinishedRun: 0
 --- !u!1 &1664776294
 GameObject:
   m_ObjectHideFlags: 0
@@ -66915,6 +66919,7 @@ MonoBehaviour:
   statusText: {fileID: 142813115}
   newMessageBanner: {fileID: 893228744}
   exitButton: {fileID: 2079046209}
+  source: 0
   useOwnPages: 0
   fallbackPages: []
   displayName: Open case files

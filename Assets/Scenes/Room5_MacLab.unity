@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.7882353, g: 0.8235294, b: 0.87058824, a: 1}
-  m_AmbientEquatorColor: {r: 0.7372549, g: 0.75686276, b: 0.78431374, a: 1}
-  m_AmbientGroundColor: {r: 0.7607843, g: 0.7764706, b: 0.79607844, a: 1}
+  m_AmbientSkyColor: {r: 0.76862746, g: 0.8, b: 0.84705883, a: 1}
+  m_AmbientEquatorColor: {r: 0.72156864, g: 0.7411765, b: 0.76862746, a: 1}
+  m_AmbientGroundColor: {r: 0.7294118, g: 0.74509805, b: 0.76862746, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -73245,6 +73245,7 @@ MonoBehaviour:
   statusText: {fileID: 609911312}
   newMessageBanner: {fileID: 1542806904}
   exitButton: {fileID: 624203239}
+  source: 0
   useOwnPages: 0
   fallbackPages: []
   displayName: Check the official records
@@ -97187,6 +97188,10 @@ MonoBehaviour:
   levelComplete: {fileID: 0}
   roomUnlocked: {fileID: 0}
   investigationWarning: {fileID: 0}
+  ringtone: {fileID: 0}
+  roomStyle: 4
+  musicLoop: {fileID: 0}
+  musicVolume: 0.18
   ambienceLoop: {fileID: 0}
   generateAmbience: 1
   ambienceVolume: 0.06
@@ -97244,7 +97249,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   puzzleSet: {fileID: 11400000, guid: e4ad8c409ffced5448888ec842563484, type: 2}
   notebookKey: 28
-  persist: 1
+  resumeUnfinishedRun: 0
 --- !u!1 &1662657289
 GameObject:
   m_ObjectHideFlags: 0

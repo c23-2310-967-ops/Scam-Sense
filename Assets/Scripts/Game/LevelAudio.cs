@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -25,15 +26,23 @@ public class LevelAudio : MonoBehaviour
     [Tooltip("Short, soft alert under a wrong answer's investigation warning.")]
     [SerializeField] private AudioClip investigationWarning;
 
+    [Tooltip("Played when a question arrives as a phone call.")]
+    [SerializeField] private AudioClip ringtone;
+
     [Header("Background (Music group)")]
-    [Tooltip("Optional background music or room-tone loop. If empty and Generate Ambience is on, a soft hum is generated.")]
+    [Tooltip("Generated background, music and footsteps that suit this room.")]
+    [SerializeField] private RoomSoundStyle roomStyle = RoomSoundStyle.Home;
+    [Tooltip("Optional quiet music loop. If empty and Generate Ambience is on, slow chords are generated.")]
+    [SerializeField] private AudioClip musicLoop;
+    [SerializeField, Range(0f, 1f)] private float musicVolume = 0.18f;
+    [Tooltip("Optional room-tone loop. If empty and Generate Ambience is on, one is generated for the room style.")]
     [SerializeField] private AudioClip ambienceLoop;
     [SerializeField] private bool generateAmbience = true;
     [SerializeField, Range(0f, 1f)] private float ambienceVolume = 0.06f;
     [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.8f;
 
     private AudioSource sfx;
-    private AudioSource ambience;
+    private AudioSource ring, music, ambience;
 
     /// <summary>The SFX mixer group (room sounds such as furniture use it so Settings > Sound effects applies).</summary>
     public AudioMixerGroup SfxGroup => sfxGroup;
@@ -56,18 +65,70 @@ public class LevelAudio : MonoBehaviour
         if (roomUnlocked == null) roomUnlocked = Chime("Unlocked", new[] { 784f, 987.8f, 1174.7f, 1568f }, 0.09f);   // brighter, rising
         if (investigationWarning == null) investigationWarning = Chime("Warning", new[] { 622.3f, 466.2f, 622.3f, 466.2f }, 0.07f);   // quiet two-tone alert
 
-        if (ambienceLoop == null && generateAmbience) ambienceLoop = RoomTone();
-        if (ambienceLoop != null)
-        {
-            ambience = gameObject.AddComponent<AudioSource>();
-            ambience.clip = ambienceLoop;
-            ambience.loop = true;
-            ambience.volume = ambienceVolume;
-            ambience.spatialBlend = 0f;
-            ambience.outputAudioMixerGroup = musicGroup != null ? musicGroup : sfxGroup;
-            ambience.Play();
-        }
+        if (ringtone == null) ringtone = RoomSounds.ToClip("Ringtone", RoomSounds.Ringtone());
+        ring = gameObject.AddComponent<AudioSource>();
+        ring.playOnAwake = false;
+        ring.spatialBlend = 0f;
+        ring.outputAudioMixerGroup = sfxGroup;
+        ring.clip = ringtone;
     }
+
+    async void Start()
+    {
+        var player = FindFirstObjectByType<PlayerMotor>();
+        if (player != null && player.GetComponent<Footsteps>() == null) player.gameObject.AddComponent<Footsteps>().Init(roomStyle, sfxGroup);
+
+        // The long loops take a moment to work out: do it off the main thread so the room doesn't hitch.
+        float[] tone = null, chords = null;
+        bool makeTone = ambienceLoop == null && generateAmbience, makeMusic = musicLoop == null && generateAmbience;
+        var style = roomStyle;
+        if (makeTone || makeMusic)
+            await Task.Run(() =>
+            {
+                if (makeTone) tone = RoomSounds.Background(style);
+                if (makeMusic) chords = RoomSounds.Music(style);
+            });
+        if (this == null) return;   // the room was left meanwhile
+        if (tone != null) ambienceLoop = RoomSounds.ToClip("RoomTone", tone);
+        if (chords != null) musicLoop = RoomSounds.ToClip("RoomMusic", chords);
+        ambience = Loop(ambienceLoop);
+        music = Loop(musicLoop);
+    }
+
+    /// <summary>Starts silent; Update fades it in.</summary>
+    AudioSource Loop(AudioClip clip)
+    {
+        if (clip == null) return null;
+        var s = gameObject.AddComponent<AudioSource>();
+        s.clip = clip;
+        s.loop = true;
+        s.volume = 0f;
+        s.spatialBlend = 0f;
+        s.outputAudioMixerGroup = musicGroup != null ? musicGroup : sfxGroup;
+        s.Play();
+        return s;
+    }
+
+    void Update()
+    {
+        bool quiet = CutsceneDirector.IsPlaying;   // cutscenes have their own sound
+        Fade(ambience, ambienceVolume, quiet);
+        Fade(music, musicVolume, quiet);
+    }
+
+    static void Fade(AudioSource s, float volume, bool quiet)
+    {
+        if (s != null) s.volume = Mathf.MoveTowards(s.volume, quiet ? 0f : volume, volume * Time.unscaledDeltaTime / (quiet ? 0.6f : 3f));
+    }
+
+    /// <summary>A phone call: rings until it is answered or the tone ends.</summary>
+    public void PlayRing()
+    {
+        ring.volume = sfxVolume * 0.7f;
+        ring.Play();
+    }
+
+    public void StopRing() => ring.Stop();
 
     public void PlayNotification(MessageChannel channel) =>
         Play(MessageChannels.OnPhone(channel) ? smsNotification : emailNotification);
@@ -112,42 +173,4 @@ public class LevelAudio : MonoBehaviour
         return clip;
     }
 
-    /// <summary>Quiet filtered noise with a faint low hum, like a fridge in another room.</summary>
-    static AudioClip RoomTone()
-    {
-        const int rate = 22050;
-        const float seconds = 8f;
-        int total = Mathf.RoundToInt(rate * seconds);
-        var data = new float[total];
-        var rng = new System.Random(7);
-        float brown = 0f;
-
-        for (int i = 0; i < total; i++)
-        {
-            float white = (float)(rng.NextDouble() * 2.0 - 1.0);
-            brown = Mathf.Clamp(brown + white * 0.02f, -1f, 1f) * 0.998f;
-            // 60 Hz divides evenly into 8 s, so the loop point is seamless for the hum.
-            float hum = Mathf.Sin(2f * Mathf.PI * 60f * i / rate) * 0.15f;
-            data[i] = brown * 0.8f + hum;
-        }
-
-        // Cross-fade: the start of the loop blends in the samples that follow its last sample,
-        // so playback wraps from the end back to the start without a click.
-        int fade = rate / 4;
-        int length = total - fade;
-        var loop = new float[length];
-        for (int i = 0; i < length; i++)
-        {
-            if (i < fade)
-            {
-                float k = i / (float)fade;
-                loop[i] = data[i] * k + data[length + i] * (1f - k);
-            }
-            else loop[i] = data[i];
-        }
-
-        var clip = AudioClip.Create("Generated_RoomTone", length, 1, rate, false);
-        clip.SetData(loop, 0);
-        return clip;
-    }
 }

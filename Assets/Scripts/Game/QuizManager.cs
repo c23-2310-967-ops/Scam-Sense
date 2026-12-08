@@ -380,7 +380,9 @@ public class QuizManager : MonoBehaviour
 
     void PlayNotificationSound()
     {
-        if (levelAudio != null) levelAudio.PlayNotification(OpensOnPhone(Current) ? MessageChannel.SMS : Current.channel);
+        if (levelAudio == null) return;
+        if (OpensOnPhone(Current) && IsCall(Current)) levelAudio.PlayRing();
+        else levelAudio.PlayNotification(OpensOnPhone(Current) ? MessageChannel.SMS : Current.channel);
     }
 
     /// <summary>
@@ -463,6 +465,7 @@ public class QuizManager : MonoBehaviour
         current.ContinueClicked += OnContinue;
         if (current is IChoicePresenter choicePresenter) choicePresenter.ChoiceChosen += OnChoice;
 
+        if (levelAudio != null) levelAudio.StopRing();
         if (hud != null) hud.HideNotification();
         InteractionPrompt.Clear(this);
         InteractionGate.Acquire(this);

@@ -24,7 +24,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class EnvironmentDressing
 {
-    const string RootName = "SetDressing";
+    const string RootName = "SetDressing", ExtrasName = "SetDressing_Extras";
     const string MatFolder = "Assets/Materials/SetDressing";
 
     // ------------------------------------------------------------------ entry points
@@ -42,6 +42,39 @@ public static class EnvironmentDressing
         LastReport = report.ToString();
     }
 
+    /// <summary>A few more props for the bare walls, under their own object: the first set and its E interactions stay as they are.</summary>
+    [MenuItem("Tools/Scam Sense/Environment/Add Extra Props")]
+    public static void AddExtras()
+    {
+        if (EditorApplication.isPlaying) { Debug.LogWarning("Stop Play Mode first."); return; }
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        string previous = SceneManager.GetActiveScene().path;
+        var report = new StringBuilder();
+        var builds = new Action<Builder>[] { ExtrasRoom1, ExtrasRoom2, null, ExtrasRoom4 };   // Room 3 is full enough
+        var rooms = Rooms;
+        for (int i = 0; i < rooms.Length; i++) { if (builds[i] == null) continue; rooms[i].build = builds[i]; report.AppendLine(DressRoom(rooms[i], ExtrasName)); }
+        if (!string.IsNullOrEmpty(previous)) EditorSceneManager.OpenScene(previous, OpenSceneMode.Single);
+        Debug.Log("EnvironmentDressing extras report:\n" + report);
+        LastReport = report.ToString();
+    }
+
+    static void ExtrasRoom1(Builder b)
+    {
+        Props.FramedArt(b, b.Group("Wall_ArtWest", new Vector3(-5.245f, 0.05f, -1.6f), -90f), 0.9f, 0.6f);
+        Props.WallShelfBinders(b, b.Group("Wall_HomeShelf", new Vector3(-1.3f, 0.35f, 1.07f), 0f), 1.0f, 6);
+        Props.FramedArt(b, b.Group("Wall_ArtNorth", new Vector3(0.2f, 0.2f, 1.17f), 0f), 0.6f, 0.5f);
+    }
+
+    static void ExtrasRoom2(Builder b)
+    {
+        Props.Whiteboard(b, b.Group("Wall_TaskBoard", new Vector3(4.465f, 1.35f, -2.65f), 90f), 1.1f, 0.8f, "TO CHECK");
+    }
+
+    static void ExtrasRoom4(Builder b)
+    {
+        Props.WallShelfBinders(b, b.Group("Wall_LabManuals", new Vector3(3.6f, 1.7f, -4.37f), 180f), 1.0f, 6);
+    }
+
     [MenuItem("Tools/Scam Sense/Environment/Remove Set Dressing From All Rooms")]
     public static void RemoveAll()
     {
@@ -51,7 +84,7 @@ public static class EnvironmentDressing
         foreach (var room in Rooms)
         {
             var s = EditorSceneManager.OpenScene(room.scene, OpenSceneMode.Single);
-            foreach (var go in s.GetRootGameObjects()) if (go.name == RootName) UnityEngine.Object.DestroyImmediate(go);
+            foreach (var go in s.GetRootGameObjects()) if (go.name == RootName || go.name == ExtrasName) UnityEngine.Object.DestroyImmediate(go);
             EditorSceneManager.MarkSceneDirty(s); EditorSceneManager.SaveScene(s);
         }
         if (!string.IsNullOrEmpty(previous)) EditorSceneManager.OpenScene(previous, OpenSceneMode.Single);
@@ -250,16 +283,16 @@ public static class EnvironmentDressing
 
     // ------------------------------------------------------------------ dressing one room
 
-    static string DressRoom(Room room)
+    static string DressRoom(Room room, string rootName = RootName)
     {
         var scene = EditorSceneManager.OpenScene(room.scene, OpenSceneMode.Single);
-        foreach (var go in scene.GetRootGameObjects()) if (go.name == RootName) UnityEngine.Object.DestroyImmediate(go);
+        foreach (var go in scene.GetRootGameObjects()) if (go.name == rootName) UnityEngine.Object.DestroyImmediate(go);
         Physics.SyncTransforms();
 
         // Walkability before any new prop exists.
         var before = Walkability.Reachable(room, null);
 
-        var root = new GameObject(RootName);
+        var root = new GameObject(rootName);
         SceneManager.MoveGameObjectToScene(root, scene);
         var b = new Builder(root.transform);
         room.build(b);
@@ -319,7 +352,7 @@ public static class EnvironmentDressing
         foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
         // Readable props (case folders, documents, boards) keep their E interaction after a rebuild.
-        report.Append(InteractiveObjectsSetup.ApplyToScene(scene));
+        if (rootName == RootName) report.Append(InteractiveObjectsSetup.ApplyToScene(scene));
         report.AppendLine($"   kept {root.transform.childCount} prop groups, {root.GetComponentsInChildren<Renderer>().Length} renderers, " +
                           $"{root.GetComponentsInChildren<Light>().Length} lights, {root.GetComponentsInChildren<Collider>().Length} colliders");
         EditorSceneManager.MarkSceneDirty(scene);
@@ -512,13 +545,11 @@ public static class EnvironmentDressing
             if (!Palette.TryGetValue(key, out var spec)) spec = (Color.magenta, 0f, Color.black);
             string path = $"{MatFolder}/SD_{key}.mat";
             m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m == null)
-            {
-                if (!AssetDatabase.IsValidFolder("Assets/Materials")) AssetDatabase.CreateFolder("Assets", "Materials");
-                if (!AssetDatabase.IsValidFolder(MatFolder)) AssetDatabase.CreateFolder("Assets/Materials", "SetDressing");
-                m = new Material(Shader.Find("Standard"));
-                AssetDatabase.CreateAsset(m, path);
-            }
+            if (m != null) { mats[key] = m; return m; }   // keep later tuning (SoftRealismMaterials)
+            if (!AssetDatabase.IsValidFolder("Assets/Materials")) AssetDatabase.CreateFolder("Assets", "Materials");
+            if (!AssetDatabase.IsValidFolder(MatFolder)) AssetDatabase.CreateFolder("Assets/Materials", "SetDressing");
+            m = new Material(Shader.Find("Standard"));
+            AssetDatabase.CreateAsset(m, path);
             m.color = spec.color;
             m.SetFloat("_Glossiness", spec.gloss);
             if (spec.emission.maxColorComponent > 0f)
@@ -920,6 +951,18 @@ public static class EnvironmentDressing
             string[] st = { "StickyYellow", "StickyPink", "StickyGreen" };
             for (int i = 0; i < 3; i++)
                 b.Box(g, "Sticky", new Vector3(w * 0.33f + (i % 2) * 0.1f, h * 0.68f - i * 0.18f, -0.0075f), new Vector3(0.085f, 0.085f, 0.002f), b.M(st[i]), new Vector3(0, 0, i * 6f - 6f));
+        }
+
+        /// <summary>A framed landscape: sky, sun, two peaks and a meadow.</summary>
+        public static void FramedArt(Builder b, Transform g, float w, float h)
+        {
+            b.Box(g, "Frame", new Vector3(0, h * 0.5f, 0.005f), new Vector3(w + 0.07f, h + 0.07f, 0.03f), b.M("Frame"));
+            b.Box(g, "Mat", new Vector3(0, h * 0.5f, -0.011f), new Vector3(w, h, 0.004f), b.M("Paper"));
+            b.Box(g, "Sky", new Vector3(0, h * 0.5f, -0.014f), new Vector3(w * 0.84f, h * 0.78f, 0.002f), b.M("Photo1"));
+            b.Cylinder(g, "Sun", new Vector3(w * 0.2f, h * 0.68f, -0.016f), h * 0.2f, 0.002f, b.M("StickyYellow"), new Vector3(90f, 0, 0));
+            b.Box(g, "PeakA", new Vector3(-w * 0.2f, h * 0.335f, -0.0175f), new Vector3(h * 0.31f, h * 0.31f, 0.002f), b.M("Photo4"), new Vector3(0, 0, 45f));
+            b.Box(g, "PeakB", new Vector3(-w * 0.02f, h * 0.3f, -0.0178f), new Vector3(h * 0.26f, h * 0.26f, 0.002f), b.M("Photo4"), new Vector3(0, 0, 45f));
+            b.Box(g, "HillFront", new Vector3(0, h * 0.22f, -0.0195f), new Vector3(w * 0.84f, h * 0.22f, 0.002f), b.M("Photo2"));
         }
 
         public static void WallTV(Builder b, Transform g, float w, float h, Screen kind)

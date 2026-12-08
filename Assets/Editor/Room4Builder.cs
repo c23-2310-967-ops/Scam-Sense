@@ -350,13 +350,7 @@ public static class Room4Builder
         if (l4 != null) LabelTabs(cft, l4.caseFiles);
 
         // Printed evidence cards around the screen (readable labels; the full records are on the screen)
-        string[,] cards =
-        {
-            { "EMAIL · 08:41", "billing@novacloud-support.example" },
-            { "DOMAIN RECORD", "3 days old · owner hidden · not NovaCloud's" },
-            { "TEXT · 10:05", "+1 (555) 017-8820 · same link" },
-            { "SHARED SERVER", "also hosts novacl0ud-login.example" },
-        };
+        string[,] cards = RoomPolish.EvidenceCards;
         var cardPos = new[] { new Vector2(cz - 1.75f, 2.35f), new Vector2(cz + 1.75f, 2.35f), new Vector2(cz - 1.75f, 0.95f), new Vector2(cz + 1.75f, 0.95f) };
         var pins = new List<Vector3>();
         for (int i = 0; i < 4; i++)
@@ -366,8 +360,8 @@ public static class Room4Builder
             Vector3 centre = new Vector3(x + 0.03f, cardPos[i].y, cardPos[i].x);
             R3.Box("Paper", cardRoot, centre, new Vector3(0.005f, 0.42f, 0.7f), paper, shadow: false);
             var cc = R3.WorldCanvas("Text", cardRoot, centre + Vector3.right * 0.004f, Vector3.right, 0.66f, new Vector2(660, 400), false);
-            R3.Txt(cc, "Head", cards[i, 0], 58, new Color32(0x1F, 0x29, 0x37, 255), new Vector2(30, -40), new Vector2(600, 80), bold: true);
-            R3.Txt(cc, "Body", cards[i, 1], 40, new Color32(0x37, 0x41, 0x51, 255), new Vector2(30, -140), new Vector2(600, 220));
+            R3.Txt(cc, "Head", cards[i, 0], 58, RoomPolish.CardInk, new Vector2(30, -40), new Vector2(600, 80), bold: true);
+            R3.Txt(cc, "Body", cards[i, 1], RoomPolish.CardBodySize, RoomPolish.CardInk, new Vector2(30, -140), new Vector2(600, 220));
             Vector3 pinPos = centre + new Vector3(0.012f, 0.17f, 0f);
             R3.Box("Pin", cardRoot, pinPos, new Vector3(0.02f, 0.025f, 0.025f), pin, shadow: false);
             pins.Add(pinPos);
@@ -379,7 +373,7 @@ public static class Room4Builder
 
         // Label strip above the wall
         var label = R3.WorldCanvas("WallLabel", wall, new Vector3(x + 0.03f, 2.86f, cz), Vector3.right, 2.4f, new Vector2(2400, 140), false);
-        R3.Txt(label, "T", "EVIDENCE WALL  ·  OPERATION BILLING STORM", 76, UIKit.Accent, new Vector2(0, -20), new Vector2(2400, 110), bold: true, align: TextAlignmentOptions.Top).characterSpacing = 6;
+        R3.Txt(label, "T", RoomPolish.WallTitle, 76, UIKit.Accent, new Vector2(0, -20), new Vector2(2400, 110), bold: true, align: TextAlignmentOptions.Top).characterSpacing = 6;
         R3.Shadow(new Vector3(x + 0.4f, 0f, cz), new Vector2(0.5f, 4.6f));
     }
 
@@ -795,16 +789,13 @@ public static class Room4Builder
         R3.Box("Frame_T", t, new Vector3(bx, by + 0.57f, bz - 0.01f), new Vector3(2.26f, 0.04f, 0.04f), frame);
         R3.Box("Frame_B", t, new Vector3(bx, by - 0.57f, bz - 0.02f), new Vector3(2.26f, 0.05f, 0.08f), frame);   // marker tray
         var c = R3.WorldCanvas("Ink", t, new Vector3(bx, by, bz - 0.012f), Vector3.back, 2.1f, new Vector2(2100, 1050), false);
-        var ink = new Color32(0x1E, 0x3A, 0x5F, 255);
+        var ink = RoomPolish.CardInk;
         var red = new Color32(0xC2, 0x41, 0x0C, 255);
-        R3.Txt(c, "Head", "CASE-04  ·  BILLING STORM  ·  TIMELINE", 72, ink, new Vector2(60, -40), new Vector2(2000, 100), bold: true);
+        R3.Txt(c, "Head", RoomPolish.BoardTitle, 72, ink, new Vector2(60, -40), new Vector2(2000, 100), bold: true);
         R3.Txt(c, "Body",
-            "08:41   billing email  ->  novacloud-support.example\n" +
-            "09:12   real NovaCloud alert (blocked sign-in)  ✓\n" +
-            "09:40   fake sign-in page reported  (novacl0ud-login)\n" +
-            "10:05   follow-up text, same link  ->  \"FINAL NOTICE\"",
-            54, ink, new Vector2(60, -180), new Vector2(2000, 520));
-        R3.Txt(c, "Note", "same server? check the domain record!", 58, red, new Vector2(60, -760), new Vector2(2000, 120), bold: true);
+            RoomPolish.BoardBody,
+            RoomPolish.BoardBodySize, ink, new Vector2(60, -180), new Vector2(2000, 520));
+        R3.Txt(c, "Note", RoomPolish.BoardNote, RoomPolish.BoardNoteSize, red, new Vector2(60, -760), new Vector2(2000, 120), bold: true);
     }
 
     /// <summary>
