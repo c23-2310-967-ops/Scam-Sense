@@ -6921,6 +6921,7 @@ GameObject:
   m_Component:
   - component: {fileID: 350655257}
   - component: {fileID: 350655256}
+  - component: {fileID: 350655258}
   m_Layer: 0
   m_Name: Main Menu Music
   m_TagString: Untagged
@@ -6938,9 +6939,9 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -5919221784690175435, guid: e019e929253b97740be962643b6b287b, type: 2}
-  m_audioClip: {fileID: 8300000, guid: 162d23b9356d74648bb2cf6c3c662a02, type: 3}
-  m_Resource: {fileID: 8300000, guid: 162d23b9356d74648bb2cf6c3c662a02, type: 3}
-  m_PlayOnAwake: 1
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 1
@@ -7040,6 +7041,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &350655258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 350655255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e7db2e3ee1b020459614fccea577168, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  volume: 0.8
+  fadeInSeconds: 2.5
 --- !u!1 &354863309
 GameObject:
   m_ObjectHideFlags: 0

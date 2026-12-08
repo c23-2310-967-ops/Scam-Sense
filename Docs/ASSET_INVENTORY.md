@@ -198,5 +198,6 @@ These are not used by the room scenes, but they are in the repository and their 
 
 | File | Used by | Note |
 |---|---|---|
-| `Assets/Scam Sense Menu/Wrath by Soundridemusic.mp3` (5.2 MB) | Menu assets | The file name names the artist, but no licence file is in the project and a web search did not settle the terms. The team got it from YouTube (confirmed 2026-12-09), which is not a licence by itself: find the original video, save its usage terms and credit line here, or replace the track before a public release. |
+| `Assets/Archive/Audio/Wrath by Soundridemusic.mp3` (5.2 MB) | Only the archived old scenes | The old menu music, from YouTube, usage terms unknown. Replaced by music generated in code (`MenuMusic.cs`), so builds no longer include it. Delete it before sharing the repository publicly. |
+| `Assets/Scam Sense Menu/5.mp3`, `10.mp3` | Menu button hover and click sounds | Source not recorded. Confirm it before a public release. |
 | `Assets/Archive/Fonts/GoldropspersonaluseRegular-9Ynn5.otf` (13.1 MB) | Nothing references it | The file name says "personal use". Moved out of `Resources`, so builds no longer include it. Delete it once the team confirms. |
