@@ -34,6 +34,10 @@ Every table has **Row Level Security**: a signed-in player (guest or account) ca
 ### Classroom (teacher / student) - `20261126074705_classroom_roles_classes_records.sql`
 Adds server-side roles (`user_roles`, teacher invite codes), `classes` with unique 6-character codes, `class_members`, read-only `activities` / `questions` catalogs and per-question `question_results`. Finished runs are now written only through `submit_game_result`: it validates the run, stamps the class and attempt number, ignores retried uploads, and never edits stored results. Teachers can read only students in their own classes. Before this migration is applied, the game falls back to the old direct insert into `game_results`. Usage and setup: `Docs/ClassroomGuide.md`.
 
+**`supabase/migrations/20261204103428_teacher_access_codes.sql`**
+
+Single-use **teacher access codes** replace the old multi-use teacher invites. `teacher_access_codes` (RLS on, no grants) stores 12-character random codes (`gen_random_bytes`) with expiry, revoke and used-by data; `user_roles.access_code_id` links each teacher to the code they used. Admins (`content_admins`) generate, list, revoke and delete codes through `admin_generate_teacher_code`, `admin_teacher_codes`, `admin_revoke_teacher_code` and `admin_delete_teacher_code`. `claim_teacher_role` redeems a code once under a row lock (rate-limited, guests refused). `add_teacher_invite` is dropped. Usage: `Docs/ClassroomGuide.md`.
+
 ## Public key vs guest (anonymous) users
 
 These are two different things:

@@ -57,6 +57,16 @@ public static class ClassroomModels
 
     [Serializable] public class MyClass { public string class_id, class_name, teacher_name, joined_at; }
 
+    /// <summary>One teacher access code as admin_teacher_codes returns it (supabase/migrations/20261204103428_teacher_access_codes.sql).</summary>
+    [Serializable]
+    public class TeacherCodeRow
+    {
+        public string id, code, note, status, created_at, expires_at, revoked_at, used_at, created_by_name, teacher_id, teacher_name, teacher_email;
+    }
+
+    /// <summary>admin_generate_teacher_code / admin_revoke_teacher_code / admin_delete_teacher_code answer.</summary>
+    [Serializable] public class CodeResult { public bool ok; public string error, id, code, status, created_at, expires_at, note; }
+
     // ---------- helpers ----------
 
     /// <summary>Parses a Postgres timestamptz ("2026-11-25T09:00:00.123+00:00"). Returns false for null / "".</summary>

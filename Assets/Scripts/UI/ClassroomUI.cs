@@ -36,7 +36,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
     [SerializeField] private TMP_Text titleText, subtitleText, statusText;
     [SerializeField] private ScrollRect scroll;
 
-    enum Tab { Overview, Results, Topics, Achievements, Dashboard, Students, Analytics, Reports, Classes, Questions, Requests }
+    enum Tab { Overview, Results, Topics, Achievements, Dashboard, Students, Analytics, Reports, Classes, Questions, Requests, TeacherCodes }
 
     MainMenuUI menu;
     AccountUI account;
@@ -113,6 +113,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
             if (selectedStudent != null && tab == Tab.Students) { selectedStudent = null; Render(); }
             else if (tab == Tab.Questions && CloseQuestionForm()) { }
             else if (tab == Tab.Requests && openRequestId != null) { openRequestId = null; Render(); }
+            else if (tab == Tab.TeacherCodes && confirmCodeId != null) CancelCodeAction();
             else Close();
         }
     }
@@ -175,11 +176,12 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         lastUser = svc.SignedIn ? svc.UserId : svc.CurrentMode.ToString();
         qbank = null; qbankError = null;   // REFRESH reads the question bank again too (an open edit is kept)
         adminRequests = null; requestsError = null; portalAdmin = false;   // read again from the server below
+        teacherCodes = null; codesError = null; confirmCodeId = null;
         ClearAll();
         SetStatus("", false);
 
         if (!svc.ServicesReady) { RenderMessage("CLASSROOM", "Online accounts aren't set up in this build, so classes aren't available. You can still play and your progress is saved on this PC."); return; }
-        if (svc.CurrentMode == CloudAccountService.Mode.None) { RenderSignedOut(); return; }
+        if (svc.CurrentMode == CloudAccountService.Mode.None) { pendingTeacherCode = null; RenderSignedOut(); return; }
         if (svc.CurrentMode == CloudAccountService.Mode.Offline || !svc.SignedIn) { RenderOffline(); return; }
 
         titleText.text = "CLASSROOM";
@@ -189,6 +191,12 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         {
             var role = await ClassroomService.LoadRoleAsync();
             if (!Current(v)) return;
+            pendingCodeMessage = null;
+            if (pendingTeacherCode != null)
+            {
+                role = await RedeemPendingTeacherCodeAsync(role);   // the code typed on the teacher sign-up card
+                if (!Current(v)) return;
+            }
             portalAdmin = await QuestionBankService.IsAdminAsync();   // content admin (server-side table); false on any error
             qAdmin = portalAdmin;   // one answer for every tab: QUESTIONS must never fall back to the teacher (request) mode for an admin
             if (!Current(v)) return;
@@ -201,7 +209,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
             else if (portalAdmin)
             {
                 // An admin who isn't a teacher: the question management tabs only.
-                if (tab != Tab.Questions && tab != Tab.Requests) tab = Tab.Requests;
+                if (tab != Tab.Questions && tab != Tab.Requests && tab != Tab.TeacherCodes) tab = Tab.Requests;
             }
             else
             {
@@ -212,6 +220,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
                 if (IsTeacherTab(tab)) tab = Tab.Overview;
             }
             Render();
+            if (pendingCodeMessage.HasValue) SetStatus(pendingCodeMessage.Value.text, pendingCodeMessage.Value.error);
         }
         catch (Exception e)
         {
@@ -328,6 +337,8 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         foreach (Transform c in tabBar) { c.gameObject.SetActive(false); Destroy(c.gameObject); }
         foreach (Transform c in content) { c.gameObject.SetActive(false); Destroy(c.gameObject); }
         joinField = teacherCodeField = newClassField = null;
+        signupCodeField = null; signupCodeError = null;
+        CloseCodeDialog();
     }
 
     void Loading()
@@ -361,11 +372,12 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         subtitleText.text = "Sign in to join your class";
         var card = UICharts.Card(content, "Students and teachers");
         Line(card, "Students: sign in or create an account, then join your class with the code your teacher gives you. Every level you finish is added to your class record automatically.", Body, UIKit.TextSecondary);
-        Line(card, "Teachers: sign in with your account, then enter the teacher code from your school to open the teacher portal.", Body, UIKit.TextSecondary);
+        Line(card, "Teachers: use the card below with the teacher code from your admin.", Body, UIKit.TextSecondary);
         var row = RowH(card, 64);
         Btn(row, "SIGN IN", () => AccountFlow(false), UIKit.HudVariant.Primary, 260);
         Btn(row, "CREATE ACCOUNT", () => AccountFlow(true), UIKit.HudVariant.Secondary, 320);
         Line(card, "Just want to play? Close this and press PLAY - guest and offline play work as before.", Small, Muted);
+        TeacherSignUpCard(content, false);
     }
 
     void RenderOffline()
@@ -445,6 +457,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
             Btn(row, "CREATE ACCOUNT  (KEEP PROGRESS)", () => AccountFlow(true), UIKit.HudVariant.Primary, 520);
             Btn(row, "SIGN IN", () => AccountFlow(false), UIKit.HudVariant.Secondary, 220);
             Btn(row, "PLAY", PlayNext, UIKit.HudVariant.Secondary, 200);
+            TeacherSignUpCard(content, true);
         }
         else
         {
@@ -481,9 +494,9 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         if (!guest)
         {
             var tCard = UICharts.Card(content, "Are you a teacher?");
-            Line(tCard, "Enter the teacher code from your school to switch this account to the teacher portal. Teacher accounts don't join classes as students.", Small, Muted);
+            Line(tCard, "Enter the single-use teacher code from your admin to switch this account to the teacher portal. Teacher accounts don't join classes as students.", Small, Muted);
             var row = RowH(tCard, 60);
-            teacherCodeField = Input(row, "TeacherCodeInput", "Teacher code", 40, 420);
+            teacherCodeField = Input(row, "TeacherCodeInput", "XXXX-XXXX-XXXX", 20, 420);
             teacherCodeField.onSubmit.AddListener(_ => ClaimTeacher());
             Btn(row, "ACTIVATE TEACHER PORTAL", ClaimTeacher, UIKit.HudVariant.Secondary, 440, 58, 20);
             teacherError = Line(tCard, "", Small, UIKit.Danger);
@@ -705,10 +718,13 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
             // Admin who isn't a teacher: question management only.
             titleText.text = "ADMIN PORTAL";
             subtitleText.text = who;
-            if (tab != Tab.Questions && tab != Tab.Requests) tab = Tab.Requests;
+            if (tab != Tab.Questions && tab != Tab.Requests && tab != Tab.TeacherCodes) tab = Tab.Requests;
             TabButton("REQUESTS", Tab.Requests);
             TabButton("QUESTIONS", Tab.Questions);
-            if (tab == Tab.Requests) QuestionRequests(); else TeacherQuestions();
+            TabButton("TEACHER CODES", Tab.TeacherCodes);
+            if (tab == Tab.Requests) QuestionRequests();
+            else if (tab == Tab.TeacherCodes) TeacherCodesTab();
+            else TeacherQuestions();
             return;
         }
 
@@ -716,7 +732,8 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         var cls = CurrentClass;
         subtitleText.text = who + (cls != null ? $"  ·  <color={UIKit.HexAccent}>{Esc(cls.name)}</color>  ·  code <b>{ClassCode.Display(cls.code)}</b>" +
                                                  (cls.archived ? "  <color=#FBBF24>(archived)</color>" : "") : "");
-        if ((cls == null || data == null) && tab != Tab.Questions && tab != Tab.Requests) tab = Tab.Classes;
+        if (tab == Tab.TeacherCodes && !portalAdmin) tab = Tab.Classes;
+        if ((cls == null || data == null) && tab != Tab.Questions && tab != Tab.Requests && tab != Tab.TeacherCodes) tab = Tab.Classes;
         TabButton("DASHBOARD", Tab.Dashboard, cls != null);
         TabButton("STUDENTS", Tab.Students, cls != null);
         TabButton("ANALYTICS", Tab.Analytics, cls != null);
@@ -724,6 +741,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         TabButton("CLASSES", Tab.Classes);
         TabButton("QUESTIONS", Tab.Questions);   // the question bank is shared by every class, so no class is needed
         TabButton(portalAdmin ? "REQUESTS" : "MY REQUESTS", Tab.Requests);
+        if (portalAdmin) TabButton("TEACHER CODES", Tab.TeacherCodes);
         if (classes.Count > 1)
         {
             var spacer = UIKit.Rect("Spacer", tabBar);
@@ -741,6 +759,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         switch (tab)
         {
             case Tab.Requests: QuestionRequests(); break;
+            case Tab.TeacherCodes: TeacherCodesTab(); break;
             case Tab.Students: if (selectedStudent != null) TeacherStudentDetail(); else TeacherStudents(); break;
             case Tab.Analytics: TeacherAnalytics(); break;
             case Tab.Reports: TeacherReports(); break;
@@ -1205,7 +1224,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
     void TabButton(string label, Tab t, bool enabled = true)
     {
         bool on = tab == t;
-        var b = Btn(tabBar, label, () => { if (tab == t) return; tab = t; selectedStudent = null; confirmRemove = confirmArchive = confirmDeleteClass = null; confirmLeave = false; openRequestId = null; Render(); },
+        var b = Btn(tabBar, label, () => { if (tab == t) return; tab = t; selectedStudent = null; confirmCodeId = null; lastCode = null; confirmRemove = confirmArchive = confirmDeleteClass = null; confirmLeave = false; openRequestId = null; Render(); },
                     on ? UIKit.HudVariant.Primary : UIKit.HudVariant.Secondary, Mathf.Max(180f, 50f + label.Length * 16f), 56, 20);
         b.name = "Tab_" + t;
         UIKit.SetInteractable(b, enabled);

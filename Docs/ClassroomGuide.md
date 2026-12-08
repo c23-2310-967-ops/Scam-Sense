@@ -5,7 +5,7 @@ Scam Sense has a **CLASSROOM** button on the main menu. It opens one of two port
 | Role | How you get it | What you see |
 |---|---|---|
 | Student | Every account starts as a student. | Your class, your levels, every attempt with feedback, topics to review, achievements. |
-| Teacher | Sign in, open CLASSROOM, and enter the **teacher code** from your school under *Are you a teacher?* | Dashboard, students, analytics, reports (CSV), and class management. |
+| Teacher | Get a single-use **teacher access code** from an admin, then enter it on the CLASSROOM teacher card while creating your account (or under *Are you a teacher?* once signed in). | Dashboard, students, analytics, reports (CSV), and class management. |
 
 Guests and offline play work as before. Guests can see their own results, but joining a class needs an account: **CREATE ACCOUNT (KEEP PROGRESS)** turns the guest into an account without losing anything.
 
@@ -25,7 +25,7 @@ Guests and offline play work as before. Guests can see their own results, but jo
 
 ## For teachers
 
-1. **Get teacher access.** Create an account (or sign in), open CLASSROOM, enter your teacher code under *Are you a teacher?* and press **ACTIVATE TEACHER PORTAL**. A teacher account can't join classes as a student.
+1. **Get teacher access.** Ask an admin for a teacher access code (it looks like `ABCD-EFGH-JKMN` and works **once**). Signed out: open CLASSROOM, type the code on *Teachers: register with your teacher code* and press **CREATE TEACHER ACCOUNT** (or **SIGN IN** for an existing account). Already signed in as a student: enter it under *Are you a teacher?* and press **ACTIVATE TEACHER PORTAL**. Invalid, expired, revoked or already-used codes are refused with a message. A teacher account can't join classes as a student.
 2. **CLASSES:** type a class name and press **CREATE CLASS**. Each class gets a unique code. Write it on the board. **ARCHIVE** (press twice) stops new students joining and keeps the records. **RESTORE** reopens the class. **OPEN** switches to that class. **◀ / NEXT CLASS ▶** also switch between classes.
    - **Archived classes are hidden** from the list. **SHOW ARCHIVED (n)** brings them back, and **HIDE ARCHIVED** hides them again.
    - **DELETE** (press twice: DELETE, then CONFIRM DELETE) removes a class with **no recorded results**, such as a test class or a typo. Its code stops working, and any students in it are released so they can join another class.
@@ -73,7 +73,8 @@ Guests and offline play work as before. Guests can see their own results, but jo
 - **Topics** come from each question's curriculum reference (course and week/topic). The learning objective is shown next to it.
 
 ## Privacy and security (what the server enforces)
-- **Roles** live in `user_roles` on the server. Players can't write them; only a valid teacher invite code can grant teacher access.
+- **Roles** live in `user_roles` on the server. Players can't write them (no table grants; account metadata is ignored). The only way to become a teacher is `claim_teacher_role` with a valid, unused, unexpired, unrevoked teacher access code: the code row is locked while it is redeemed, so it works exactly once, and the account is linked to it (`user_roles.access_code_id`). Guests are refused.
+- **Teacher access codes** (`teacher_access_codes`) have RLS on and no grants: only the `admin_*_teacher_code(s)` functions reach them, and each checks `content_admins` on the server. Students and teachers who call them get "Only admins...".
 - **Row Level Security:**
   - students read only their own rows;
   - teachers read only students currently enrolled in one of their own classes, and only the results recorded in that class.
@@ -90,21 +91,21 @@ Guests and offline play work as before. Guests can see their own results, but jo
 ## Setup (developers / admin)
 
 1. **Apply the migration.** Open Supabase Dashboard > SQL Editor, paste `supabase/migrations/20261126074705_classroom_roles_classes_records.sql`, and run it. It's safe to run again. Until it is applied, the game keeps uploading results the old way and CLASSROOM says the classroom isn't set up yet.
-2. **Create teacher invite codes** in the SQL editor. Codes are stored hashed and are at least 10 characters. Arguments: code, label, max uses, days valid.
-   ```sql
-   select public.add_teacher_invite('SCAMSENSE-TEACH-2026', 'Ms. Santos', 1, 30);
-   ```
-   Give the code to the teacher privately. To make someone a teacher directly:
+2. **Apply `supabase/migrations/20261204103428_teacher_access_codes.sql`** (teacher access codes; it retires the old multi-use `add_teacher_invite`).
+3. **Generate teacher codes** in the game: sign in as a content admin, open CLASSROOM > **TEACHER CODES**, optionally type who it is for, choose how long it is valid (7 / 30 / 90 days or no expiry) and press **GENERATE TEACHER CODE**. **COPY CODE** puts it on the clipboard. Give it to the teacher privately.
+   - The table lists every code with its status (**Unused / Used / Expired / Revoked**), the teacher who used it, and **COPY / REVOKE / DELETE**. Filter by status and search by code, note, teacher name or email. Revoke and delete ask for confirmation. Used codes can't be revoked or deleted: they are the teacher's registration record.
+   - To make someone a teacher directly (developer only):
    ```sql
    insert into public.user_roles (user_id, role) values ('<auth user id>', 'teacher')
    on conflict (user_id) do update set role = 'teacher';
    ```
-3. **If the game's scoring or questions change**, update the `activities` / `questions` rows in a new migration. `ClassroomTests.MigrationCatalog_MatchesLevels` fails until they match.
+4. **If the game's scoring or questions change**, update the `activities` / `questions` rows in a new migration. `ClassroomTests.MigrationCatalog_MatchesLevels` fails until they match.
 
 ## End-to-end check (after the migration is applied)
 | # | Step | Expected |
 |---|---|---|
-| 1 | Teacher account: CLASSROOM > teacher code > ACTIVATE | The portal switches to TEACHER PORTAL > CLASSES. |
+| 0 | Admin: CLASSROOM > TEACHER CODES > GENERATE TEACHER CODE, then COPY CODE | A 12-character code appears and is listed as Unused. |
+| 1 | Signed out: CLASSROOM > teacher card > paste the code > CREATE TEACHER ACCOUNT | The new account opens TEACHER PORTAL > CLASSES; the admin list shows the code as Used with that teacher. Using the code again is refused. |
 | 2 | CREATE CLASS "Test 1-A" | The dashboard shows the new code; 0 students; class average "-". |
 | 3 | Student account on another PC (or after SIGN OUT): CLASSROOM > JOIN CLASS with the code | "You joined Test 1-A…" and OVERVIEW shows the class. |
 | 4 | Student plays Level 1 to the end | MY RESULTS shows Attempt 1 with feedback. |

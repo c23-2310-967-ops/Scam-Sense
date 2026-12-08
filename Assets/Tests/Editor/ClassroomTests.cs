@@ -77,6 +77,92 @@ public class ClassroomTests
         for (char c = 'A'; c <= 'Z'; c++) Assert.AreEqual(check.IsMatch(c.ToString()), ClassCode.Alphabet.IndexOf(c) >= 0, c.ToString());
     }
 
+    // ---------- Teacher access codes ----------
+
+    static string TeacherCodeMigration => File.ReadAllText(Path.Combine(Application.dataPath, "..", "supabase", "migrations", "20261204103428_teacher_access_codes.sql"));
+
+    [Test]
+    public void TeacherCode_MatchesDatabase()
+    {
+        string sql = TeacherCodeMigration;
+        StringAssert.Contains($"alphabet constant text := '{TeacherCode.Alphabet}'", sql);
+        StringAssert.Contains("code ~ '^[A-HJ-NP-Z2-9]{12}$'", sql);
+        StringAssert.Contains("% 32", sql);
+        Assert.AreEqual(12, TeacherCode.Length);
+        var check = new Regex("^[A-HJ-NP-Z2-9]{12}$");
+        var rng = new System.Random(7);
+        var seen = new HashSet<string>();
+        for (int i = 0; i < 500; i++)
+        {
+            string c = TeacherCode.Generate(rng);
+            Assert.IsTrue(check.IsMatch(c), c);
+            Assert.IsTrue(TeacherCode.IsValid(c), c);
+            seen.Add(c);
+        }
+        Assert.AreEqual(500, seen.Count);
+    }
+
+    [Test]
+    public void TeacherCode_Database_IsLockedDown()
+    {
+        string sql = TeacherCodeMigration;
+        StringAssert.Contains("alter table public.teacher_access_codes enable row level security", sql);
+        StringAssert.Contains("for update", sql);                                   // redeemed under a row lock: once only
+        StringAssert.Contains("drop function if exists public.add_teacher_invite", sql); // the old multi-use path is gone
+        foreach (var fn in new[] { "admin_generate_teacher_code", "admin_teacher_codes", "admin_revoke_teacher_code", "admin_delete_teacher_code" })
+            StringAssert.Contains(fn, sql);
+        StringAssert.Contains("require_content_admin", sql);
+    }
+
+    [TestCase("abcd-efgh-jkmn", "ABCDEFGHJKMN")]
+    [TestCase(" ABCD EFGH JKMN ", "ABCDEFGHJKMN")]
+    public void TeacherCode_Normalize(string raw, string expected) => Assert.AreEqual(expected, TeacherCode.Normalize(raw));
+
+    [Test]
+    public void TeacherCode_Problem_And_Display()
+    {
+        Assert.IsNull(TeacherCode.Problem("abcd-efgh-jkmn"));
+        StringAssert.Contains("Enter", TeacherCode.Problem(""));
+        StringAssert.Contains("12 letters", TeacherCode.Problem("ABCD-EFGH"));
+        StringAssert.Contains("O, 0, I or 1", TeacherCode.Problem("ABCD-EFGH-JKM0"));
+        Assert.AreEqual("ABCD-EFGH-JKMN", TeacherCode.Display("abcdefghjkmn"));
+        Assert.AreEqual("ABC", TeacherCode.Display("abc"));
+    }
+
+    [Test]
+    public void TeacherCode_Actions_FollowStatus()
+    {
+        Assert.IsTrue(TeacherCode.CanRevoke("unused"));
+        Assert.IsTrue(TeacherCode.CanRevoke("expired"));
+        Assert.IsFalse(TeacherCode.CanRevoke("used"));
+        Assert.IsFalse(TeacherCode.CanRevoke("revoked"));
+        Assert.IsFalse(TeacherCode.CanDelete("used"));
+        Assert.IsTrue(TeacherCode.CanDelete("unused"));
+        Assert.IsTrue(TeacherCode.CanDelete("revoked"));
+        Assert.AreEqual("Expired", TeacherCode.StatusLabel("expired"));
+    }
+
+    [Test]
+    public void TeacherCode_FilterAndCounts()
+    {
+        var rows = new List<M.TeacherCodeRow>
+        {
+            new M.TeacherCodeRow { id = "1", code = "ABCDEFGHJKMN", status = "used", teacher_name = "Ms. Santos", teacher_email = "santos@school.test" },
+            new M.TeacherCodeRow { id = "2", code = "PQRSTUVWXYZ2", status = "unused", note = "Mr. Reyes" },
+            new M.TeacherCodeRow { id = "3", code = "23456789ABCD", status = "revoked" },
+            new M.TeacherCodeRow { id = "4", code = "EFGH23456789", status = "expired" },
+        };
+        Assert.AreEqual(4, TeacherCode.Filter(rows, "", "").Count);
+        Assert.AreEqual("2", TeacherCode.Filter(rows, "unused", null).Single().id);
+        Assert.AreEqual("1", TeacherCode.Filter(rows, "", "abcd-efgh").Single().id);
+        Assert.AreEqual("1", TeacherCode.Filter(rows, "", "santos").Single().id);
+        Assert.AreEqual("2", TeacherCode.Filter(rows, "", "reyes").Single().id);
+        Assert.AreEqual(0, TeacherCode.Filter(rows, "used", "reyes").Count);
+        CollectionAssert.AreEqual(new[] { "1", "2", "3", "4" }, TeacherCode.Filter(rows, null, " ").Select(r => r.id));
+        var n = TeacherCode.Counts(rows);
+        Assert.AreEqual(1, n["used"]); Assert.AreEqual(1, n["unused"]); Assert.AreEqual(1, n["revoked"]); Assert.AreEqual(1, n["expired"]);
+    }
+
     // ---------- Result records ----------
 
     static ScamMessage Msg(string id) => new ScamMessage { id = id };
