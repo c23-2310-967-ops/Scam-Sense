@@ -191,6 +191,14 @@ public class TutorialCoach : MonoBehaviour
         if (step == Step.Off || quiz == null || root == null) return;
         if (quiz.IsComplete) { Go(Step.Off); return; }
 
+        // The phone or case sheet is still on its way in: wait, then place the card beside where it ends up.
+        if (quiz.IsAnswering && quiz.OpenPresenter is IPresenterTiming timing && !timing.TimerRunning)
+        {
+            cardRt.gameObject.SetActive(false);
+            UpdateFrame(true);
+            return;
+        }
+
         var open = quiz.OpenMessage;
         bool answering = quiz.IsAnswering;
         bool feedback = open != null && !answering;

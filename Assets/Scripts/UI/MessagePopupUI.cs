@@ -180,6 +180,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
     // Choice questions
     private RectTransform questionWindow;
     private QuestionSceneView sceneView;
+    private CaseReviewAnimator review;
     private TMP_Text questionKicker, questionBody, questionPrompt;
     private const int MaxChoices = 4;
     private readonly Button[] choiceButtons = new Button[MaxChoices];
@@ -256,8 +257,8 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
     private LevelHUD hud;
     private bool usingPocket, phoneReady, hudHiddenByPhone;
 
-    /// <summary>The response timer waits until the phone is up and the message is readable.</summary>
-    public bool TimerRunning => !usingPocket || phoneReady;
+    /// <summary>The response timer waits until the phone is up, or the case review has opened, and everything is readable.</summary>
+    public bool TimerRunning => (!usingPocket || phoneReady) && (review == null || !review.Playing);
 
     void Awake()
     {
@@ -420,7 +421,10 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         if (MessageInvestigation.Investigates(msg)) row.childAlignment = TextAnchor.UpperCenter;
         root.gameObject.SetActive(true);
         RelayoutQuestion();   // after activating: layout is skipped on hidden objects, which left the card off screen on first open
-        StartCoroutine(PopIn());
+        content.localScale = Vector3.one;
+        var answers = new RectTransform[count];
+        for (int i = 0; i < count; i++) answers[i] = (RectTransform)choiceButtons[i].transform;
+        review.Play(answers);
     }
 
     /// <summary>Switches the decision card between SCAM / LEGITIMATE and the choice buttons.</summary>
@@ -535,6 +539,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
 
     public void ShowFeedback(ScoringSystem.AnswerResult r, int score, int maxScore, int reviewed, int total)
     {
+        review.Finish();
         decisionGroup.SetActive(false);
         feedbackGroup.SetActive(true);
 
@@ -582,6 +587,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         UIKit.SetLabel(continueButton, reviewed >= total ? "SEE RESULTS" : "CONTINUE");
         UIKit.SetInteractable(continueButton, true);
         RelayoutQuestion();   // fits the card on screen (long answers / explanations)
+        if (r.IsChoice && questionWindow.gameObject.activeInHierarchy) review.Stamp(r.isCorrect);
     }
 
     /// <summary>
@@ -631,6 +637,8 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
     public void Hide()
     {
         if (root == null) return;
+        review.Finish();
+        review.HideStamp();
         root.gameObject.SetActive(false);
 
         // Handheld: the card goes now; the phone (still showing the message) lowers back into the
@@ -707,6 +715,8 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         BuildEmail(content);
         BuildQuestion(content);
         BuildDecisionCard(content);
+        review = gameObject.AddComponent<CaseReviewAnimator>();
+        review.Init(group, questionWindow, questionBody.rectTransform, sceneView, decisionCard);
         questionWindow.gameObject.SetActive(false);
     }
 

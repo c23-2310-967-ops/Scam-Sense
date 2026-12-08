@@ -123,6 +123,7 @@ public class MessageInvestigation : MonoBehaviour
             Layout(new Rect(area.x / scale, area.y / scale, area.width / scale, area.height / scale));
         else
             Layout(null);
+        hint.enabled = !(dock is IPresenterTiming timing) || timing.TimerRunning;   // not while the case sheet or phone is still arriving
         // The computer keeps its hint off the inbox rows.
         if (dock != null && dock.TryGetHintArea(out var spot))
             Put(hint.rectTransform, spot.x / scale, spot.center.y / scale + 14f, spot.width / scale, 28f);
