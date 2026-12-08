@@ -130,7 +130,7 @@ public class FinalCaseTerminal : MonoBehaviour, IMessagePresenter
     void Update()
     {
         if (InUse || cam == null) return;
-        bool focused = !InteractionGate.UIOpen && !PauseMenu.IsPaused &&
+        bool focused = HasCase && !InteractionGate.UIOpen && !PauseMenu.IsPaused &&
                        LookRaycast.TryGetFirstHit(cam, player, interactDistance, out RaycastHit hit) && hit.transform.IsChildOf(transform);
         if (!focused)
         {
@@ -160,6 +160,27 @@ public class FinalCaseTerminal : MonoBehaviour, IMessagePresenter
     // ---------- Prerequisites ----------
 
     ScamMessage PendingCase => quiz != null && quiz.PendingMessage != null && quiz.PendingMessage.channel == MessageChannel.Case ? quiz.PendingMessage : null;
+    /// <summary>The level has a final case to submit here. Without one the terminal is on standby and shows no prompt.</summary>
+    bool HasCase
+    {
+        get
+        {
+            var level = CurrentLevel;
+            return level != null && level.messages != null && level.messages.Exists(m => m != null && m.channel == MessageChannel.Case);
+        }
+    }
+
+    /// <summary>QuizManager only gets its level at BEGIN; during the briefing it comes from the GameManager.</summary>
+    LevelDefinition CurrentLevel
+    {
+        get
+        {
+            if (quiz != null && quiz.Level != null) return quiz.Level;
+            if (gameManager == null) gameManager = FindFirstObjectByType<GameManager>();
+            return gameManager != null ? gameManager.Level : null;
+        }
+    }
+
     bool CaseClosed => quiz != null && quiz.IsComplete;
 
     int EvidenceDone()
@@ -177,10 +198,14 @@ public class FinalCaseTerminal : MonoBehaviour, IMessagePresenter
     void RefreshStatus()
     {
         if (checklistText == null || quiz == null) return;
-        // QuizManager only gets its level at BEGIN; during the briefing read it from the GameManager.
-        if (gameManager == null) gameManager = FindFirstObjectByType<GameManager>();
-        var level = quiz.Level != null ? quiz.Level : (gameManager != null ? gameManager.Level : null);
+        var level = CurrentLevel;
         if (level == null) return;
+        if (!HasCase)
+        {
+            foreach (var t in lockedView.GetComponentsInChildren<TMP_Text>(true)) t.text = "";   // checklist and station directions
+            if (statusText != null) statusText.text = $"<color={UIKit.HexSecondary}>Standby</color>";
+            return;
+        }
         int earlier = Mathf.Max(0, level.MessageCount - 1);
         int answered = quiz.Scoring != null && quiz.Scoring.Results != null ? Mathf.Min(quiz.Scoring.Results.Count, earlier) : 0;
 

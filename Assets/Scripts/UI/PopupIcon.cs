@@ -45,8 +45,24 @@ public class PopupIcon : MonoBehaviour
         glyph.margin = new Vector4(0, 0, 0, size * 0.04f);   // optical centring of the glyph
     }
 
+    /// <summary>
+    /// The main menu's UI is saved in its scene, where these private references are lost: find the parts again by name.
+    /// </summary>
+    void Bind()
+    {
+        if (body != null) return;
+        body = (RectTransform)transform.Find("Body");
+        pulse = transform.Find("Pulse").GetComponent<Image>();
+        disc = body.GetComponent<Image>();
+        ring = body.Find("Ring").GetComponent<Image>();
+        glyph = body.Find("Glyph").GetComponent<TMP_Text>();
+        foreach (UIKit.PopupTone t in System.Enum.GetValues(typeof(UIKit.PopupTone)))
+            if (UIKit.ToneGlyph(t) == glyph.text) tone = t;
+    }
+
     public void SetTone(UIKit.PopupTone t)
     {
+        Bind();
         tone = t;
         Color c = UIKit.ToneColor(t);
         disc.color = new Color(c.r, c.g, c.b, 0.16f);
@@ -61,6 +77,7 @@ public class PopupIcon : MonoBehaviour
     /// <summary>Plays the entrance for the current tone (restarts if already playing).</summary>
     public void Play()
     {
+        Bind();
         if (anim != null) StopCoroutine(anim);
         body.localScale = Vector3.one;
         body.anchoredPosition = Vector2.zero;

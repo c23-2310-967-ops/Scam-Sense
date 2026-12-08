@@ -63,13 +63,15 @@ public class ResultsUI : MonoBehaviour
         performanceText.text = r.performanceMessage;
 
         // The unlock box also says what to do next.
-        string icon = r.nextRoomUnlocked ? $"<color={UIKit.HexSafe}>✓</color>  " : $"<color={UIKit.HexDanger}>×</color>  ";
-        string next = !r.hasNextRoom ? "Replay any room to beat your best score."
+        // The last case has no room to unlock, so there it shows whether the case was passed.
+        bool good = r.hasNextRoom ? r.nextRoomUnlocked : r.metRequirement;
+        string icon = good ? $"<color={UIKit.HexSafe}>✓</color>  " : $"<color={UIKit.HexDanger}>×</color>  ";
+        string next = !r.hasNextRoom && good ? "Replay any room to beat your best score."
                     : r.nextRoomUnlocked && r.nextSceneAvailable ? "Next: press <b>NEXT ROOM</b>."
                     : r.nextRoomUnlocked ? "The next room is coming soon."
                     : $"Next: press <b>REPLAY LEVEL</b> and reach <b>{r.requiredScore}</b> points.";
         unlockText.text = icon + r.unlockMessage + $"\n<size=85%><color={UIKit.HexSecondary}>{next}</color></size>";
-        Color c = r.nextRoomUnlocked ? UIKit.Safe : UIKit.Danger;
+        Color c = good ? UIKit.Safe : UIKit.Danger;
         unlockBox.color = new Color(c.r * 0.25f, c.g * 0.25f, c.b * 0.25f, 0.95f);
         unlockOutline.effectColor = c;
 

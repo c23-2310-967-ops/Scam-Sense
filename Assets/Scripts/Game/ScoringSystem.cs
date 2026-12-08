@@ -35,6 +35,20 @@ public class ScoringSystem : MonoBehaviour
         public int chosenChoice;
         /// <summary>True if this was an answer to a choice question.</summary>
         public bool IsChoice => message != null && message.HasChoices && chosenChoice >= 0;
+
+        /// <summary>
+        /// What the feedback card teaches. The question's feedback line is written for a right answer ("Exactly!"),
+        /// so a wrong answer gets the explanation instead. Each falls back to the other when empty.
+        /// </summary>
+        public string Takeaway
+        {
+            get
+            {
+                if (message == null) return "";
+                string first = isCorrect ? message.feedback : message.explanation;
+                return (string.IsNullOrEmpty(first) ? (isCorrect ? message.explanation : message.feedback) : first) ?? "";
+            }
+        }
     }
 
     /// <summary>The level's rules (Level 1 defaults until <see cref="Configure"/> is called).</summary>

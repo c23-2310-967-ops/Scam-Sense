@@ -254,7 +254,9 @@ public class GameManager : MonoBehaviour
 
     static string UnlockMessage(LevelResult r, bool wasUnlockedBefore)
     {
-        if (!r.hasNextRoom) return "This was the final case. Well done, investigator!";
+        if (!r.hasNextRoom)
+            return r.metRequirement ? "This was the final case. Well done, investigator!"
+                                    : $"You scored {r.score} points this run. The final case needs {r.requiredScore}.";
 
         if (r.metRequirement)
         {

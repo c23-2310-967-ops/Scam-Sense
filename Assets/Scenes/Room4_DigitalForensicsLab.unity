@@ -12331,6 +12331,7 @@ MonoBehaviour:
   statusText: {fileID: 1687880807}
   newMessageBanner: {fileID: 281612162}
   exitButton: {fileID: 1758994554}
+  available: 0
   useOwnPages: 0
   fallbackPages: []
   displayName: Inspect the evidence wall
@@ -52346,6 +52347,7 @@ MonoBehaviour:
   statusText: {fileID: 2097395139}
   newMessageBanner: {fileID: 1065365924}
   exitButton: {fileID: 155006504}
+  available: 0
   useOwnPages: 1
   fallbackPages:
   - title: Verified Domains

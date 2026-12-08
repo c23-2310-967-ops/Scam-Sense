@@ -33,6 +33,8 @@ public class CaseFilesTerminal : MonoBehaviour
     [SerializeField] private Button exitButton;
 
     [Header("Content")]
+    [Tooltip("Off = the screen is on standby and can't be opened (its records don't belong to the current case).")]
+    [SerializeField] private bool available = true;
     [Tooltip("Show this station's own pages (below) instead of the level's Case Files. Lets one scene have several different evidence stations.")]
     [SerializeField] private bool useOwnPages;
     [Tooltip("This station's pages when Use Own Pages is ticked; otherwise used only if the level has no Case Files.")]
@@ -114,13 +116,23 @@ public class CaseFilesTerminal : MonoBehaviour
             tabButtons[i].gameObject.SetActive(used);
             if (used) UIKit.SetLabel(tabButtons[i], pages[i].title.ToUpperInvariant());
         }
+        if (!available)
+        {
+            foreach (var b in tabButtons) if (b != null) b.gameObject.SetActive(false);
+            if (pageTitle != null) pageTitle.text = "Standby";
+            pageBody.text = "";
+            if (statusText != null) statusText.text = "";
+            if (newMessageBanner != null) newMessageBanner.SetActive(false);
+            if (exitButton != null) exitButton.gameObject.SetActive(false);
+            return;
+        }
         ShowPage(0);
         RefreshStatus();
     }
 
     void Update()
     {
-        if (InUse || cam == null) return;
+        if (!available || InUse || cam == null) return;
 
         bool focused = !InteractionGate.UIOpen && !PauseMenu.IsPaused && IsLookedAt();
         if (!focused)
@@ -178,9 +190,9 @@ public class CaseFilesTerminal : MonoBehaviour
 
     void RefreshStatus()
     {
-        bool waiting = quiz != null && quiz.PendingMessage != null;
+        bool waiting = available && quiz != null && quiz.PendingMessage != null;
         if (newMessageBanner != null) newMessageBanner.SetActive(waiting);
-        if (statusText != null && quiz != null && quiz.Level != null)
+        if (statusText != null && available && quiz != null && quiz.Level != null)
             statusText.text = $"Messages reviewed {quiz.Scoring.Results.Count}/{quiz.Level.MessageCount}";
     }
 
@@ -188,7 +200,7 @@ public class CaseFilesTerminal : MonoBehaviour
 
     public void Enter()
     {
-        if (InUse || cam == null) return;
+        if (!available || InUse || cam == null) return;
         InUse = true;
         InteractionPrompt.Clear(this);
         InteractionGate.Acquire(this);

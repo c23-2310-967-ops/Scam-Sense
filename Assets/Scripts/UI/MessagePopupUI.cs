@@ -211,6 +211,8 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         return area.width > 0f && area.height > 0f;
     }
 
+    public bool TryGetHintArea(out Rect area) { area = default; return false; }
+
     private RectTransform root, content;
     private CanvasGroup group;
 
@@ -557,8 +559,8 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         pointsLine.text = $"{ScoringSystem.PointsSummary(r)}   ·   answered in {ScoringSystem.Clock(r.seconds)}";
         // Activities show found / missed clues on their evidence board; other investigated messages list them here.
         bool onBoard = r.message.HasActivity && activityView != null && activityView.IsShowing && activityView.RevealMissed();
-        // One short takeaway instead of takeaway + full explanation: players skim. The full explanation stays in the Case Review.
-        string why = string.IsNullOrEmpty(r.message.feedback) ? r.message.explanation : r.message.feedback;
+        // Right: one short takeaway (players skim). Wrong: the explanation, because the takeaway praises the right answer.
+        string why = r.message.HasChoices ? ShownLetters(r.Takeaway, i => ChoiceLetter(PositionOf(i))) : r.Takeaway;
         explanationText.text = why + (onBoard ? EvidenceLine() : MessageInvestigation.FeedbackFor(r.message)) + EvidenceCitations.Resolve(r.message);
         if (citeRow != null) citeRow.Hide();
         string outcome = OutcomeLine(r);
@@ -571,6 +573,15 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         UIKit.SetInteractable(continueButton, true);
         RelayoutQuestion();   // fits the card on screen (long answers / explanations)
     }
+
+    /// <summary>
+    /// Explanations may name a choice by its original letter ("only option C..."). Choices are shuffled, so the
+    /// letters are replaced with the ones on screen. <paramref name="letterOf"/> takes the original index.
+    /// </summary>
+    public static string ShownLetters(string text, System.Func<int, char> letterOf) =>
+        string.IsNullOrEmpty(text) ? "" : System.Text.RegularExpressions.Regex.Replace(text,
+            @"\b[Oo]ptions? [A-D]\b((, and |, | and | or )[A-D]\b)*",
+            m => System.Text.RegularExpressions.Regex.Replace(m.Value, @"\b[A-D]\b", l => letterOf(l.Value[0] - 'A').ToString()));
 
     /// <summary>Decision challenges: what happens next after the chosen action ("" for other questions).</summary>
     public static string OutcomeLine(ScoringSystem.AnswerResult r)
@@ -594,6 +605,8 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
 
     /// <summary>The decision card flashes red after a wrong answer.</summary>
     public RectTransform WarningTarget => IsOpen && decisionCard != null && decisionCard.gameObject.activeInHierarchy ? decisionCard : null;
+
+    public RectTransform FeedbackCard => decisionCard;
 
     /// <summary>Follow-up re-check: the verdict buttons wait for the checklist; the status replaces the timer.</summary>
     public void SetRecheck(bool answersEnabled, string status)

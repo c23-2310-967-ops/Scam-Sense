@@ -77,10 +77,12 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
     /// <summary>True if this computer shows the message: unassigned messages go to every computer, assigned ones only to their station.</summary>
     public bool Serves(ScamMessage m) => m != null && (string.IsNullOrEmpty(m.stationId) || m.stationId == stationId);
 
-    RectTransform inboxColumn, paneRoot;
+    RectTransform inboxColumn, paneRoot, hintSpot;
 
     /// <summary>The reading pane flashes red after a wrong answer.</summary>
     public RectTransform WarningTarget => InUse ? paneRoot : null;
+
+    public RectTransform FeedbackCard => feedbackBox;
 
     /// <summary>The monitor glows when the player can use this computer (the terminal object itself may only hold collider boxes).</summary>
     public Transform HighlightRoot => screenSurface != null ? screenSurface : transform;
@@ -90,6 +92,13 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
     {
         area = default;
         return InUse && inboxColumn != null && inboxColumn.gameObject.activeInHierarchy && MessageInvestigation.ScreenRect(inboxColumn, out area);
+    }
+
+    /// <summary>The "click the highlighted details" hint goes in the title bar above the email, clear of the inbox rows.</summary>
+    public bool TryGetHintArea(out Rect area)
+    {
+        area = default;
+        return InUse && hintSpot != null && MessageInvestigation.ScreenRect(hintSpot, out area);
     }
 
     // Camera / player
@@ -346,8 +355,8 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
             answerText.text = $"You chose {UIKit.VerdictWord(r.chosen)}. This {MessageChannels.Noun(r.message.channel)} is <color={hex}><b>{word}</b></color>.";
         }
         pointsText.text = $"{ScoringSystem.PointsSummary(r)}   ·   answered in {ScoringSystem.Clock(r.seconds)}";
-        // One short takeaway (the full explanation stays in the review); + missed evidence.
-        explanationText.text = (string.IsNullOrEmpty(r.message.feedback) ? r.message.explanation : r.message.feedback) + MessageInvestigation.FeedbackFor(r.message)
+        // Right: the short takeaway. Wrong: the explanation. + missed evidence.
+        explanationText.text = r.Takeaway + MessageInvestigation.FeedbackFor(r.message)
                                + EvidenceCitations.Resolve(r.message);
         scoreText.text = $"Score {score} / {maxScore}  ·  Reviewed {reviewed}/{total}";
         UIKit.SetLabel(backButton, reviewed >= total ? "Finish case" : "Back to inbox");
@@ -368,7 +377,7 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
         UIKit.SetInteractable(scamButton, answersEnabled);
         UIKit.SetInteractable(legitButton, answersEnabled);
         string noun = shown != null ? MessageChannels.Noun(shown.channel) : "email";
-        question.text = answersEnabled ? $"Checks done - is this {noun} a scam or legitimate?" : "Follow-up: re-check the evidence first";
+        question.text = answersEnabled ? $"Checks done - is this {noun} a scam or legitimate?" : "Re-check the evidence first";
         timerText.text = status;
         worthText.text = "";
     }
@@ -769,6 +778,10 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
         UIKit.Stretch(tt.rectTransform); tt.margin = new Vector4(24, 0, 0, 0);
         unreadText = UIKit.Text(title, "Unread", "", 22, UIKit.Accent, TextAlignmentOptions.MidlineLeft, bold: true);
         UIKit.Stretch(unreadText.rectTransform); unreadText.margin = new Vector4(130, 0, 0, 0);
+
+        hintSpot = UIKit.Rect("HintSpot", title);
+        UIKit.Stretch(hintSpot);
+        hintSpot.offsetMin = new Vector2(528, 0); hintSpot.offsetMax = new Vector2(-24, 0);   // same columns as the reading pane
 
         // Inbox column
         var listBg = UIKit.Rect("InboxColumn", win);

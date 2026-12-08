@@ -123,6 +123,9 @@ public class MessageInvestigation : MonoBehaviour
             Layout(new Rect(area.x / scale, area.y / scale, area.width / scale, area.height / scale));
         else
             Layout(null);
+        // The computer keeps its hint off the inbox rows.
+        if (dock != null && dock.TryGetHintArea(out var spot))
+            Put(hint.rectTransform, spot.x / scale, spot.center.y / scale + 14f, spot.width / scale, 28f);
     }
 
     /// <summary>Places the hint and the finding card inside <paramref name="area"/> (canvas units), or on the right of the screen.</summary>

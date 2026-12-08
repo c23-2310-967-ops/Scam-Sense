@@ -53,6 +53,7 @@ public class WrongAnswerConsequences : MonoBehaviour
     readonly List<Image> frameImages = new List<Image>();
     Image[] edgeImages;
     Coroutine effects;
+    CanvasGroup hiddenFeedback;   // the presenter's feedback card, hidden while this card is open
 
     // Follow-up re-check
     RectTransform trackerRoot, tracker;
@@ -146,6 +147,12 @@ public class WrongAnswerConsequences : MonoBehaviour
         if (r.message == null || r.isCorrect || !reacted.Add(r.message.id + "#answer")) return false;
         var m = r.message;
         var reaction = ReactionFor(m);
+        // Nothing to add (no simulated incident, no second chance): the presenter's own feedback card already says it all.
+        if (reaction == Reaction.FeedbackOnly && !canFollowUp && presenter != null)
+        {
+            UpdateHudStatus();
+            return false;
+        }
         string noun = MessageChannels.Noun(m.channel);
         bool scam = m.correctVerdict == MessageVerdict.Scam;
 
@@ -185,13 +192,12 @@ public class WrongAnswerConsequences : MonoBehaviour
         if (r.IsChoice)
         {
             clueHeader.text = "Remember";
-            clueText.text = string.IsNullOrEmpty(m.feedback) ? m.explanation : m.feedback;
+            clueText.text = r.Takeaway;
         }
         else if (reaction == Reaction.AccuracyWarning)
         {
             clueHeader.text = "Why it's real";
-            clueText.text = LegitimacyDetails(m, eval) +
-                $"\n<color={UIKit.HexSecondary}>Tip: check through something you already trust (the official app, a saved site or a known number), not by how the message looks.</color>";
+            clueText.text = LegitimacyDetails(m, eval) + $"\n\n{r.Takeaway}";
         }
         else if (reaction == Reaction.MissedClue)
         {
@@ -201,7 +207,7 @@ public class WrongAnswerConsequences : MonoBehaviour
         else
         {
             clueHeader.text = "The clue you missed";
-            clueText.text = OverlookedClue(m, eval);
+            clueText.text = OverlookedClue(m, eval) + $"\n\n{r.Takeaway}";
         }
 
         string status = StatusLabel(reaction);
@@ -426,6 +432,7 @@ public class WrongAnswerConsequences : MonoBehaviour
         card.localScale = Vector3.one;   // closed mid-entrance: next open starts clean
         card.anchoredPosition = Vector2.zero;
         cardGroup.gameObject.SetActive(false);
+        ShowPresenterFeedback();
         InteractionGate.RemoveEscapeHandler(this);
         primaryAction = secondaryAction = null;
     }
@@ -457,6 +464,20 @@ public class WrongAnswerConsequences : MonoBehaviour
         return true;
     }
 
+    void HidePresenterFeedback(RectTransform feedback)
+    {
+        ShowPresenterFeedback();
+        if (feedback == null) return;
+        if (!feedback.TryGetComponent(out hiddenFeedback)) hiddenFeedback = feedback.gameObject.AddComponent<CanvasGroup>();
+        hiddenFeedback.alpha = 0f;
+    }
+
+    void ShowPresenterFeedback()
+    {
+        if (hiddenFeedback != null) hiddenFeedback.alpha = 1f;
+        hiddenFeedback = null;
+    }
+
     // ---------- Effects ----------
 
     void Open(IWarningTarget target, bool warning, Color tone)
@@ -469,6 +490,7 @@ public class WrongAnswerConsequences : MonoBehaviour
         if (card.TryGetComponent<Outline>(out var border)) border.effectColor = new Color(tone.r, tone.g, tone.b, 0.85f);
         headerIcon.Play();
         InteractionGate.PushEscapeHandler(this, OnEscape);
+        HidePresenterFeedback(target != null ? target.FeedbackCard : null);
         var t = target != null ? target.WarningTarget : null;
         if (warning && t != null)
         {

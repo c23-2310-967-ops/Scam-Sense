@@ -63,6 +63,9 @@ public interface ITutorialTargets
 public interface IWarningTarget
 {
     UnityEngine.RectTransform WarningTarget { get; }
+
+    /// <summary>The presenter's own feedback card: hidden while the wrong-answer card is open, so only one shows.</summary>
+    UnityEngine.RectTransform FeedbackCard { get; }
 }
 
 /// <summary>
@@ -72,6 +75,9 @@ public interface IWarningTarget
 public interface IInvestigationDock
 {
     bool TryGetDockArea(out UnityEngine.Rect screenArea);
+
+    /// <summary>A separate place (pixels) for the one-line hint. False = the hint sits at the top of the dock area.</summary>
+    bool TryGetHintArea(out UnityEngine.Rect screenArea);
 }
 
 /// <summary>

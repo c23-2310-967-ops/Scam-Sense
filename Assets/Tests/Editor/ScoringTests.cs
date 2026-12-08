@@ -168,4 +168,22 @@ public class ScoringTests
     {
         Assert.AreEqual(expected, ScoringSystem.Clock(seconds));
     }
+
+    [Test]
+    public void Takeaway_PraisesOnlyTheRightAnswer()
+    {
+        var m = Msg("a", MessageVerdict.Scam);
+        m.feedback = "Exactly!";
+        m.explanation = "Why it is a scam.";
+        Assert.AreEqual("Exactly!", new ScoringSystem.AnswerResult { message = m, isCorrect = true }.Takeaway);
+        Assert.AreEqual("Why it is a scam.", new ScoringSystem.AnswerResult { message = m }.Takeaway);
+        m.explanation = "";
+        Assert.AreEqual("Exactly!", new ScoringSystem.AnswerResult { message = m }.Takeaway, "never an empty card");
+    }
+
+    [TestCase("Only option C works. A name is weak.", "Only option B works. A name is weak.")]
+    [TestCase("Options A, B and C are signs. Option D is not.", "Options D, C and B are signs. Option A is not.")]
+    [TestCase("No letters here.", "No letters here.")]
+    public void ShownLetters_FollowTheShuffledChoices(string text, string expected) =>
+        Assert.AreEqual(expected, MessagePopupUI.ShownLetters(text, i => (char)('D' - i)));
 }
