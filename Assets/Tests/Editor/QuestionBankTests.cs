@@ -569,6 +569,20 @@ public class QuestionBankTests
     static string Json(List<ScamMessage> list) => string.Join("\n", (list ?? new List<ScamMessage>()).Select(m => JsonUtility.ToJson(m)));
 
     [Test]
+    public void ComputerApps_TakeEmailsChatsAndPages_NotCallsOrCaseFiles()
+    {
+        var bank = JsonUtility.FromJson<QuestionBankFile>(Resources.Load<TextAsset>(QuestionBankRepository.BundledResource).text).questions;
+        ComputerApp App(string id) => ComputerApps.For(QuestionMapper.ToMessage(bank.First(q => q.questionId == id), false));
+        Assert.AreEqual(ComputerApp.Email, App("B34"));
+        Assert.AreEqual(ComputerApp.Chat, App("C05"));
+        Assert.AreEqual(ComputerApp.Web, App("B40"));
+        Assert.AreEqual(ComputerApp.Web, App("B09"), "a social media post");
+        Assert.AreEqual(ComputerApp.None, App("CC2"), "a phone call");
+        Assert.AreEqual(ComputerApp.None, App("B08"), "Wi-Fi");
+        Assert.AreEqual(ComputerApp.None, App("B18"), "a plain case file");
+    }
+
+    [Test]
     public void Scenes_KeepEveryWordAndClueOfTheQuestion()
     {
         var questions = JsonUtility.FromJson<QuestionBankFile>(Resources.Load<TextAsset>(QuestionBankRepository.BundledResource).text).questions.ToList();

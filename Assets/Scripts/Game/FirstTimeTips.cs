@@ -50,7 +50,7 @@ public static class FirstTimeTips
         }
         if (onComputer && !seen(Computer))
         {
-            text = $"Emails and web pages open on a <b>computer</b>. Walk to a screen, look at it and press {e}.";
+            text = $"Emails, chats and web pages to check are on a <b>computer</b>. Walk to a screen, look at it and press {e}.";
             return Computer;
         }
         if (!onComputer && !onCaseTerminal && MessageChannels.OnPhone(m.channel) && !seen(Phone))

@@ -82,6 +82,8 @@ public class QuestionSceneView : MonoBehaviour
         SetReveal(1f);
     }
 
+    public void SetTextSize(float size) => before.fontSize = quote.fontSize = after.fontSize = size;
+
     public void Hide() => gameObject.SetActive(false);
 
     static void Set(TMP_Text text, ScamMessage m, string part)

@@ -17,7 +17,7 @@ using UnityEngine.UI;
 /// created automatically in front of the screen if left empty.
 /// </summary>
 [DefaultExecutionOrder(-90)]
-public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigationDock, IRecheckPresenter, IWarningTarget, IHighlightable, ITutorialTargets
+public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigationDock, IRecheckPresenter, IWarningTarget, IHighlightable, ITutorialTargets
 {
     private HintControl hintCtl;
 
@@ -82,7 +82,7 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
     /// <summary>The reading pane flashes red after a wrong answer.</summary>
     public RectTransform WarningTarget => InUse ? paneRoot : null;
 
-    public RectTransform FeedbackCard => feedbackBox;
+    public RectTransform FeedbackCard => questionView != null && questionView.IsOpen ? questionView.FeedbackBox : feedbackBox;
 
     /// <summary>The monitor glows when the player can use this computer (the terminal object itself may only hold collider boxes).</summary>
     public Transform HighlightRoot => screenSurface != null ? screenSurface : transform;
@@ -194,9 +194,9 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
             return;
         }
 
-        bool newMail = quiz != null && quiz.PendingMessage != null && MessageChannels.OnComputer(quiz.PendingMessage.channel) && Serves(quiz.PendingMessage);
+        bool newMail = quiz != null && ShowsHere(quiz.PendingMessage);
         string secondary = SittableChair.PlayerSeated ? "Space: stand up" : null;
-        InteractionPrompt.Set(this, InteractionPrompt.KeyName(useKey), newMail ? (quiz.PendingMessage.channel == MessageChannel.Website ? "Review web page" : "Read new email") : displayName, priority: 4, secondary: secondary);
+        InteractionPrompt.Set(this, InteractionPrompt.KeyName(useKey), newMail ? PromptFor(quiz.PendingMessage) : displayName, priority: 4, secondary: secondary);
 
         var kb = Keyboard.current;
         if (kb != null && kb[useKey].wasPressedThisFrame && !InteractionGate.InteractBlocked)
@@ -237,7 +237,7 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
         if (hud != null) hud.SetVisible(false);   // nothing should cover the monitor
 
         raycaster.enabled = true;
-        Refresh();
+        GoHome();
         if (camRoutine != null) StopCoroutine(camRoutine);
         camRoutine = StartCoroutine(MoveCamera(true));
     }
@@ -307,6 +307,15 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
     {
         answering = true;
         shown = msg;
+        if (msg.HasChoices)
+        {
+            ShowQuestion(msg);
+            SetTimer(0f, quiz.Scoring.HasTimePressure ? quiz.Scoring.ReadingAllowance(msg) : 0f, quiz.Scoring.PointsFor(msg, true, 0f));
+            return;
+        }
+        questionView.Close();
+        atHome = false;
+        app = ComputerApps.For(msg);
         ShowPane(msg);
         decisionBar.gameObject.SetActive(true);
         feedbackBox.gameObject.SetActive(false);
@@ -326,11 +335,19 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
                        : seconds <= allowance ? $"Reading time left  <b>{ScoringSystem.Clock(allowance - seconds)}</b>"
                        : $"<color={UIKit.HexWarning}>Overtime  <b>+{ScoringSystem.Clock(seconds - allowance)}</b></color>";
         worthText.text = $"Correct now: <color={UIKit.HexAccent}><b>{pointsIfCorrect} pts</b></color>";
+        questionView.SetTimer(timerText.text, worthText.text);
     }
 
     public void ShowFeedback(ScoringSystem.AnswerResult r, int score, int maxScore, int reviewed, int total)
     {
         answering = false;
+        string done = reviewed >= total ? "Finish case" : HasDesktop ? "Back to desktop" : "Back to inbox";
+        if (r.IsChoice)
+        {
+            UIKit.SetInteractable(exitButton, true);
+            questionView.ShowResult(r, quiz.ChoiceOrder(r.message), $"Score {score} / {maxScore}  ·  Answered {reviewed}/{total}", done);
+            return;
+        }
         SetDetailsView(false);   // the feedback needs the room; the toggle lives in the hidden decision bar
         // Keep the subject and sender for context; fold the body away so the explanation and clues fit
         // (opening any email again shows it in full - ShowPane resets the view).
@@ -359,7 +376,7 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
         explanationText.text = r.Takeaway + MessageInvestigation.FeedbackFor(r.message)
                                + EvidenceCitations.Resolve(r.message);
         scoreText.text = $"Score {score} / {maxScore}  ·  Reviewed {reviewed}/{total}";
-        UIKit.SetLabel(backButton, reviewed >= total ? "Finish case" : "Back to inbox");
+        UIKit.SetLabel(backButton, done);
         UIKit.SetInteractable(backButton, true);
     }
 
@@ -367,7 +384,9 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
     {
         answering = false;
         shown = null;
+        questionView.Close();
         ShowEmptyPane();
+        atHome = true;   // Level 1 has no desktop and stays on its inbox
         Refresh();
     }
 
@@ -411,27 +430,31 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
         // Newest first: the waiting/open email, then answered ones (latest first), then older inbox mail.
         var list = new List<ScamMessage>();
         // Only this station's mail (or unassigned mail): a message flagged on another workstation never shows here.
-        if (open != null && MessageChannels.OnComputer(open.channel) && Serves(open)) list.Add(open);
-        if (pending != null && MessageChannels.OnComputer(pending.channel) && Serves(pending)) { list.Add(pending); unread++; }
+        if (ShowsHere(open)) list.Add(open);
+        if (ShowsHere(pending)) { list.Add(pending); unread++; }
         for (int i = level.messages.Count - 1; i >= 0; i--)
         {
             var m = level.messages[i];
-            if (MessageChannels.OnComputer(m.channel) && Serves(m) && quiz.Scoring.HasAnswered(m.id) && m != open) list.Add(m);
+            bool here = MessageChannels.OnComputer(m.channel) || (HasDesktop && ComputerApps.For(m) != ComputerApp.None);
+            if (here && Serves(m) && quiz.Scoring.HasAnswered(m.id) && m != open) list.Add(m);
         }
+        if (HasDesktop) list.RemoveAll(m => ComputerApps.For(m) != app);   // each app lists its own; Level 1 keeps one inbox
         // Rows are reused: only a row whose state changed (new -> open -> answered) is rebuilt. Rebuilding the
         // whole inbox on every message event created dozens of UI objects and text buffers at once (a hitch).
         usedRows.Clear();
         int sibling = 0;
         foreach (var m in list) PlaceRow(m, m == pending, m == open, false, sibling++);
-        if (level.inboxExtras != null)
+        if (level.inboxExtras != null && (!HasDesktop || app == ComputerApp.Email))
             foreach (var m in level.inboxExtras) PlaceRow(m, false, false, true, sibling++);
         staleRows.Clear();
         foreach (var kv in rowCache) if (!usedRows.Contains(kv.Key)) staleRows.Add(kv.Key);
         foreach (var m in staleRows) { DestroyRow(rowCache[m].go); rowCache.Remove(m); }
 
-        unreadText.text = unread > 0 ? $"{unread} new" : "No new mail";
+        bool newHere = unread > 0 && (!HasDesktop || ComputerApps.For(pending) == app);
+        unreadText.text = newHere ? $"{unread} new" : HasDesktop ? "" : "No new mail";
         toast.SetActive(!InUse && unread > 0);
-        if (unread > 0) toastText.text = pending.channel == MessageChannel.Website ? $"Web page to review: {pending.sender}" : $"New email from {pending.sender}";
+        if (unread > 0) toastText.text = pending.HasChoices ? $"New {ComputerApps.Item(ComputerApps.For(pending))} to check" : pending.channel == MessageChannel.Website ? $"Web page to review: {pending.sender}" : $"New email from {pending.sender}";
+        RefreshApps(pending);
     }
 
     struct RowEntry { public GameObject go; public int state; }
@@ -460,8 +483,12 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
     }
 
     /// <summary>The inbox preview shows about 45 characters before "…"; passing the whole body only made the text bigger to process.</summary>
-    static string PreviewText(string body) =>
-        string.IsNullOrEmpty(body) || body.Length <= 100 ? body : body.Substring(0, 100);
+    static string PreviewText(string body)
+    {
+        if (string.IsNullOrEmpty(body)) return body;
+        body = body.Replace("<b>", "").Replace("</b>", "");   // a tag cut in half would show as text
+        return body.Length <= 100 ? body : body.Substring(0, 100);
+    }
 
     GameObject MakeRow(ScamMessage m, bool isNew, bool isOpen, bool isOld)
     {
@@ -483,12 +510,12 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
             UIKit.AddImage(dot, UIKit.Accent, UIKit.CircleSprite).raycastTarget = false;
         }
 
-        var sender = UIKit.Text(row, "Sender", m.sender, 24, UIKit.TextPrimary, bold: isNew || isOpen);
+        var sender = UIKit.Text(row, "Sender", m.HasChoices ? QuestionScenes.Title(QuestionScenes.For(m).Kind) : m.sender, 24, UIKit.TextPrimary, bold: isNew || isOpen);
         sender.textWrappingMode = TextWrappingModes.NoWrap;
         sender.overflowMode = TextOverflowModes.Ellipsis;
         UIKit.Place(sender.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(32, -12), new Vector2(330, 32));
 
-        var subject = UIKit.Text(row, "Subject", m.subject, 21, isNew ? UIKit.TextPrimary : UIKit.TextSecondary, bold: isNew);
+        var subject = UIKit.Text(row, "Subject", m.HasChoices ? "Case question" : m.subject, 21, isNew ? UIKit.TextPrimary : UIKit.TextSecondary, bold: isNew);
         subject.textWrappingMode = TextWrappingModes.NoWrap;
         subject.overflowMode = TextOverflowModes.Ellipsis;
         bool answered = !isNew && !isOpen && !isOld;   // leaves room for the "you were right" line
@@ -512,6 +539,7 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
             tag = scam ? "SCAM" : "LEGIT";
             tagBg = scam ? UIKit.DangerButton : UIKit.SafeButton;
             tagFg = Color.white;
+            if (m.HasChoices) { tag = "DONE"; tagBg = UIKit.Border; }   // a question has an answer, not a verdict
             bool right = FindResult(m).isCorrect;
             bool recovered = !right && quiz != null && quiz.Scoring.WasRecovered(m.id);
             var you = UIKit.Text(row, "YourAnswer", right ? $"<color={UIKit.HexSafe}>✓ you were right</color>"
@@ -538,6 +566,8 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
             return;
         }
         if (quiz != null && quiz.OpenPresenter == (IMessagePresenter)this) return;   // feedback showing
+
+        if (m.HasChoices) { ReviewQuestion(m); return; }
 
         // Read-only view of an answered or old email
         shown = m;
@@ -728,7 +758,7 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
     /// Lets a long text take the space left in the reading pane and shrink its font to fit,
     /// instead of overlapping the answer buttons below it.
     /// </summary>
-    static void FitToSpace(TMP_Text t, float minFont)
+    internal static void FitToSpace(TMP_Text t, float minFont)
     {
         var le = t.gameObject.AddComponent<LayoutElement>();
         le.minHeight = 60f;
@@ -756,7 +786,7 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
         bar.anchorMin = new Vector2(0, 0); bar.anchorMax = new Vector2(1, 0); bar.pivot = new Vector2(0.5f, 0);
         bar.sizeDelta = new Vector2(0, 56); bar.anchoredPosition = Vector2.zero;
         UIKit.AddImage(bar, new Color32(0x07, 0x0C, 0x16, 255));
-        var mailIcon = UIKit.Text(bar, "MailApp", "MAIL", 22, UIKit.TextPrimary, TextAlignmentOptions.MidlineLeft, bold: true);
+        var mailIcon = mailLabel = UIKit.Text(bar, "MailApp", "MAIL", 22, UIKit.TextPrimary, TextAlignmentOptions.MidlineLeft, bold: true);
         UIKit.Stretch(mailIcon.rectTransform);
         mailIcon.margin = new Vector4(20, 0, 0, 0);
         clockText = UIKit.Text(bar, "Clock", "", 22, UIKit.TextSecondary, TextAlignmentOptions.Midline);
@@ -774,7 +804,7 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
         var title = UIKit.Rect("TitleBar", win);
         title.anchorMin = new Vector2(0, 1); title.anchorMax = new Vector2(1, 1); title.pivot = new Vector2(0.5f, 1);
         title.sizeDelta = new Vector2(0, 54); title.anchoredPosition = Vector2.zero;
-        var tt = UIKit.Text(title, "Title", "Inbox", 28, UIKit.TextPrimary, TextAlignmentOptions.MidlineLeft, bold: true);
+        var tt = windowTitle = UIKit.Text(title, "Title", "Inbox", 28, UIKit.TextPrimary, TextAlignmentOptions.MidlineLeft, bold: true);
         UIKit.Stretch(tt.rectTransform); tt.margin = new Vector4(24, 0, 0, 0);
         unreadText = UIKit.Text(title, "Unread", "", 22, UIKit.Accent, TextAlignmentOptions.MidlineLeft, bold: true);
         UIKit.Stretch(unreadText.rectTransform); unreadText.margin = new Vector4(130, 0, 0, 0);
@@ -803,7 +833,7 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
 
         emptyPane = UIKit.Rect("Empty", paneRoot);
         UIKit.Stretch(emptyPane);
-        var et = UIKit.Text(emptyPane, "Hint", "Select an email on the left to read it.", UIKit.SizeBody, UIKit.TextSecondary, TextAlignmentOptions.Center);
+        var et = emptyText = UIKit.Text(emptyPane, "Hint", "Select an email on the left to read it.", UIKit.SizeBody, UIKit.TextSecondary, TextAlignmentOptions.Center);
         UIKit.Stretch(et.rectTransform, 30);
 
         pane = UIKit.Rect("Pane", paneRoot);
@@ -889,6 +919,8 @@ public class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigation
         decisionBar.gameObject.SetActive(false);
         feedbackBox.gameObject.SetActive(false);
         reviewBox.gameObject.SetActive(false);
+
+        BuildApps(root, win, bar);
 
         // "New email" toast visible on the monitor from across the room
         var tr = UIKit.Rect("NewMailToast", root);

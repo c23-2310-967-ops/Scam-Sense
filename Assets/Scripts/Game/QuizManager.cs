@@ -218,7 +218,9 @@ public class QuizManager : MonoBehaviour
         }
         if (playerCamera == null) playerCamera = Camera.main;
         devices = FindObjectsByType<MessageDevice>(FindObjectsSortMode.None);
-        hasComputers = FindObjectsByType<ComputerTerminal>(FindObjectsSortMode.None).Length > 0;
+        computers = FindObjectsByType<ComputerTerminal>(FindObjectsSortMode.None);
+        hasComputers = computers.Length > 0;
+        computerQuestion = null;
         hasCaseTerminal = FindObjectsByType<FinalCaseTerminal>(FindObjectsSortMode.None).Length > 0;
 
         if (level == null || scoring == null || popup == null)
@@ -324,11 +326,33 @@ public class QuizManager : MonoBehaviour
             Notify();
     }
 
+    ComputerTerminal[] computers = new ComputerTerminal[0];
+    ScamMessage computerQuestion;   // the current case question, when it arrived on a computer
+
+    /// <summary>
+    /// Emails and web pages always; a case question about an email, chat or web page when it arrived while a computer
+    /// was free to use. Otherwise (Level 1, or the computer is still locked) it opens as a case review anywhere.
+    /// </summary>
+    public bool OpensOnComputer(ScamMessage m) => m != null && (MessageChannels.OnComputer(m.channel) || m == computerQuestion);
+
+    bool ComputerFree(ScamMessage m)
+    {
+        foreach (var c in computers)
+        {
+            if (c == null || !c.isActiveAndEnabled || !c.Serves(m)) continue;
+            var l = c.GetComponentInChildren<ComputerLock>();
+            if (l == null || !l.IsLocked) return true;
+        }
+        return false;
+    }
+
     void Notify()
     {
         phase = Phase.Notified;
         reminderTimer = 0f;
-        if (hud != null) hud.ShowNotification(Current, NeedsComputer(Current) ? (string.IsNullOrEmpty(Current.stationId) ? "Read it at a computer" : $"Flagged on workstation {Current.stationId}")
+        bool forComputer = Current.HasChoices && !level.tutorial && ComputerApps.For(Current) != ComputerApp.None;
+        computerQuestion = forComputer && ComputerFree(Current) ? Current : null;
+        if (hud != null) hud.ShowNotification(Current, NeedsComputer(Current) ? (string.IsNullOrEmpty(Current.stationId) ? (Current.HasChoices ? "Check it on a computer" : "Read it at a computer") : $"Flagged on workstation {Current.stationId}")
                                                      : NeedsCaseTerminal(Current) ? "Submit at the final case terminal"
                                                      : $"Press {UIKit.Key(InteractionPrompt.KeyName(interactKey))} to read");   // key cap, like every other key hint
         if (hud != null)
@@ -336,7 +360,7 @@ public class QuizManager : MonoBehaviour
             string key = UIKit.Key(InteractionPrompt.KeyName(interactKey));
             hud.SetNextStep(NeedsCaseTerminal(Current) ? $"Check the evidence, then press {key} at the final case terminal."
                           : NeedsComputer(Current) ? (string.IsNullOrEmpty(Current.stationId)
-                                ? $"New {MessageChannels.Noun(Current.channel)}! Look at a computer screen and press {key}."
+                                ? $"New {ComputerApps.Item(ComputerApps.For(Current))}! Look at a computer screen and press {key}."
                                 : $"Go to workstation <b>{Current.stationId}</b>, look at the screen and press {key}.")
                           : Current.channel == MessageChannel.Question ? $"New case question! Press {key} to open it."
                           : $"New message on your phone! Press {key} to read it.");
@@ -391,9 +415,7 @@ public class QuizManager : MonoBehaviour
                 if (!LookingAtComputer() && hud != null && !string.IsNullOrEmpty(Current.stationId))
                     hud.ShowToast($"Find workstation {Current.stationId}, look at its screen and press E.");
                 else if (!LookingAtComputer() && hud != null)
-                    hud.ShowToast(Current.channel == MessageChannel.Website
-                        ? "Web pages open on a computer: look at a screen and press E."
-                        : "Emails open on a computer: look at a screen and press E.");
+                    hud.ShowToast($"This {ComputerApps.Item(ComputerApps.For(Current))} is on a computer: look at a screen and press E.");
                 return;
             }
             InteractionGate.ConsumeInteract();   // doors/chairs ignore this press
@@ -401,7 +423,7 @@ public class QuizManager : MonoBehaviour
         }
     }
 
-    bool NeedsComputer(ScamMessage msg) => MessageChannels.OnComputer(msg.channel) && hasComputers;
+    bool NeedsComputer(ScamMessage msg) => OpensOnComputer(msg) && hasComputers;
     bool NeedsCaseTerminal(ScamMessage msg) => msg.channel == MessageChannel.Case && hasCaseTerminal;
     /// <summary>Opened on a station (computer or final case terminal) rather than the phone pop-up.</summary>
     bool NeedsStation(ScamMessage msg) => NeedsComputer(msg) || NeedsCaseTerminal(msg);
