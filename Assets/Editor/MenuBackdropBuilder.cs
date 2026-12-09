@@ -197,7 +197,7 @@ public static class MenuBackdropBuilder
         // Scripts first (they can [RequireComponent] an AudioSource or collider), then built-in components.
         for (int pass = 0; pass < 2; pass++)
             foreach (var root in scene.GetRootGameObjects())
-                foreach (var c in root.GetComponentsInChildren<Component>(true))
+                foreach (var c in root.GetComponentsInChildren<Component>(true).Reverse())   // a script goes before the one it requires
                 {
                     if (c == null || (c is MonoBehaviour) != (pass == 0) || !ShouldRemove(c)) continue;
                     UnityEngine.Object.DestroyImmediate(c);
