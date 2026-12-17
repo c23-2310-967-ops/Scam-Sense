@@ -227,7 +227,8 @@ MonoBehaviour:
     kind: 3
     displayName: box on the top shelf
     prompt: 
-    flavourText: 'Inside: your welcome letter from ExampleBank, kept for reference.'
+    flavourText: 'Inside: the welcome letter that came with your PinoyBank credit
+      card, kept for reference.'
     zone: 
     requires: []
     requiresHint: 
@@ -242,9 +243,12 @@ MonoBehaviour:
     rewards:
     - type: 2
       id: bank_letter
-      title: ExampleBank welcome letter
-      body: '"Welcome to ExampleBank. Our only website is <b>examplebank.example</b>,
-        and our app is ExampleBank Mobile."'
+      title: PinoyBank welcome letter
+      body: '"Welcome to PinoyBank. Your card ends in <b>4821</b>.
+
+        Our hotline
+        is printed on the back of your card. Our Facebook page is <b>PinoyBank</b>,
+        verified, with over 2 million followers since 2010."'
     hints:
     - 
     - Important letters get filed up high.
@@ -253,8 +257,8 @@ MonoBehaviour:
     kind: 3
     displayName: family photo
     prompt: 
-    flavourText: 'A photo on your desk: your family at Mom''s birthday. Your cousin
-      Migs is waving at the camera.'
+    flavourText: 'A photo on your desk: your family at Mom''s birthday. A sticky
+      note from your cousin Migs is stuck to the frame.'
     zone: 
     requires: []
     requiresHint: 
@@ -268,10 +272,12 @@ MonoBehaviour:
       instruction: 
     rewards:
     - type: 2
-      id: family_photo
-      title: Family photo
-      body: Your cousin Migs at Mom's birthday. His number is saved in your phone
-        as <b>Migs</b>, so you can always call him to check.
+      id: migs_note
+      title: Note from cousin Migs
+      body: '"Insan, ingat! Yesterday someone on Messenger pretended to be you and
+        kept asking for <b>the code my e-wallet had just sent me</b>. Last month
+        my phone showed <b>No SIM</b> for hours, then my MPIN was changed. Call me
+        on my saved number if anything looks weird."'
     hints:
     - 
     - 
@@ -355,7 +361,94 @@ MonoBehaviour:
     focusElements:
     - shelf_box
     - family_photo
-  citations: []
+  citations:
+  - questionId: B30
+    evidenceKey: bank_letter
+    why: Your bank's real page is verified and has been around since 2010. A week-old
+      "Support Team" page with 120 followers is not it.
+  - questionId: B38
+    evidenceKey: bank_letter
+    why: 'Names, the last 4 digits and a padlock can all be copied. The letter says
+      how to check: the hotline on the back of your card.'
+  - questionId: C02
+    evidenceKey: migs_note
+    why: The scammer went after the code Migs's e-wallet had just sent, not his photos
+      or his schedule.
+  - questionId: B31
+    evidenceKey: migs_note
+    why: 'Migs lost his signal, then his MPIN changed: whoever had his number got
+      his SMS codes.'
+  - questionId: CC2
+    evidenceKey: otp_sms
+    why: 'The code you just got says staff will never ask for it. No real bank will
+      either: hang up and call the number on your card.'
+  - questionId: B07
+    evidenceKey: otp_sms
+    why: The locker wanted your badge (something you have) and the texted code (something
+      you know). One alone was not enough.
+  - questionId: C08
+    evidenceKey: otp_sms
+    why: The texted code proved it was really you at the locker. That is authentication.
+  caseReport:
+    incident: Phone fraud ring
+    format: Caller profile
+    brief: The same caller rang the front desk twice. Build a profile so staff know
+      the script.
+    steps:
+    - kind: 2
+      prompt: Put the caller's script in order.
+      why: Pretext, trust, urgency, then the ask. Everything before the last step
+        only sets up the request for the code.
+      options: []
+      evidenceKeys: []
+      order:
+      - Says he is from the bank's "Fraud Department"
+      - Uses real staff names to sound trusted
+      - Creates urgency with a suspicious charge
+      - Asks for the code just sent to your phone
+      labels: []
+      rows: []
+    - kind: 0
+      prompt: He knew staff members' full names. Why doesn't that make him real?
+      why: Names are easy to find. The code is the one thing that proves it's you,
+        so that's what he asks for.
+      options:
+      - text: Names are easy to find. Only the code proves who you are, so he wants
+          it
+        correct: 1
+      - text: Only the bank could know staff names
+        correct: 0
+      evidenceKeys: []
+      order: []
+      labels: []
+      rows: []
+    - kind: 1
+      prompt: Which record tells you how to reach the real bank?
+      why: 'The PinoyBank letter: the hotline is <b>printed on the back of your card</b>.
+        Call that, never a number the caller gives.'
+      options: []
+      evidenceKeys:
+      - bank_letter
+      order: []
+      labels: []
+      rows: []
+    - kind: 0
+      prompt: What does the office do now? Pick every step that fits.
+      why: The call log says to report the calls; the code text says staff will never
+        ask for it; the letter says to use the hotline on the card.
+      options:
+      - text: Report the calls
+        correct: 1
+      - text: Remind staff that no one ever asks for these codes
+        correct: 1
+      - text: Call the bank back only on the hotline on the card
+        correct: 1
+      - text: Give the caller a fake code to trap him
+        correct: 0
+      evidenceKeys: []
+      order: []
+      labels: []
+      rows: []
   hints:
     subtleSeconds: 40
     nudgeSeconds: 80

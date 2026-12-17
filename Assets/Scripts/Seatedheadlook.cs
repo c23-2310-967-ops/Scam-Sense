@@ -73,7 +73,7 @@ public class SeatedHeadLook : MonoBehaviour
         blend = Mathf.MoveTowards(blend, 1f, dt / Mathf.Max(0.01f, settleTime));
 
         // Mouse turns the head
-        Vector2 mouse = Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
+        Vector2 mouse = TouchMode.On ? TouchControls.LookDelta : Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
         yaw += mouse.x * sensitivity;
         pitch -= mouse.y * sensitivity;
 

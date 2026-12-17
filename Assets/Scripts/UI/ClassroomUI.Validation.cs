@@ -68,7 +68,7 @@ public partial class ClassroomUI
         int playable = all.Count(q => q.isActive && !string.IsNullOrEmpty(q.levelId) && V.MeetsRule(q, PlayRule));
         Line(head, $"Play rule: {(PlayRule == V.BothApproved ? "teacher AND expert must approve" : "approved by the teacher OR the expert, and not rejected or sent back by either")}.   " +
                    $"{playable} question{(playable == 1 ? "" : "s")} in levels can be played now.   " +
-                   $"Teacher: {Count(all, V.TeacherStatus)}.   Expert: {Count(all, V.ExpertStatus)}.", 17f, UIKit.TextSecondary).name = "ValidationSummary";
+                   $"Teacher: {Count(all, V.TeacherStatus)}.   Expert: {Count(all, V.ExpertStatus)}.", Small, UIKit.TextSecondary).name = "ValidationSummary";
     }
 
     static string Count(List<QuestionRecord> qs, Func<QuestionRecord, string> status) =>
@@ -114,14 +114,14 @@ public partial class ClassroomUI
     {
         Section(card, "VALIDATION");
         Line(card, $"Created {DateOr(q.createdAt)}   ·   last updated {DateOr(q.updatedAt)}" +
-                   (string.IsNullOrEmpty(q.sourceRef) ? "" : $"   ·   source {Esc(q.sourceSet)} {Esc(q.sourceRef)}"), 17f, Muted).name = "QuestionDates";
+                   (string.IsNullOrEmpty(q.sourceRef) ? "" : $"   ·   source {Esc(q.sourceSet)} {Esc(q.sourceRef)}"), Small, Muted).name = "QuestionDates";
         if (draftIsNew)
         {
-            Line(card, "A new question starts Pending for both the teacher and the expert. Students don't get it until it is approved.", 17f, Muted);
+            Line(card, "A new question starts Pending for both the teacher and the expert. Students don't get it until it is approved.", Small, Muted);
             return;
         }
-        Line(card, $"Plays for students: {PlayChip(q)}.  Teacher and expert verdicts are separate; recording one never changes the other. " +
-                   "Changing the wording later sends both back to Pending.", 17f, UIKit.TextSecondary).name = "PlayableNote";
+        Line(card, $"Plays for students: {PlayChip(q)}.\nTeacher and expert verdicts are separate: recording one never changes the other. " +
+                   "Changing the wording sends both back to Pending.", Small, UIKit.TextSecondary).name = "PlayableNote";
         var saved = qbank.data.questions.FirstOrDefault(x => x != null && x.questionId == q.questionId) ?? q;
         VerdictBlock(card, saved, "teacher", "TEACHER VALIDATION", saved.validation?.teacher, true);
         VerdictBlock(card, saved, "expert", "EXPERT VALIDATION", saved.validation?.expert, qAdmin);
@@ -130,7 +130,7 @@ public partial class ClassroomUI
         Btn(row, vHistory == null ? "SHOW ALL FEEDBACK" : "HIDE FEEDBACK", ToggleValidationHistory, UIKit.HudVariant.Secondary, 330, 52, 18).name = "ValidationHistory";
         if (vHistory != null)
         {
-            if (vHistory.Count == 0) Line(card, "No verdicts have been recorded in the panel yet (verdicts from paper forms are shown above).", 17f, Muted);
+            if (vHistory.Count == 0) Line(card, "No verdicts recorded in the portal yet. Verdicts from paper forms are shown above.", Small, Muted);
             foreach (var e in vHistory)
                 Line(card, $"<b>{QuestionDate(e.decided_at)}</b>  ·  {(e.track == "expert" ? "Expert" : "Teacher")}  ·  {StatusChip(V.StatusOf(new ValidationRecord { status = e.status }))}" +
                            $"  ·  {Esc(string.IsNullOrEmpty(e.reviewer) ? "-" : e.reviewer)}{(string.IsNullOrEmpty(e.comments) ? "" : "  ·  “" + Esc(e.comments) + "”")}",
@@ -148,17 +148,17 @@ public partial class ClassroomUI
         var head = Line(card, $"<b>{title}</b>   {StatusChip(status)}", Body, UIKit.TextPrimary);
         head.name = "Verdict_" + track;
         if (status == V.Pending && string.IsNullOrEmpty(r.reviewer))
-            Line(card, string.IsNullOrEmpty(r.comments) ? "No verdict recorded yet." : Esc(r.comments), 17f, Muted);
+            Line(card, string.IsNullOrEmpty(r.comments) ? "No verdict recorded yet." : Esc(r.comments), Small, Muted);
         else
         {
-            Line(card, $"Reviewer: {Esc(Or(r.reviewer))}{(string.IsNullOrEmpty(r.role) ? "" : "  ·  " + Esc(r.role))}   ·   Date: {Esc(string.IsNullOrEmpty(r.date) ? "not written on the form" : r.date)}", 17f, UIKit.TextSecondary);
-            if (!string.IsNullOrEmpty(r.comments)) Line(card, $"Comments: “{Esc(r.comments)}”", 17f, UIKit.TextSecondary).name = "Comments_" + track;
-            if (!string.IsNullOrEmpty(r.ratings)) Line(card, $"Ratings: {Esc(r.ratings)}", 17f, Muted);
-            if (!string.IsNullOrEmpty(r.document)) Line(card, $"Record: {Esc(r.document)}", 17f, Muted);
+            Line(card, $"Reviewer: {Esc(Or(r.reviewer))}{(string.IsNullOrEmpty(r.role) ? "" : "  ·  " + Esc(r.role))}   ·   Date: {Esc(string.IsNullOrEmpty(r.date) ? "not written on the form" : r.date)}", Small, UIKit.TextSecondary);
+            if (!string.IsNullOrEmpty(r.comments)) Line(card, $"Comments: “{Esc(r.comments)}”", Small, UIKit.TextSecondary).name = "Comments_" + track;
+            if (!string.IsNullOrEmpty(r.ratings)) Line(card, $"Ratings: {Esc(r.ratings)}", Small, Muted);
+            if (!string.IsNullOrEmpty(r.document)) Line(card, $"Record: {Esc(r.document)}", Small, Muted);
         }
         if (!mayEdit)
         {
-            Line(card, "Only the content admin records the expert's verdict (from the signed validation form).", 17f, Muted);
+            Line(card, "Only the content admin records the expert's verdict (from the signed validation form).", Small, Muted);
             return;
         }
 
@@ -187,7 +187,7 @@ public partial class ClassroomUI
             TextRow(card, "RATINGS", vRatings, false, s => vRatings = s, "optional, e.g. all five criteria rated 4");
             TextRow(card, "DOCUMENT", vDocument, false, s => vDocument = s, "optional: which form or file holds the signature");
         }
-        else Line(card, "Recorded in your name with today's date.", 17f, Muted);
+        else Line(card, "Recorded in your name with today's date.", Small, Muted);
 
         var actions = RowH(card, 60);
         Btn(actions, qSaving ? "SAVING…" : "RECORD VERDICT", () => RecordVerdict(q.questionId, track), UIKit.HudVariant.Primary, 300).name = "RecordVerdict";

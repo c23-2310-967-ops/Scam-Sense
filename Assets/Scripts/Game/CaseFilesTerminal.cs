@@ -227,7 +227,7 @@ public class CaseFilesTerminal : MonoBehaviour
         bool waiting = quiz != null && quiz.PendingMessage != null;
         if (newMessageBanner != null) newMessageBanner.SetActive(waiting);
         if (statusText != null && quiz != null && quiz.Level != null)
-            statusText.text = $"Messages reviewed {quiz.Scoring.Results.Count}/{quiz.Level.MessageCount}";
+            statusText.text = $"Answered {quiz.Scoring.Results.Count}/{quiz.Level.MessageCount}";
     }
 
     // ---------- Enter / exit ----------

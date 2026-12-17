@@ -150,7 +150,7 @@ public class CutsceneDirector : MonoBehaviour
         bool paused = PauseMenu.IsPaused;
         UpdateAudio(paused);
         if (paused) return;
-        Cursor.visible = false;
+        if (!TouchMode.On) Cursor.visible = false;
         if (SceneLoader.Busy) return;   // wait on the first frame until the loading screen has gone
 
         try
@@ -179,7 +179,7 @@ public class CutsceneDirector : MonoBehaviour
     /// <summary>Hold Space to skip. Returns true while the skip is fading out.</summary>
     bool TickSkip()
     {
-        bool held = Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
+        bool held = (Keyboard.current != null && Keyboard.current.spaceKey.isPressed) || (TouchMode.On && TouchMode.PointerHeld);
         if (skipFade >= 0f)
         {
             // Fade to black, then wait for the key to come up so the player doesn't jump the moment they get control.
@@ -359,7 +359,7 @@ public class CutsceneDirector : MonoBehaviour
         captionGroup = caption.gameObject.AddComponent<CanvasGroup>();
 
         // The skip hint sits in the top bar, away from the captions.
-        var skip = UIKit.Text(root, "Skip", $"Hold {UIKit.Key("Space")} to skip", 24, UIKit.TextSecondary, TextAlignmentOptions.Right);
+        var skip = UIKit.Text(root, "Skip", TouchMode.Pick($"Hold {UIKit.Key("Space")} to skip", "Hold the screen to skip"), 24, UIKit.TextSecondary, TextAlignmentOptions.Right);
         UIKit.Place(skip.rectTransform, Vector2.one, Vector2.one, new Vector2(-48f, -44f), new Vector2(420f, 36f));
         var fill = UIKit.Rect("SkipFill", root);
         UIKit.Place(fill, Vector2.one, Vector2.one, new Vector2(-48f, -88f), new Vector2(230f, 4f));

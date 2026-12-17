@@ -22,7 +22,7 @@ public class InputManager : MonoBehaviour
     void Update()
     {
         // tell playermotor to move using the value from our movement action.
-        motor.ProcessMove(onFoot.Movement.ReadValue<Vector2>());
+        motor.ProcessMove(onFoot.Movement.ReadValue<Vector2>() + TouchControls.Move);
     }
 
     private void OnEnable()

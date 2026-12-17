@@ -32,6 +32,8 @@ public class GameManager : MonoBehaviour
         public int recovered, hintsUsed, evidenceFound, penaltyPoints, recoveryPoints, missedRisks, falseAlarms;
         /// <summary>"Cite your evidence": questions with a citation this run, and how many the player cited correctly.</summary>
         public int citePossible, cited;
+        /// <summary>The Case Report that closed the room (not played = total 0).</summary>
+        public CaseReportOutcome caseReport;
         /// <summary>Career XP, rank and achievements for this run (CareerSystem).</summary>
         public CareerSystem.CaseCareer career;
     }
@@ -166,9 +168,40 @@ public class GameManager : MonoBehaviour
         yield return new WaitForSecondsRealtime(resultsDelay);
         LevelResult r = EvaluateAndSave();
         InteractionGate.Acquire(this);
-        // Progress is saved by now, so quitting during the film loses nothing.
+        // Progress is saved by now, so quitting during the report or the film loses nothing.
+        // 2026-12-16: the Case Report comes first (the player names the incident from the evidence); it adds career XP only.
+        bool reportDone = false;
+        var report = default(CaseReportOutcome);
+        var asked = new System.Collections.Generic.HashSet<string>();
+        foreach (var m in level.messages) if (m != null) asked.Add(m.id);
+        var set = PuzzleDirector.Current != null ? PuzzleDirector.Current.Set : null;
+        void Filed(CaseReportOutcome o) { report = o; reportDone = true; }
+        // A room with an investigation station (Level 1's upstairs computer) has the report filed there: the player
+        // walks to it, so the room stays playable meanwhile. Elsewhere the report opens right away.
+        var station = FindFirstObjectByType<InvestigationStation>();
+        if (station != null && station.RequestReport(set, asked, Filed))
+        {
+            InteractionGate.Release(this);
+            while (!reportDone) yield return null;
+            InteractionGate.Acquire(this);
+        }
+        else if (CaseReportUI.Open(set, asked, Filed))
+            while (!reportDone) yield return null;
+        r.caseReport = report;
+        RecordCareer(r);
         if (r.metRequirement) CutsceneDirector.Play(CutsceneTrigger.CaseClosed, level.levelId, () => ShowResults(r));
         else ShowResults(r);
+    }
+
+    CareerSystem.Snapshot careerBefore;
+
+    /// <summary>7) Career: the one place case XP is awarded (improvement over this case's best run only).</summary>
+    void RecordCareer(LevelResult r)
+    {
+        var finalTerminal = FindFirstObjectByType<FinalCaseTerminal>();
+        var evidenceTracker = FindFirstObjectByType<EvidenceTracker>();
+        r.career = CareerSystem.RecordCase(level, careerBefore, scoring, r.metRequirement,
+                                           finalTerminal != null ? finalTerminal.RequiredEvidence : null, evidenceTracker, r.caseReport);
     }
 
     void ShowResults(LevelResult r)
@@ -192,7 +225,7 @@ public class GameManager : MonoBehaviour
 
         // 5) Completed (finished the level) is saved separately from 6) the next-room unlock - ProgressController
         // handles both, plus the run history for the cloud.
-        var careerBefore = CareerSystem.TakeSnapshot(level.levelId);
+        careerBefore = CareerSystem.TakeSnapshot(level.levelId);
         // The run's per-question results go with it (class records: weak topics, hardest questions).
         var answers = RunRecord.FromAnswers(scoring.Results, scoring.WasRecovered, scoring.HintUsedFor);
         var saved = ProgressController.SaveRun(level, score, scoring.MaxScoreFor(level.MessageCount), stars, met,
@@ -228,11 +261,8 @@ public class GameManager : MonoBehaviour
             missedRisks = scoring.MissedRisks,
             falseAlarms = scoring.FalseAlarms
         };
-        // 7) Career: the one place case XP is awarded (improvement over this case's best run only).
-        var finalTerminal = FindFirstObjectByType<FinalCaseTerminal>();
+        // 7) Career XP is recorded after the Case Report (RecordCareer).
         var evidenceTracker = FindFirstObjectByType<EvidenceTracker>();
-        r.career = CareerSystem.RecordCase(level, careerBefore, scoring, met,
-                                           finalTerminal != null ? finalTerminal.RequiredEvidence : null, evidenceTracker);
         r.evidenceFound = scoring.EvidenceFound + (evidenceTracker != null ? evidenceTracker.Count : 0);   // key clues + records opened
         r.citePossible = EvidenceCitations.Possible;
         r.cited = EvidenceCitations.Cited;

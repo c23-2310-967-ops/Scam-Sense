@@ -28,7 +28,22 @@ public class InvestigationLinkText : MonoBehaviour, IPointerClickHandler
                    : eventData.pressEventCamera != null ? eventData.pressEventCamera
                    : canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
         int index = TMP_TextUtilities.FindIntersectingLink(text, eventData.position, cam);
+        if (index < 0 && TouchMode.On) index = NearestLink(eventData.position, cam);
         if (index < 0 || index >= text.textInfo.linkCount) return;
         clicked(text.textInfo.linkInfo[index].GetLinkID());
+    }
+
+    /// <summary>A fingertip is wider than a word is tall: the link within about 4 mm of the tap, or -1.</summary>
+    int NearestLink(Vector2 tap, Camera cam)
+    {
+        float step = (Screen.dpi > 0f ? Screen.dpi : 400f) * 0.05f;
+        for (int ring = 1; ring <= 3; ring++)
+            for (int i = 0; i < 8; i++)
+            {
+                var offset = (Vector2)(Quaternion.Euler(0f, 0f, i * 45f) * Vector2.up) * (step * ring);
+                int index = TMP_TextUtilities.FindIntersectingLink(text, tap + offset, cam);
+                if (index >= 0) return index;
+            }
+        return -1;
     }
 }

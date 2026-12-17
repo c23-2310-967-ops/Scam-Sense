@@ -86,6 +86,7 @@ public static class UIKit
         // so tall panels (briefing, results) always fit vertically.
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         scaler.matchWidthOrHeight = 1f;
+        MobileRuntime.FitCanvas(scaler);   // phones only: larger text
 
         return (RectTransform)go.transform;
     }
@@ -271,7 +272,7 @@ public static class UIKit
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.enableAutoSizing = true;   // a long address shrinks a little instead of being cut off
         t.fontSizeMax = fontSize;
-        t.fontSizeMin = 15f;
+        t.fontSizeMin = 16f;
         return t;
     }
 
@@ -842,7 +843,7 @@ public static class UIKit
     }
 
     /// <summary>A key drawn as a highlighted key cap inside rich text ("E", "Esc", "W A S D"). Same look in every screen.</summary>
-    public static string Key(string key) => $"<mark=#38BDF840><b> {key} </b></mark>";
+    public static string Key(string key) => $"<mark=#38BDF840><b> {(TouchMode.On ? TouchMode.KeyLabel(key) : key)} </b></mark>";
 
     /// <summary>Numbered step for instruction lists: cyan number, then the text (one short line each).</summary>
     public static string Step(int n, string text) => $"<color={HexAccent}><b>{n}</b></color>   {text}";

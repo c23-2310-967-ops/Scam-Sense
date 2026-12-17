@@ -179,7 +179,7 @@ public class DocumentReaderUI : MonoBehaviour
         UIKit.Place((RectTransform)nextButton.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(240, 40), new Vector2(170, 64));
         pageCounter = UIKit.Text(panel, "PageCounter", "", 20, UIKit.TextSecondary, TextAlignmentOptions.MidlineLeft);
         UIKit.Place(pageCounter.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(430, 40), new Vector2(240, 64));
-        closeButton = UIKit.HudButton(panel, "CLOSE   [E] / Esc", Close, UIKit.HudVariant.Primary, 22);
+        closeButton = UIKit.HudButton(panel, TouchMode.Pick("CLOSE   [E] / Esc", "CLOSE"), Close, UIKit.HudVariant.Primary, 22);
         UIKit.Place((RectTransform)closeButton.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-56, 40), new Vector2(300, 64));
     }
 }

@@ -1,10 +1,26 @@
 {
     "minimums": [
-        { "levelId": "level_1", "phone": 1 },
-        { "levelId": "level_2", "phone": 1, "computer": 2 },
+        { "levelId": "level_1", "phone": 1, "maxPhone": 1 },
+        { "levelId": "level_2", "phone": 1, "maxPhone": 1, "computer": 1 },
         { "levelId": "level_3", "phone": 2 },
         { "levelId": "level_4", "phone": 1 },
         { "levelId": "level_5", "phone": 1 }
+    ],
+    "slots": [
+        { "levelId": "level_1", "slot": 1, "ids": ["GC2", "B33", "CC1"] },
+        { "levelId": "level_1", "slot": 2, "ids": ["B13", "C03", "C06"] },
+        { "levelId": "level_2", "slot": 1, "ids": ["GC1"] },
+        { "levelId": "level_2", "slot": 2, "ids": ["B03", "B16", "B14"] },
+        { "levelId": "level_2", "slot": 3, "ids": ["B01", "B04"] },
+        { "levelId": "level_3", "slot": 1, "ids": ["B30", "B38"] },
+        { "levelId": "level_3", "slot": 2, "ids": ["C02", "B31"] },
+        { "levelId": "level_3", "slot": 3, "ids": ["CC2"] },
+        { "levelId": "level_3", "slot": 4, "ids": ["B07", "C08"] },
+        { "levelId": "level_4", "slot": 1, "ids": ["B18"] },
+        { "levelId": "level_4", "slot": 4, "ids": ["C17"] },
+        { "levelId": "level_4", "slot": 5, "ids": ["B11", "B12", "B06"] },
+        { "levelId": "level_5", "slot": 1, "ids": ["C13"] },
+        { "levelId": "level_5", "slot": 3, "ids": ["B37", "B39"] }
     ],
     "scenes": [
         { "id": "GC2", "kind": "Chat", "quote": true, "phone": true, "title": "Text messages" },

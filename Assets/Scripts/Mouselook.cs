@@ -32,6 +32,7 @@ public class MouseLook : MonoBehaviour
 
     void Update()
     {
+        if (TouchMode.On) { Turn(TouchControls.LookDelta); return; }   // phone: drag to look, no cursor to lock
         if (Mouse.current == null) return;
 
         // Without a PauseMenu in the scene: Escape frees the cursor, left click locks it again.
@@ -44,7 +45,12 @@ public class MouseLook : MonoBehaviour
 
         if (Cursor.lockState != CursorLockMode.Locked) return;
 
-        Vector2 delta = Mouse.current.delta.ReadValue() * sensitivity * sensitivityMultiplier;
+        Turn(Mouse.current.delta.ReadValue());
+    }
+
+    void Turn(Vector2 moved)
+    {
+        Vector2 delta = moved * sensitivity * sensitivityMultiplier;
 
         // Left/right: rotate the whole player
         if (playerBody != null)
@@ -57,6 +63,7 @@ public class MouseLook : MonoBehaviour
 
     public static void SetCursorLocked(bool locked)
     {
+        if (TouchMode.On) locked = false;   // a locked cursor also blocks taps
         Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !locked;
     }

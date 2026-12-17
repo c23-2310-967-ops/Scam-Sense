@@ -15,7 +15,8 @@ public static class CareerSystem
 {
     public const string AchFirstCase = "first_case", AchFlawless = "flawless", AchRapid = "rapid", AchEvidence = "evidence_expert",
                         AchConsistent = "consistent", AchPromotion = "promotion_day", AchForensics = "forensics",
-                        AchAllCases = "all_cases", AchElite = "elite", AchMaster = "master";
+                        AchAllCases = "all_cases", AchElite = "elite", AchMaster = "master",
+                        AchLeadInvestigator = "lead_investigator";
 
     public struct XpLine
     {
@@ -166,7 +167,8 @@ public static class CareerSystem
     /// <paramref name="requiredEvidence"/>/<paramref name="evidence"/> are optional (cases with an evidence checklist).
     /// </summary>
     public static CaseCareer RecordCase(LevelDefinition level, Snapshot before, ScoringSystem scoring, bool solved,
-                                        IReadOnlyList<string> requiredEvidence = null, EvidenceTracker evidence = null)
+                                        IReadOnlyList<string> requiredEvidence = null, EvidenceTracker evidence = null,
+                                        CaseReportOutcome report = default)
     {
         var cfg = Config;
         var res = new CaseCareer { caseNumber = level.levelNumber, caseName = level.displayName, solved = solved };
@@ -199,6 +201,8 @@ public static class CareerSystem
         foreach (var r in scoring.Results)
             if (r.message != null && r.message.channel == MessageChannel.Case && r.isCorrect) finalCorrect = true;
         if (finalCorrect) res.lines.Add(new XpLine("Final conclusion correct", Scale(cfg.finalConclusionXp)));
+        if (report.Played && report.right > 0)
+            res.lines.Add(new XpLine($"Case report  {report.right}/{report.total}", Scale(cfg.perReportStepXp * report.right)));
 
         foreach (var l in res.lines) res.runXp += l.xp;
         res.outcome = !closed ? "CASE INCOMPLETE" : solved ? "CASE SOLVED" : "CASE CLOSED  ·  NEEDS REVIEW";
@@ -224,6 +228,7 @@ public static class CareerSystem
         if (AchievementProgress(AchConsistent, out int consistent, out int needed) && consistent >= needed) Grant(AchConsistent);
         if (res.Promoted) Grant(AchPromotion);
         if (closed && solved && finalCorrect) Grant(AchForensics);
+        if (closed && report.Solved) Grant(AchLeadInvestigator);
         if (CasesSolved >= cfg.casesInGame) Grant(AchAllCases);
         if (res.rank >= cfg.ranks.Count - 2) Grant(AchElite);
         if (IsTopRank(res.rank)) Grant(AchMaster);

@@ -64,6 +64,8 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
     [SerializeField] private float interactDistance = 3f;
     [SerializeField] private Key useKey = Key.E;
     [SerializeField] private float cameraMoveTime = 0.45f;
+    [Tooltip("Off for a computer that shows no emails or web pages (an InvestigationStation runs it instead).")]
+    [SerializeField] private bool servesMessages = true;
 
     [Header("References (auto-found if empty)")]
     [SerializeField] private QuizManager quiz;
@@ -75,7 +77,17 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
     public string StationId => stationId;
 
     /// <summary>True if this computer shows the message: unassigned messages go to every computer, assigned ones only to their station.</summary>
-    public bool Serves(ScamMessage m) => m != null && (string.IsNullOrEmpty(m.stationId) || m.stationId == stationId);
+    public bool Serves(ScamMessage m) => m != null && servesMessages && (string.IsNullOrEmpty(m.stationId) || m.stationId == stationId);
+
+    /// <summary>A message waits on (or is open at) this computer, so pressing E here should open the inbox.</summary>
+    public bool HasMessageWaiting => quiz != null && (ShowsHere(quiz.PendingMessage) || ShowsHere(quiz.OpenMessage));
+
+    /// <summary>This computer lists emails and web pages at all.</summary>
+    public bool ServesMessages => servesMessages;
+
+    /// <summary>The camera has finished moving onto the screen.</summary>
+    public bool AtScreen => InUse && camAtScreen;
+    bool interactiveSession = true;
 
     RectTransform inboxColumn, paneRoot, hintSpot;
 
@@ -223,13 +235,20 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
 
     // ---------- Enter / exit ----------
 
-    public void Enter()
+    public void Enter() => Enter(true);
+
+    /// <summary>
+    /// Sits the camera in front of the screen. <paramref name="interactive"/> false: only the camera moves (no clicks on
+    /// the monitor, no Esc to leave); whoever called it shows its own panel and calls <see cref="Exit"/> when done.
+    /// </summary>
+    public void Enter(bool interactive)
     {
         if (InUse || cam == null) return;
         InUse = true;
+        interactiveSession = interactive;
         InteractionPrompt.Clear(this);
         InteractionGate.Acquire(this);
-        InteractionGate.PushEscapeHandler(this, OnEscape);
+        if (interactive) InteractionGate.PushEscapeHandler(this, OnEscape);
 
         camLocalPos = cam.transform.localPosition;
         camLocalRot = cam.transform.localRotation;
@@ -238,7 +257,7 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
         if (hud == null) hud = FindFirstObjectByType<LevelHUD>();
         if (hud != null) hud.SetVisible(false);   // nothing should cover the monitor
 
-        raycaster.enabled = true;
+        raycaster.enabled = false;   // clicks count once the camera has reached the screen (MoveCamera)
         GoHome();
         if (camRoutine != null) StopCoroutine(camRoutine);
         camRoutine = StartCoroutine(MoveCamera(true));
@@ -286,6 +305,7 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
         if (toScreen)
         {
             camAtScreen = true;
+            raycaster.enabled = interactiveSession;
             t.SetPositionAndRotation(viewPoint.position, viewPoint.rotation);
             cam.fieldOfView = targetFov;
         }
@@ -737,6 +757,7 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
             var vp = new GameObject("ViewPoint").transform;
             vp.SetParent(transform, false);
             float vfov = 60f * Mathf.Deg2Rad;
+            if (TouchMode.On) viewFill = 0.97f;   // a phone screen is small: let the monitor fill it
             float dist = (h * 0.5f) / Mathf.Tan(vfov * viewFill * 0.5f);
             dist = Mathf.Max(dist, (w * 0.5f) / Mathf.Tan(Mathf.Atan(Mathf.Tan(vfov * 0.5f) * 16f / 9f) * viewFill));
             vp.position = rt.position + normal * dist;
@@ -797,7 +818,7 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
         mailIcon.margin = new Vector4(20, 0, 0, 0);
         clockText = UIKit.Text(bar, "Clock", "", 22, UIKit.TextSecondary, TextAlignmentOptions.Midline);
         UIKit.Stretch(clockText.rectTransform);
-        exitButton = UIKit.Button(bar, "Exit computer  [Esc]", Exit, UIKit.Secondary, 20);
+        exitButton = UIKit.Button(bar, TouchMode.Pick("Exit computer  [Esc]", "Exit computer"), Exit, UIKit.Secondary, 20);
         var ert = (RectTransform)exitButton.transform;
         UIKit.Place(ert, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-10, 0), new Vector2(300, 44));
 
@@ -864,7 +885,7 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
         paneLink.gameObject.AddComponent<LayoutKeepHeight>();
         paneDetails = UIKit.Text(pane, "Details", "", 21, UIKit.TextPrimary);
         paneDetails.lineSpacing = 4f;
-        FitToSpace(paneDetails, 15f);
+        FitToSpace(paneDetails, 16f);
         paneDetails.gameObject.SetActive(false);
 
         // Decision bar
@@ -901,7 +922,7 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
         pointsText = UIKit.Text(feedbackBox, "Points", "", 21, UIKit.TextPrimary);
         answerText = UIKit.Text(feedbackBox, "Answer", "", 21, UIKit.TextPrimary);
         explanationText = UIKit.Text(feedbackBox, "Why", "", 21, UIKit.TextPrimary);
-        FitToSpace(explanationText, 14f);   // the explanation + clue list takes the room left and shrinks to fit
+        FitToSpace(explanationText, 16f);   // the explanation + clue list takes the room left and shrinks to fit
         foreach (var t in new[] { verdictText, pointsText, answerText }) t.gameObject.AddComponent<LayoutKeepHeight>();
         // Score and the button share the bottom row to leave the explanation more room
         var footer = UIKit.Rect("Footer", feedbackBox);

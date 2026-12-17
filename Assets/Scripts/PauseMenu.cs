@@ -231,7 +231,7 @@ public class PauseMenu : MonoBehaviour
         // MENU button (top-right of the HUD). Clickable whenever the cursor is free.
         var hud = UIKit.CreateCanvas(transform, "MenuButton Canvas", 12);
         menuButtonRoot = hud.gameObject;
-        var mb = UIKit.Button(hud, "MENU   Esc", Pause, UIKit.Secondary, 24);
+        var mb = UIKit.Button(hud, TouchMode.Pick("MENU   Esc", "MENU"), Pause, UIKit.Secondary, 24);
         UIKit.Place((RectTransform)mb.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-28, -28), new Vector2(210, 60));
 
         // Pause overlay
@@ -257,7 +257,7 @@ public class PauseMenu : MonoBehaviour
         musicSlider = AddSlider(settingsPanel, "Music & ambience", 0f, 1f, OnMusic);
         sfxSlider = AddSlider(settingsPanel, "Sound effects", 0f, 1f, OnSfx);
         UIKit.Header(settingsPanel, "Controls");
-        sensSlider = AddSlider(settingsPanel, "Mouse sensitivity", 0.1f, 3f, OnSens);
+        sensSlider = AddSlider(settingsPanel, TouchMode.Pick("Mouse sensitivity", "Look sensitivity"), 0.1f, 3f, OnSens);
         AddMenuButton(settingsPanel, "BACK", () => { Click(); ShowPanel(mainPanel); }, true);
 
         confirmPanel = MakePanel("Confirm", 680);

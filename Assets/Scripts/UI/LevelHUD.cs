@@ -39,6 +39,7 @@ public class LevelHUD : MonoBehaviour
     private TMP_Text levelTitle, objectivesText, notesText, reviewedText, scoreText, caseStatusText, toastText, nextText;
     private GameObject nextBlock;
     private RectTransform phoneBanner, emailToast;
+    private TutorialCoach coach;   // phone only
     private TMP_Text phoneApp, phoneSender, phonePreview, phoneHint, emailSender, emailSubject, emailHint, emailApp;
     private CanvasGroup phoneGroup, emailGroup, toastGroup;
     private Coroutine toastRoutine, bannerRoutine, nudgeRoutine;
@@ -121,13 +122,51 @@ public class LevelHUD : MonoBehaviour
         RefreshObjectives();
     }
 
-    public void SetVisible(bool visible) => root.gameObject.SetActive(visible);
+    /// <summary>
+    /// Shows or hides the whole HUD with a short fade (<see cref="fadeSeconds"/>) instead of popping. Hidden means
+    /// inactive once faded, as before; it stops taking clicks the moment it starts to hide.
+    /// </summary>
+    public void SetVisible(bool visible)
+    {
+        if (root == null) return;
+        if (hudGroup == null) hudGroup = root.GetComponent<CanvasGroup>();
+        if (hudGroup == null) hudGroup = root.gameObject.AddComponent<CanvasGroup>();   // not "??": a missing Unity component is not C# null
+        if (fadeRoutine != null) { StopCoroutine(fadeRoutine); fadeRoutine = null; }
+        hudGroup.blocksRaycasts = visible;
+        if (!isActiveAndEnabled || fadeSeconds <= 0f)
+        {
+            hudGroup.alpha = visible ? 1f : 0f;
+            root.gameObject.SetActive(visible);
+            return;
+        }
+        if (visible && !root.gameObject.activeSelf) { hudGroup.alpha = 0f; root.gameObject.SetActive(true); }
+        if (!visible && !root.gameObject.activeSelf) return;
+        fadeRoutine = StartCoroutine(FadeHud(visible));
+    }
+
+    [Tooltip("Seconds the HUD takes to fade in or out when a computer, document or report opens and closes.")]
+    [SerializeField] private float fadeSeconds = 0.18f;
+    CanvasGroup hudGroup;
+    Coroutine fadeRoutine;
+
+    IEnumerator FadeHud(bool visible)
+    {
+        float from = hudGroup.alpha, to = visible ? 1f : 0f;
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / fadeSeconds)
+        {
+            hudGroup.alpha = Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t));
+            yield return null;
+        }
+        hudGroup.alpha = to;
+        if (!visible) root.gameObject.SetActive(false);
+        fadeRoutine = null;
+    }
 
     /// <summary>"What to do now" line at the top of the task card (rich text; empty hides it).</summary>
     public void SetNextStep(string richText)
     {
         if (nextText == null) return;
-        nextText.text = $"<color={UIKit.HexAccent}><b>NEXT</b></color>   {richText}";
+        nextText.text = TouchMode.Words($"<color={UIKit.HexAccent}><b>NEXT</b></color>   {richText}");
         nextBlock.SetActive(!string.IsNullOrEmpty(richText));
     }
 
@@ -292,7 +331,7 @@ public class LevelHUD : MonoBehaviour
     IEnumerator SlideIn(RectTransform r, CanvasGroup g, bool fromTop)
     {
         Vector2 target = r.anchoredPosition;
-        Vector2 from = target + (fromTop ? new Vector2(0f, 200f) : new Vector2(640f, 0f));
+        Vector2 from = target + (fromTop ? new Vector2(0f, 200f) : new Vector2(TouchMode.On ? 0f : 640f, TouchMode.On ? 200f : 0f));
         for (float t = 0f; t < 0.35f; t += Time.unscaledDeltaTime)
         {
             float k = 1f - Mathf.Pow(1f - t / 0.35f, 3f);
@@ -319,7 +358,13 @@ public class LevelHUD : MonoBehaviour
 
     IEnumerator Toast(string text, float seconds)
     {
-        toastText.text = text;
+        toastText.text = TouchMode.Words(text);
+        if (TouchMode.On)
+        {
+            // Between the stick and the buttons, or above the crosshair while a tutorial card is there.
+            if (coach == null) coach = FindFirstObjectByType<TutorialCoach>();
+            ((RectTransform)toastGroup.transform).anchoredPosition = new Vector2(0, coach != null && coach.CardVisible ? 600 : 150);
+        }
         toastGroup.gameObject.SetActive(true);
         for (float t = 0f; t < 0.2f; t += Time.unscaledDeltaTime) { toastGroup.alpha = t / 0.2f; yield return null; }
         toastGroup.alpha = 1f;
@@ -388,24 +433,35 @@ public class LevelHUD : MonoBehaviour
         scoreText = UIKit.Text(card, "Score", "", 22, UIKit.TextPrimary);
         caseStatusText = UIKit.Text(card, "CaseStatus", "", 19, UIKit.TextSecondary);
         caseStatusText.gameObject.SetActive(false);
-        UIKit.Text(card, "ToggleHint", $"{UIKit.Key("Tab")}  hide", 16, UIKit.TextSecondary).characterSpacing = 1f;
+        UIKit.Text(card, "ToggleHint", TouchMode.Pick($"{UIKit.Key("Tab")}  hide", "Tap to hide"), TouchMode.On ? 19 : 16, UIKit.TextSecondary).characterSpacing = 1f;
 
         tasksCard = card;
         tasksRest = card.anchoredPosition;
         tasksGroup = card.gameObject.AddComponent<CanvasGroup>();
-        tasksGroup.blocksRaycasts = false;
+        tasksGroup.blocksRaycasts = TouchMode.On;   // on a phone the card is tapped instead of pressing Tab
+        if (TouchMode.On)
+        {
+            card.GetComponent<Image>().raycastTarget = true;
+            card.gameObject.AddComponent<Button>().onClick.AddListener(() => SetTasksVisible(false));
+        }
 
         // Small reminder shown while the tasks are hidden (top-left, same panel style)
         tasksReminder = UIKit.Rect("TasksReminder", root);
         UIKit.Place(tasksReminder, new Vector2(0, 1), new Vector2(0, 1), new Vector2(28, -28), new Vector2(300, 50));
         UIKit.PanelImage(tasksReminder).raycastTarget = false;
         UIKit.AccentStrip(tasksReminder);
-        var remText = UIKit.Text(tasksReminder, "Text", "<color=" + UIKit.HexAccent + ">TAB</color>  —  SHOW TASKS", 20,
+        var remText = UIKit.Text(tasksReminder, "Text", TouchMode.Pick("<color=" + UIKit.HexAccent + ">TAB</color>  —  SHOW TASKS", "SHOW TASKS"), 20,
                                  UIKit.TextPrimary, TextAlignmentOptions.Center, bold: true);
         remText.characterSpacing = 2f;
         UIKit.Stretch(remText.rectTransform, 6);
         reminderGroup = tasksReminder.gameObject.AddComponent<CanvasGroup>();
-        reminderGroup.blocksRaycasts = false;
+        reminderGroup.blocksRaycasts = TouchMode.On;
+        if (TouchMode.On)
+        {
+            tasksReminder.sizeDelta = new Vector2(300, 64);
+            tasksReminder.GetComponent<Image>().raycastTarget = true;
+            tasksReminder.gameObject.AddComponent<Button>().onClick.AddListener(() => SetTasksVisible(true));
+        }
         tasksReminder.gameObject.SetActive(false);
 
         // Phone banner (top-centre, smartphone style: light card, dark text)
@@ -433,6 +489,8 @@ public class LevelHUD : MonoBehaviour
         // Email toast (bottom-right, desktop style)
         emailToast = UIKit.Rect("EmailToast", root);
         UIKit.Place(emailToast, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-28, 40), new Vector2(620, 176));
+        // On a phone the USE button is in that corner, so emails arrive at the top like texts do.
+        if (TouchMode.On) UIKit.Place(emailToast, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -28), new Vector2(720, 176));
         emailRest = emailToast.anchoredPosition;
         UIKit.PanelImage(emailToast, UIKit.PanelRaised);
         emailGroup = emailToast.gameObject.AddComponent<CanvasGroup>();

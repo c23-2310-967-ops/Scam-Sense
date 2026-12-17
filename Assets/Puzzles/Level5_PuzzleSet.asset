@@ -172,11 +172,13 @@ MonoBehaviour:
     - type: 2
       id: helpdesk_notes
       title: Help-desk notes
-      body: 'Several students reported fake "GCash rewards" pages on social media
-        this week.
-
-        Two said money left their GCash account <b>within an
-        hour</b> of typing their MPIN on one of those pages.'
+      body: "Reports from students this week:\n\u2022  Fake \"GCash rewards\" pages
+        on social media. Two students lost money <b>within an hour</b> of typing
+        their MPIN there.\n\u2022  A \"refund team\" caller asked a student to install
+        <b>QuickHelp Remote</b> and then open GCash \"so he can guide you\".\n\u2022 
+        Strangers in a buy-and-sell group offer <b>PHP 1,000 a week to \"rent\"</b>
+        a verified e-wallet account. Three accounts are now frozen for receiving
+        stolen money."
     hints:
     - 
     - IT keeps notes on every report.
@@ -294,7 +296,75 @@ MonoBehaviour:
       id: drop_box
     focusElements:
     - drop_box
-  citations: []
+  citations:
+  - questionId: C13
+    evidenceKey: scholarship_post
+    why: Official forms are only on the student portal, and no scholarship office
+      needs your ATM PIN.
+  - questionId: B37
+    evidenceKey: helpdesk_notes
+    why: 'The help desk already logged this caller: a remote app lets him watch and
+      control your screen while you open GCash.'
+  - questionId: B39
+    evidenceKey: helpdesk_notes
+    why: Rented accounts are frozen for receiving stolen money, and they are verified
+      under the owner's name.
+  caseReport:
+    incident: Coordinated campus campaign
+    format: Incident response plan
+    brief: The reports you filed aren't separate pranks. Write the response plan.
+    steps:
+    - kind: 1
+      prompt: Which three reports belong to the same campaign?
+      why: 'The scholarship post, the QR sticker and the help-desk notes. The incident
+        report is the result: a student who lost money.'
+      options: []
+      evidenceKeys:
+      - scholarship_post
+      - qr_sticker
+      - helpdesk_notes
+      order: []
+      labels: []
+      rows: []
+    - kind: 0
+      prompt: What do they have in common?
+      why: Each one sends students to a fake page that takes their details or their
+        money.
+      options:
+      - text: They all push students to a fake page that takes their details or money
+        correct: 1
+      - text: They are unrelated pranks
+        correct: 0
+      evidenceKeys: []
+      order: []
+      labels: []
+      rows: []
+    - kind: 2
+      prompt: Put the response in order.
+      why: Contain first so no one else is caught, then report, then recover what
+        you can.
+      options: []
+      evidenceKeys: []
+      order:
+      - 'Contain: remove the QR sticker and the fake post, warn students'
+      - 'Report: to the school IT office and the official cybercrime hotline'
+      - 'Recover: contact GCash in the app, change the MPIN, keep screenshots'
+      labels: []
+      rows: []
+    - kind: 0
+      prompt: What should every student do from now on?
+      why: Check through a separate, official channel before paying, scanning or
+        signing in.
+      options:
+      - text: Verify through a separate official channel before paying, scanning
+          or logging in
+        correct: 1
+      - text: Stop using e-wallets
+        correct: 0
+      evidenceKeys: []
+      order: []
+      labels: []
+      rows: []
   hints:
     subtleSeconds: 45
     nudgeSeconds: 90

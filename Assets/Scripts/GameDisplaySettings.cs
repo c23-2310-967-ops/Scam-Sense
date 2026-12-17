@@ -49,7 +49,8 @@ public static class GameDisplaySettings
     public static void Apply(Resolution res, bool fullscreen, int quality)
     {
         QualitySettings.SetQualityLevel(Mathf.Clamp(quality, 0, QualitySettings.names.Length - 1));
-        Screen.SetResolution(res.width, res.height, fullscreen);
+        MobileRuntime.ApplyQuality();
+        if (!TouchMode.On) Screen.SetResolution(res.width, res.height, fullscreen);
 
         int index = System.Array.FindIndex(Screen.resolutions, x => x.width == res.width && x.height == res.height);
         if (index >= 0) PlayerPrefs.SetInt(KeyResolution, index);
@@ -62,6 +63,8 @@ public static class GameDisplaySettings
     public static void ApplySaved()
     {
         if (PlayerPrefs.HasKey(KeyQuality)) QualitySettings.SetQualityLevel(Quality);
+        MobileRuntime.ApplyQuality();
+        if (TouchMode.On) return;   // a phone has one screen size
         if (PlayerPrefs.HasKey(KeyResolution) || PlayerPrefs.HasKey(KeyFullscreen))
         {
             var list = Resolutions();

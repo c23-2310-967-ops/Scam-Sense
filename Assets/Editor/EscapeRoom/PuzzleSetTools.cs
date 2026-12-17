@@ -35,6 +35,25 @@ public static class PuzzleSetTools
         if (errors > 0) Debug.LogError(summary); else if (warnings > 0) Debug.LogWarning(summary); else Debug.Log(summary);
     }
 
+    /// <summary>
+    /// Tools > Scam Sense > Escape Room > Refill Puzzle Sets From Content: rewrites Assets/Puzzles/Level1-5_PuzzleSet.asset
+    /// from RoomPuzzleContent (evidence text, gates, citations) without opening or rebuilding any room scene.
+    /// Element ids stay the same, so the scenes' furniture keeps working.
+    /// </summary>
+    [MenuItem("Tools/Scam Sense/Escape Room/Refill Puzzle Sets From Content", priority = 42)]
+    public static void RefillSets()
+    {
+        for (int level = 1; level <= 5; level++)
+        {
+            var set = AssetDatabase.LoadAssetAtPath<RoomPuzzleSet>(RoomInvestigationBuilder.SetPath(level));
+            if (set == null) { Debug.LogWarning($"Level {level}: no puzzle set at {RoomInvestigationBuilder.SetPath(level)} (build the room first)."); continue; }
+            RoomPuzzleContent.Fill(level, set);
+            EditorUtility.SetDirty(set);
+        }
+        AssetDatabase.SaveAssets();
+        ValidateAll();
+    }
+
     public static IEnumerable<RoomPuzzleSet> AllSets() =>
         AssetDatabase.FindAssets("t:RoomPuzzleSet")
             .Select(g => AssetDatabase.LoadAssetAtPath<RoomPuzzleSet>(AssetDatabase.GUIDToAssetPath(g)))

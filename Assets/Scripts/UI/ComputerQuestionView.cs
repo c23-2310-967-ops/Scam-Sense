@@ -254,7 +254,7 @@ public class ComputerQuestionView : MonoBehaviour
         v.answer = UIKit.Text(v.feedbackBox, "Answer", "", 21, UIKit.TextPrimary);
         foreach (var t in new[] { v.verdict, v.points, v.answer }) t.gameObject.AddComponent<LayoutKeepHeight>();
         v.why = UIKit.Text(v.feedbackBox, "Why", "", 21, UIKit.TextPrimary);
-        ComputerTerminal.FitToSpace(v.why, 14f);
+        ComputerTerminal.FitToSpace(v.why, 16f);
         var footer = UIKit.Rect("Footer", v.feedbackBox);
         UIKit.Horizontal(footer, 14, TextAnchor.MiddleLeft).childForceExpandWidth = false;
         UIKit.Size(footer, -1, 58).flexibleHeight = 0f;

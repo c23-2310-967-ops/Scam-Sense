@@ -760,7 +760,7 @@ public class WrongAnswerConsequences : MonoBehaviour
         // Follow-up checklist (top centre, not modal: the message stays usable underneath)
         trackerRoot = UIKit.CreateCanvas(transform, "FollowUp Canvas", TrackerSortingOrder);
         tracker = UIKit.Rect("FollowUp", trackerRoot);
-        UIKit.Place(tracker, Vector2.zero, Vector2.zero, new Vector2(24, 24), new Vector2(560, 0));
+        UIKit.Place(tracker, Vector2.zero, Vector2.zero, new Vector2(24, TouchMode.On ? 400 : 24), new Vector2(560, 0));   // phone: above the walking stick
         UIKit.PanelImage(tracker);
         UIKit.AccentStrip(tracker, UIKit.Warning, 6f);
         var tv = UIKit.Vertical(tracker, 16, 5);

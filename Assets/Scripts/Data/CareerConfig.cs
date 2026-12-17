@@ -64,6 +64,8 @@ public class CareerConfig : ScriptableObject
     public int perEvidenceXp = 15;
     [Tooltip("The final multi-evidence case was concluded correctly.")]
     public int finalConclusionXp = 40;
+    [Tooltip("For each Case Report step answered correctly.")]
+    public int perReportStepXp = 15;
 
     [Header("Achievements")]
     [Tooltip("How many cases the game has (for 'solve every case').")]
@@ -83,6 +85,7 @@ public class CareerConfig : ScriptableObject
         new Achievement(CareerSystem.AchAllCases, "Case Load Cleared", "Solve every case in the game."),
         new Achievement(CareerSystem.AchElite, "Elite Investigator", "Reach the rank of Elite Cybersecurity Agent."),
         new Achievement(CareerSystem.AchMaster, "Master Digital Investigator", "Reach the highest career rank."),
+        new Achievement(CareerSystem.AchLeadInvestigator, "Lead Investigator", "File a case report with every step right."),
     };
 
     /// <summary>Checks the rank table (called by CareerSystem; problems are logged, never thrown).</summary>

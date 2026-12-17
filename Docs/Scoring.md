@@ -29,27 +29,28 @@ Each message gets its own **reading allowance**:
 
 ## Values per level
 
-| | Level 1 | Level 2 | Level 3 | Level 4 |
-|---|---:|---:|---:|---:|
-| Difficulty | Easy | Easy-Medium | Medium-Hard | Hard |
-| Base points (correct) | 100 | 150 | 200 | 250 |
-| Speed bonus (max) | none | +15 | +20 | +25 |
-| Wrong-answer penalty | 10 | 25 | 40 | 50 |
-| Recovery (re-check; half with a hint) | 20 | 40 | 50 | 60 |
-| Reading time: base + per word + per detail | 25 s + 0.6 + 4 | 20 s + 0.5 + 3 | 20 s + 0.5 + 3 | 20 s + 0.5 + 3 |
-| Reading time limits (min-max) | 45-150 s | 40-120 s | 40-110 s | 40-120 s |
-| Typical allowance in this level | 55-70 s | 57-79 s | 43-50 s | 42-58 s (final case 130 s) |
-| Overtime deduction | none | 5 per 15 s | 10 per 10 s | 10 per 10 s |
-| Max overtime deduction | 0 | 30 | 50 | 60 |
-| Minimum for a correct answer | 100 | 120 | 150 | 190 |
-| Messages | 5 | 7 | 6 | 8 |
-| Max score (all correct and quick) | 500 | 1155 | 1320 | 2200 |
-| Stars (1 / 2 / 3) | 200 / 325 / 425 | 1 / 715 / 900 | 1 / 870 / 1040 | 1 / 1500 / 1700 |
-| Score to unlock the next room | 325 | 715 | 870 | 1500 |
+Current values in `Assets/Levels/` (checked 16 Dec 2026). Questions per attempt come from the question bank's `draw` (Easy/Medium/Hard).
 
-Level 1 has no time pressure. The phone shows "TIME SPENT · NO RUSH" and the computer shows "No time pressure" instead of a countdown.
+| | Level 1 | Level 2 | Level 3 | Level 4 | Level 5 |
+|---|---:|---:|---:|---:|---:|
+| Questions per attempt | 3 | 4 | 5 | 6 | 7 |
+| Mix (Easy / Medium / Hard) | 3 / 0 / 0 | 3 / 1 / 0 | 1 / 3 / 1 | 0 / 4 / 2 | 0 / 3 / 4 |
+| Phone questions per attempt | exactly 1 | exactly 1 | at least 2 | at least 1 | at least 1 |
+| Base points (correct) | 100 | 150 | 200 | 250 | 300 |
+| Speed bonus (max) | none | none | +20 | +25 | +30 |
+| Wrong-answer penalty | 10 | 15 | 25 | 35 | 45 |
+| Recovery (re-check) | 25 | 38 | 50 | 62 | 75 |
+| Reading time: base + per word + per detail | 25 s + 0.6 + 4 | 20 s + 0.5 + 3 | 20 s + 0.5 + 3 | 20 s + 0.5 + 3 | 20 s + 0.5 + 3 |
+| Reading time limits (min-max) | 45-150 s | 45-150 s | 45-140 s | 45-150 s | 45-150 s |
+| Overtime deduction | none | none | 5 per 10 s | 10 per 10 s | 10 per 10 s |
+| Max overtime deduction | 0 | 0 | 25 | 50 | 60 |
+| Minimum for a correct answer | 80 | 120 | 160 | 200 | 240 |
+| Stars (1 / 2 / 3) | 60 / 150 / 300 | 210 / 345 / 600 | 245 / 430 / 1000 | 495 / 730 / 1500 | 540 / 1110 / 2100 |
+| Score to unlock the next room | 150 | 345 | 430 | 730 | 1110 |
 
-**How the thresholds were set:** they keep each level's old ratio to its maximum, but they are applied to base points only. A careful player who reads everything can reach them without the speed bonus.
+Levels 1 and 2 have no time pressure.
+
+**How the thresholds are set:** `LevelContentRules.ApplyThresholds` works them out from the number of questions. About half right earns 1 star, and about 60% right (never all of them) unlocks the next room, even if every right answer ran over its reading time. 3 stars = every question right at base points.
 
 ## Connections
 - **Stars and unlocking** still use the final `TotalScore` (stars are a reward; unlocking is score only).

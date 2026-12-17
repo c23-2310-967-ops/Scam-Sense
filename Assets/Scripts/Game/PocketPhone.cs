@@ -223,11 +223,11 @@ public class PocketPhone : MonoBehaviour
         if (state == State.Pocketed || cam == null || !rig.gameObject.activeSelf) return;
 
         // The phone's size is set so it fills the same share of the screen at any distance / FOV.
-        float h = screenHeightFill * 2f * holdDistance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        float h = (TouchMode.On ? (cam.aspect < 1.95f ? 0.77f : 0.93f) : screenHeightFill) * 2f * holdDistance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
         model.localScale = Vector3.one * h;
 
         // Held pose: centred in the free space left of the decision card, facing the eye.
-        float freeRight = (reservedRightUnits + ExtraRightUnits) / (1080f * Mathf.Max(0.5f, cam.aspect));
+        float freeRight = (reservedRightUnits + ExtraRightUnits) / (TouchMode.CanvasHeight * Mathf.Max(0.5f, cam.aspect));
         float cx = Mathf.Clamp((1f - freeRight) * 0.5f, 0.22f, 0.5f);
         Vector3 holdPos = cam.transform.InverseTransformPoint(cam.ViewportToWorldPoint(new Vector3(cx, viewportY, holdDistance)));
         Quaternion holdRot = Quaternion.LookRotation(holdPos.normalized, Vector3.up) * Quaternion.Euler(-3f, 0f, 2.5f * Side);

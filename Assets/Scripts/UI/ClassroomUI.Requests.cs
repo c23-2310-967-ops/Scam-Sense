@@ -144,7 +144,7 @@ public partial class ClassroomUI
         Line(head, $"<b>Reason:</b> {Esc(r.reason)}", Body, UIKit.TextPrimary).name = "RequestReason";
         if (!string.IsNullOrEmpty(r.admin_remarks)) Line(head, $"<b>Admin remarks:</b> {Esc(r.admin_remarks)}", Body, UIKit.TextPrimary).name = "AdminRemarks";
         if (r.status == "pending" && r.changed_since)
-            Line(head, $"<color={UIKit.HexWarning}>! This question was changed after the request was sent. Approving replaces the current version with the proposal below.</color>", Small, UIKit.TextPrimary).name = "ChangedSince";
+            Line(head, $"<color={UIKit.HexWarning}>! The question changed after this request was sent. Approving replaces the current version with the proposal below.</color>", Small, UIKit.TextPrimary).name = "ChangedSince";
 
         // What would change
         var current = r.HasCurrent ? r.current.ToRecord(r.question_id) : null;
@@ -156,7 +156,7 @@ public partial class ClassroomUI
             if (diff.Count == 0) UICharts.Empty(cmp, "The proposal is the same as the current version.");
             else CompareRows(cmp, diff.Select(d => (d.field, d.before, d.after)).ToList(), "CURRENT", "PROPOSED");
             int same = QuestionEditing.Describe(proposed).Count - diff.Count;
-            if (same > 0) Line(cmp, $"{same} other field{(same == 1 ? "" : "s")} unchanged.", 17f, Muted);
+            if (same > 0) Line(cmp, $"{same} other field{(same == 1 ? "" : "s")} unchanged.", Small, Muted);
         }
         else
         {
@@ -165,7 +165,7 @@ public partial class ClassroomUI
             else CompareRows(cmp, QuestionEditing.Describe(show).Where(f => f.value.Length > 0).Select(f => (f.field, "", f.value)).ToList(), null, "VALUE");
             if (r.request_type == "add" && proposed != null)
                 foreach (var i in QuestionEditing.Check(proposed, qbank?.data, false).Where(i => !i.IsError))
-                    Line(cmp, $"<color={UIKit.HexWarning}>! {Esc(i.message)}</color>", 17f, UIKit.TextPrimary);
+                    Line(cmp, $"<color={UIKit.HexWarning}>! {Esc(i.message)}</color>", Small, UIKit.TextPrimary);
         }
 
         // Decision
@@ -187,7 +187,7 @@ public partial class ClassroomUI
             Btn(buttons, reviewBusy ? "WORKING…" : "APPROVE", () => Review(r, true), UIKit.HudVariant.Safe, 240).name = "Approve";
             Btn(buttons, "REJECT", () => Review(r, false), UIKit.HudVariant.Danger, 220).name = "Reject";
             Btn(buttons, "BACK", () => { openRequestId = null; Render(); }, UIKit.HudVariant.Secondary, 180).name = "BackToRequests";
-            if (r.request_type == "delete") Line(act, "Approving deletes the question from the bank (its history keeps a copy). Turning it off instead keeps it: reject with that suggestion.", 17f, Muted);
+            if (r.request_type == "delete") Line(act, "Approving deletes the question from the bank (its history keeps a copy).\nTo keep it but turn it off, reject and say so.", Small, Muted);
         }
         else
         {

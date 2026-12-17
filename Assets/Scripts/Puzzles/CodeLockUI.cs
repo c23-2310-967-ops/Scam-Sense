@@ -34,7 +34,7 @@ public class CodeLockUI : MonoBehaviour
 
     public static bool IsOpen => instance != null && instance.root != null && instance.root.gameObject.activeSelf;
 
-    RectTransform root, keypad;
+    RectTransform root, keypad, letters;
     TMP_Text titleText, subtitleText, displayText, feedbackText, notebookText, typeHint;
     Button enterButton;
     readonly StringBuilder entry = new StringBuilder();
@@ -82,7 +82,8 @@ public class CodeLockUI : MonoBehaviour
         subtitleText.text = r.subtitle ?? "";
         feedbackText.text = "";
         keypad.gameObject.SetActive(!r.password);
-        typeHint.gameObject.SetActive(r.password);
+        typeHint.gameObject.SetActive(r.password && !TouchMode.On);
+        if (letters != null) letters.gameObject.SetActive(r.password);
         notebookText.text = r.notebook != null && r.notebook.Count > 0
             ? string.Join("\n\n", r.notebook)
             : $"<color={UIKit.HexSecondary}>Nothing written yet. Clues you find in the room appear here.</color>";
@@ -269,6 +270,8 @@ public class CodeLockUI : MonoBehaviour
             UIKit.SizeSmall, UIKit.TextSecondary, TextAlignmentOptions.TopLeft);
         UIKit.Place(typeHint.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(56, -360), new Vector2(600, 90));
 
+        if (TouchMode.On) BuildLetters(panel);
+
         // Notebook column
         var nb = UIKit.Rect("Notebook", panel);
         UIKit.Place(nb, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-56, -34), new Vector2(420, 600));
@@ -281,9 +284,33 @@ public class CodeLockUI : MonoBehaviour
         notebookText.overflowMode = TextOverflowModes.Ellipsis;
 
         // Footer
-        var cancel = UIKit.HudButton(panel, "CANCEL   Esc", Cancel, UIKit.HudVariant.Secondary, 22);
+        var cancel = UIKit.HudButton(panel, TouchMode.Pick("CANCEL   Esc", "CANCEL"), Cancel, UIKit.HudVariant.Secondary, 22);
         UIKit.Place((RectTransform)cancel.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(56, 40), new Vector2(260, 64));
         enterButton = UIKit.HudButton(panel, "ENTER", Submit, UIKit.HudVariant.Primary, 24);
         UIKit.Place((RectTransform)enterButton.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(396, 40), new Vector2(260, 64));
+    }
+
+    /// <summary>On-screen letters and numbers for passwords (phones have no keyboard to type on). Case never matters, so it is lower case only.</summary>
+    void BuildLetters(RectTransform panel)
+    {
+        letters = UIKit.Rect("Letters", panel);
+        UIKit.Place(letters, new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -344), new Vector2(640, 300));
+        string[] rows = { "1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm<" };
+        const float w = 64f, h = 76f;
+        for (int r = 0; r < rows.Length; r++)
+        {
+            string keys = rows[r];
+            float x = (640f - keys.Length * w) * 0.5f;
+            for (int i = 0; i < keys.Length; i++)
+            {
+                char c = keys[i];
+                var b = c == '<' ? UIKit.Button(letters, "DEL", Backspace, UIKit.Primary, 20) : UIKit.Button(letters, c.ToString(), () => Type(c), UIKit.Secondary, 30);
+                var accent = b.transform.Find("Accent");
+                if (accent != null) accent.gameObject.SetActive(false);
+                b.GetComponentInChildren<TMP_Text>().margin = Vector4.zero;
+                UIKit.Place((RectTransform)b.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x + i * w, -r * h), new Vector2(w - 6f, h - 8f));
+            }
+        }
+        letters.gameObject.SetActive(false);
     }
 }

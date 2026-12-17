@@ -24,6 +24,8 @@ public class RoomPuzzleSet : ScriptableObject
     public List<PuzzleObjective> objectives = new List<PuzzleObjective>();
     [Tooltip("Which room evidence proves which question's answer (\"cite your evidence\"). Optional per question.")]
     public List<EvidenceCitation> citations = new List<EvidenceCitation>();
+    [Tooltip("The Case Report that closes the room: the player names the incident, shows the evidence and decides the response.")]
+    public CaseReport caseReport = new CaseReport();
     public PuzzleHintTuning hints = new PuzzleHintTuning();
 
     public PuzzleElement Element(string id) => string.IsNullOrEmpty(id) ? null : elements.Find(e => e != null && e.id == id);
@@ -56,18 +58,21 @@ public class RoomPuzzleSet : ScriptableObject
     /// <summary>
     /// The drawn questions in slot order, with each question that needs a locked element (an email or web page on a
     /// locked computer) moved into a slot that waits for that element: it swaps with the nearest later question that
-    /// doesn't need it. Everything else keeps the draw's order (Easy, then Medium, then Hard).
+    /// doesn't need it. Everything else keeps the draw's order (Easy, then Medium, then Hard). A question pinned to its
+    /// slot (<paramref name="pinned"/>: 1-based slot, question id) never moves and is never swapped out.
     /// </summary>
-    public static List<string> ArrangeForLocks(RoomPuzzleSet set, IList<string> ids, System.Func<string, bool> needsLock, ICollection<string> lockElements)
+    public static List<string> ArrangeForLocks(RoomPuzzleSet set, IList<string> ids, System.Func<string, bool> needsLock, ICollection<string> lockElements,
+                                               System.Func<int, string, bool> pinned = null)
     {
         var list = new List<string>(ids ?? new string[0]);
         if (set == null || needsLock == null || lockElements == null || lockElements.Count == 0) return list;
         bool Waits(int i) { foreach (var e in lockElements) if (SlotWaitsFor(set, i + 1, e)) return true; return false; }
+        bool Pinned(int i) => pinned != null && pinned(i + 1, list[i]);
         for (int k = 0; k < list.Count; k++)
         {
-            if (!needsLock(list[k]) || Waits(k)) continue;
+            if (!needsLock(list[k]) || Waits(k) || Pinned(k)) continue;
             for (int j = k + 1; j < list.Count; j++)
-                if (Waits(j) && !needsLock(list[j])) { (list[k], list[j]) = (list[j], list[k]); break; }
+                if (Waits(j) && !needsLock(list[j]) && !Pinned(j)) { (list[k], list[j]) = (list[j], list[k]); break; }
         }
         return list;
     }

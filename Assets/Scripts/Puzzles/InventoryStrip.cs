@@ -48,7 +48,7 @@ public class InventoryStrip : MonoBehaviour
                 sb.Append(i > 0 ? "  ·  " : "").Append(director.Engine.ItemName(s.Items[i]));
             sb.Append("     ");
         }
-        sb.Append($"{UIKit.Key("N")} Notebook" + (s.Notes.Count > 0 ? $" ({s.Notes.Count})" : ""));
+        sb.Append(TouchMode.Pick($"{UIKit.Key("N")} Notebook", "<b>NOTEBOOK</b>") + (s.Notes.Count > 0 ? $" ({s.Notes.Count})" : ""));
         text.text = sb.ToString();
         if (lastCount >= 0 && s.Items.Count > lastCount && isActiveAndEnabled) StartCoroutine(Pulse());
         lastCount = s.Items.Count;
@@ -69,15 +69,23 @@ public class InventoryStrip : MonoBehaviour
     {
         root = UIKit.CreateCanvas(transform, "Inventory Canvas", SortingOrder);
         var raycaster = root.GetComponent<UnityEngine.UI.GraphicRaycaster>();
-        if (raycaster != null) raycaster.enabled = false;   // display only
+        if (raycaster != null) raycaster.enabled = TouchMode.On;   // display only on a PC; on a phone, tap it for the notebook
         // Below the HUD's MENU button (top right), sized to its text so it never hides behind the button.
         pill = UIKit.Rect("Pill", root);
         UIKit.Place(pill, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -96), new Vector2(0, 46));
         UIKit.PanelImage(pill, new Color(UIKit.Background.r, UIKit.Background.g, UIKit.Background.b, 0.88f)).raycastTarget = false;
         group = pill.gameObject.AddComponent<CanvasGroup>();
-        group.blocksRaycasts = false;
+        group.blocksRaycasts = TouchMode.On;
+        if (TouchMode.On)
+        {
+            pill.sizeDelta = new Vector2(0, 62);
+            pill.anchoredPosition = new Vector2(-28, -104);
+            pill.GetComponent<UnityEngine.UI.Image>().raycastTarget = true;
+            pill.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(() => TouchMode.Tap(UnityEngine.InputSystem.Key.N));
+        }
         var h = pill.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
         h.padding = new RectOffset(18, 18, 8, 8);
+        h.childAlignment = TextAnchor.MiddleCenter;
         h.childControlWidth = h.childControlHeight = true;
         h.childForceExpandWidth = h.childForceExpandHeight = false;
         var fit = pill.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>();

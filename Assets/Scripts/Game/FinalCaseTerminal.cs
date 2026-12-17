@@ -416,7 +416,7 @@ public class FinalCaseTerminal : MonoBehaviour, IMessagePresenter
             : $"<color={UIKit.HexWarning}>×  INCORRECT</color>   <size=70%>You submitted {UIKit.VerdictWord(r.chosen)}. The campaign is <color={hex}><b>{word}</b></color>.</size>";
         explanationText.text = r.message.explanation;
         scoreText.text = $"{ScoringSystem.PointsSummary(r)}   ·   answered in {ScoringSystem.Clock(r.seconds)}   ·   " +
-                         $"Total score {score} / {maxScore}   ·   Messages reviewed {reviewed}/{total}";
+                         $"Total score {score} / {maxScore}   ·   Answered {reviewed}/{total}";
         UIKit.SetInteractable(finishButton, true);
         UIKit.SetInteractable(exitButton, true);
     }

@@ -29,6 +29,67 @@ MonoBehaviour:
   - Answer all 7 questions.
   - Score 1110+ to finish the investigation.
   messages:
+  - id: C13
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: 'An online "scholarship" form asks for: (1) full name, (2) school and course,
+      (3) a photo of your ID front and back, (4) a selfie holding your ID, and (5)
+      your ATM PIN. <b>Under the Data Privacy Act''s principle of proportionality,
+      which request is clearly unjustified?</b>'
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: The Data Privacy Act of 2012 (RA 10173) requires personal data collected
+      to be adequate and not excessive for its purpose (proportionality). No legitimate
+      scholarship needs your ATM PIN. Asking for IDs plus a selfie holding your ID
+      is also a warning sign of identity theft.
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: your ATM PIN
+      label: PIN
+      finding: A PIN lets someone take money, not send it.
+      linkAddress: 
+      clueId: c1
+      part: 
+    evidence:
+    - id: c1
+      title: PIN
+      whyItMatters: A PIN lets someone take money, not send it.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - Full name
+    - School and course
+    - ATM PIN
+    - None; scholarships may ask for anything
+    correctChoice: 2
+    feedback: Correct! No scholarship needs your PIN. Asking for it breaks proportionality
+      and is a scam sign.
+    curriculumRef: "Social and Professional Issues (BIT2105) \u2014 Data Privacy
+      Act (CO4)"
+    hint: Which item does no scholarship ever need to pay you?
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
   - id: B09
     channel: 5
     sender: Case Review
@@ -81,66 +142,6 @@ MonoBehaviour:
     curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.2.3 Impacts to Personal Privacy
       of Information Sharing (p. 25)
     hint: Where else are a pet's name and a mother's maiden name used?
-    activity:
-      kind: 0
-      title: 
-      instruction: 
-      items: []
-      minClues: 1
-      outcomes: []
-  - id: B27
-    channel: 5
-    sender: Case Review
-    senderDetail: 
-    subject: 
-    body: You just got your first credit card and want to post about it. <b>Which
-      is the safest choice?</b>
-    link: 
-    correctVerdict: 0
-    scenarioContext: 
-    explanation: The handbook advises paying special attention to what you post on
-      social networks. NIST warns that personal information people share voluntarily
-      can be used for social engineering or to get past security checks. Card details
-      in a photo are enough for online purchases.
-    trigger: 0
-    readingSeconds: 0
-    stationId: 
-    requestedAction: 
-    linkNote: 
-    clues: []
-    inspectables:
-    - id: c1
-      field: 3
-      match: want to post about it
-      label: Posting
-      finding: Anything you post can be copied by strangers.
-      linkAddress: 
-      clueId: c1
-      part: 
-    evidence:
-    - id: c1
-      title: Posting
-      whyItMatters: Anything you post can be copied by strangers.
-      supportsVerdict: 1
-    consequence:
-      kind: 4
-      alertTitle: 
-      alertBody: 
-      overlookedClue: 
-      followUp: 1
-      recheckDetails: []
-    choices:
-    - Post a photo of the front and back of the card
-    - Post a photo of the front showing the full number and expiry date
-    - Do not post the card, or cover the number, name, expiry date and CVV completely
-    - Post a screenshot of the OTP you received when you activated it
-    correctChoice: 2
-    feedback: Safe choice! A card photo can be used to shop online. Keep it off social
-      media.
-    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 10 Teleworking, sub-control
-      10.12 (pp. 43-47); NIST SP 800-12 Rev. 1, Sec. 4.2.3 Impacts to Personal Privacy
-      of Information Sharing (p. 25)
-    hint: Which details on a card let someone use it online?
     activity:
       kind: 0
       title: 

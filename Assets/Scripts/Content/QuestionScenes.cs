@@ -30,13 +30,29 @@ public static class QuestionScenes
 
     /// <summary>The fewest questions each attempt at a level has on the phone and on a computer.</summary>
     [Serializable]
-    public class LevelMinimum { public string levelId = ""; public int phone, computer; }
+    public class LevelMinimum
+    {
+        public string levelId = "";
+        public int phone, computer;
+        /// <summary>The most phone questions an attempt may have; 0 = no limit.</summary>
+        public int maxPhone;
+    }
+
+    /// <summary>
+    /// A room slot that always gets one of these questions: the ones the room's evidence for that slot backs up
+    /// (RoomPuzzleContent's slot gates and citations). Slot n = the n-th question after the tutorial's guided one.
+    /// Only picks a question while its difficulty still has room in the level's draw, so the Easy/Medium/Hard mix
+    /// never changes.
+    /// </summary>
+    [Serializable]
+    public class SlotPin { public string levelId = ""; public int slot; public string[] ids = new string[0]; }
 
     [Serializable]
     class SceneList
     {
         public List<Scene> scenes = new List<Scene>();
         public List<LevelMinimum> minimums = new List<LevelMinimum>();
+        public List<SlotPin> slots = new List<SlotPin>();
     }
 
     /// <summary>A question's text in reading order: before + quote + after = the scenario, then what is asked.</summary>
@@ -58,6 +74,18 @@ public static class QuestionScenes
     public static IReadOnlyList<Scene> All => File.scenes;
 
     public static LevelMinimum Minimum(string levelId) => File.minimums.Find(m => m.levelId == levelId);
+
+    /// <summary>The level's slot pins, in slot order.</summary>
+    public static List<SlotPin> Pins(string levelId)
+    {
+        var list = File.slots.FindAll(p => p != null && p.levelId == levelId && p.slot > 0 && p.ids != null && p.ids.Length > 0);
+        list.Sort((a, b) => a.slot.CompareTo(b.slot));
+        return list;
+    }
+
+    /// <summary>True if <paramref name="questionId"/> sits in a slot that is pinned to it (1-based slot).</summary>
+    public static bool PinnedAt(string levelId, int slot, string questionId) =>
+        File.slots.Exists(p => p != null && p.levelId == levelId && p.slot == slot && p.ids != null && Array.IndexOf(p.ids, questionId) >= 0);
 
     /// <summary>Always arrives on the phone: a text, a chat message, or a question marked for the phone.</summary>
     public static bool AlwaysOnPhone(ScamMessage m) =>

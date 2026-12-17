@@ -224,21 +224,22 @@ MonoBehaviour:
       items: []
       minClues: 1
       outcomes: []
-  - id: C10
+  - id: C17
     channel: 5
     sender: Case Review
     senderDetail: 
     subject: 
-    body: A link opens <b>https://paylite-rewards-claim.example</b> with a padlock
-      icon. The page looks exactly like PayLite's login. <b>What does the padlock
-      prove?</b>
+    body: You work as a student assistant at the school IT help desk. A caller says
+      he is the Dean, angrily demands that you reset his email password <b>now</b>
+      and send it to his "new number", and says there is no time for the usual ID
+      check. <b>What is the ethical and professional response?</b>
     link: 
     correctVerdict: 0
     scenarioContext: 
-    explanation: HTTPS uses encryption to protect data between your device and the
-      website, but anyone, including a scammer, can get a certificate for their own
-      domain. The padlock means "encrypted", not "trustworthy". You must still check
-      that the domain is the real one.
+    explanation: IT professionals have a duty to protect the systems and data entrusted
+      to them, even under pressure from someone claiming authority. Pretending to
+      be a senior official is a common social engineering trick. Following procedure
+      and escalating protects the real Dean and the school.
     trigger: 0
     readingSeconds: 0
     stationId: 
@@ -248,28 +249,28 @@ MonoBehaviour:
     inspectables:
     - id: c1
       field: 3
-      match: paylite-rewards-claim.example
-      label: Address
-      finding: This is not PayLite's domain.
+      match: no time for the usual ID check
+      label: Skipping checks
+      finding: He wants you to skip the identity check.
       linkAddress: 
       clueId: c1
       part: 
     - id: c2
       field: 3
-      match: looks exactly like PayLite's login
-      label: Looks
-      finding: Copying a login page is easy.
+      match: send it to his "new number"
+      label: New number
+      finding: A reset sent to an unknown number reaches whoever owns it.
       linkAddress: 
       clueId: c2
       part: 
     evidence:
     - id: c1
-      title: Address
-      whyItMatters: This is not PayLite's domain.
+      title: Skipping checks
+      whyItMatters: He wants you to skip the identity check.
       supportsVerdict: 1
     - id: c2
-      title: Looks
-      whyItMatters: Copying a login page is easy.
+      title: New number
+      whyItMatters: A reset sent to an unknown number reaches whoever owns it.
       supportsVerdict: 1
     consequence:
       kind: 4
@@ -279,17 +280,17 @@ MonoBehaviour:
       followUp: 1
       recheckDetails: []
     choices:
-    - That the site is the real PayLite
-    - Only that your connection to this site is encrypted; it does not prove who
-      owns it
-    - That the site is approved by the government
-    - That the site cannot steal passwords
+    - Reset it right away, because he is the Dean
+    - Politely follow the verification procedure anyway and escalate to your supervisor
+      if he refuses
+    - Give him your own login instead
+    - Hang up and tell no one
     correctChoice: 1
-    feedback: Correct! The padlock locks the connection, but you could be locked
-      in with a scammer. Check the domain.
-    curriculumRef: "Computer Security (BIT1225) \u2014 Cryptography; Web and Application
-      Security"
-    hint: A padlock is about the connection. Does it say who owns the site?
+    feedback: Professional move! Real authority can wait for verification. Scammers
+      can't.
+    curriculumRef: "Social and Professional Issues (BIT2105) \u2014 Ethics for IT
+      Workers (CO3); Professional Organization and ACM Code of Ethics (CO5)"
+    hint: A big name plus a rush is an old trick. What does the procedure say?
     activity:
       kind: 0
       title: 
@@ -357,21 +358,21 @@ MonoBehaviour:
       items: []
       minClues: 1
       outcomes: []
-  - id: B11
+  - id: C10
     channel: 5
     sender: Case Review
     senderDetail: 
     subject: 
-    body: You receive an email with an attachment, <b>Grades_Update.docm</b>. When
-      opened, a yellow bar says "Click Enable Content to view your grades." <b>What
-      should you do?</b>
+    body: A link opens <b>https://paylite-rewards-claim.example</b> with a padlock
+      icon. The page looks exactly like PayLite's login. <b>What does the padlock
+      prove?</b>
     link: 
     correctVerdict: 0
     scenarioContext: 
-    explanation: The handbook describes malware such as Emotet that usually starts
-      when a victim opens a malicious Word document sent by email. Enabling content
-      lets hidden code run. It advises not to open suspicious attachments and to
-      verify the sender, for example by phone.
+    explanation: HTTPS uses encryption to protect data between your device and the
+      website, but anyone, including a scammer, can get a certificate for their own
+      domain. The padlock means "encrypted", not "trustworthy". You must still check
+      that the domain is the real one.
     trigger: 0
     readingSeconds: 0
     stationId: 
@@ -381,28 +382,28 @@ MonoBehaviour:
     inspectables:
     - id: c1
       field: 3
-      match: Grades_Update.docm
-      label: File type
-      finding: .docm files can carry macros (small programs).
+      match: paylite-rewards-claim.example
+      label: Address
+      finding: This is not PayLite's domain.
       linkAddress: 
       clueId: c1
       part: 
     - id: c2
       field: 3
-      match: Click Enable Content to view your grades
-      label: The request
-      finding: Enabling content runs those macros.
+      match: looks exactly like PayLite's login
+      label: Looks
+      finding: Copying a login page is easy.
       linkAddress: 
       clueId: c2
       part: 
     evidence:
     - id: c1
-      title: File type
-      whyItMatters: .docm files can carry macros (small programs).
+      title: Address
+      whyItMatters: This is not PayLite's domain.
       supportsVerdict: 1
     - id: c2
-      title: The request
-      whyItMatters: Enabling content runs those macros.
+      title: Looks
+      whyItMatters: Copying a login page is easy.
       supportsVerdict: 1
     consequence:
       kind: 4
@@ -412,16 +413,17 @@ MonoBehaviour:
       followUp: 1
       recheckDetails: []
     choices:
-    - Click Enable Content, because it is about grades
-    - Do not enable content; check with the sender through another channel first
-    - Forward it to classmates so they can see their grades too
-    - Disable your antivirus so the file can open
+    - That the site is the real PayLite
+    - Only that your connection to this site is encrypted; it does not prove who
+      owns it
+    - That the site is approved by the government
+    - That the site cannot steal passwords
     correctChoice: 1
-    feedback: Smart! 'Enable Content' on an unexpected file is how many infections
-      start. Verify first.
-    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 7 Malware Protection
-      (pp. 34-36); Ch. 10, sub-control 10.13 (pp. 43-47)
-    hint: Look at the file ending. What could "Enable Content" let the file do?
+    feedback: Correct! The padlock locks the connection, but you could be locked
+      in with a scammer. Check the domain.
+    curriculumRef: "Computer Security (BIT1225) \u2014 Cryptography; Web and Application
+      Security"
+    hint: A padlock is about the connection. Does it say who owns the site?
     activity:
       kind: 0
       title: 

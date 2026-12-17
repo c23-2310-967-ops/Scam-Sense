@@ -471,7 +471,7 @@ public static class Room3Builder
         UIKit.AddImage(header, new Color32(0x07, 0x0C, 0x16, 255)).raycastTarget = false;
         var ht = UIKit.Text(header, "Title", headerTitle, 28, UIKit.Accent, TextAlignmentOptions.MidlineLeft, bold: true);
         UIKit.Stretch(ht.rectTransform); ht.margin = new Vector4(24, 0, 0, 0); ht.characterSpacing = 3;
-        var status = UIKit.Text(header, "Status", "Messages reviewed 0/6", 22, UIKit.TextSecondary, TextAlignmentOptions.MidlineRight);
+        var status = UIKit.Text(header, "Status", "Answered 0/6", 22, UIKit.TextSecondary, TextAlignmentOptions.MidlineRight);
         UIKit.Stretch(status.rectTransform); status.margin = new Vector4(0, 0, 24, 0);
 
         // Tabs (left column)

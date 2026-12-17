@@ -125,7 +125,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         if (panel == null) return;
         var root = menu != null ? menu.Root : null;
         float w = root != null && root.rect.width > 0 ? Mathf.Min(1760f, root.rect.width - 80f) : 1760f;
-        panel.sizeDelta = new Vector2(w, panel.sizeDelta.y);
+        panel.sizeDelta = new Vector2(w, TouchMode.On ? TouchMode.CanvasHeight - 40f : panel.sizeDelta.y);
         dim.SetActive(true);
         panel.gameObject.SetActive(true);
         IsOpen = true;
@@ -385,7 +385,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         titleText.text = "CLASSROOM";
         subtitleText.text = svc.DisplayName + "  ·  offline";
         var card = UICharts.Card(content, "You're offline");
-        Line(card, "Your class and its records need a connection. Keep playing: results are saved on this PC and added to your class record automatically when you're back online.", Body, UIKit.TextSecondary);
+        Line(card, TouchMode.Words("Your class and its records need a connection. Keep playing: results are saved on this PC and added to your class record automatically when you're back online."), Body, UIKit.TextSecondary);
         int pending = GameResultLog.PendingFor(LocalDataManager.ProfileId).Count;
         if (pending > 0) Line(card, $"<b>{pending}</b> finished level{(pending == 1 ? "" : "s")} waiting to upload.", Body, UIKit.Warning);
         var row = RowH(card, 64);
@@ -494,7 +494,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         if (!guest)
         {
             var tCard = UICharts.Card(content, "Are you a teacher?");
-            Line(tCard, "Enter the single-use teacher code from your admin to switch this account to the teacher portal. Teacher accounts don't join classes as students.", Small, Muted);
+            Line(tCard, "Enter the one-time teacher code from your admin.\nThis account then opens the teacher portal and can't join classes as a student.", Small, Muted);
             var row = RowH(tCard, 60);
             teacherCodeField = Input(row, "TeacherCodeInput", "XXXX-XXXX-XXXX", 20, 420);
             teacherCodeField.onSubmit.AddListener(_ => ClaimTeacher());
@@ -554,7 +554,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
 
     void RenderLocalLevels(RectTransform parent)
     {
-        var lvCard = UICharts.Card(parent, "Progress on this PC");
+        var lvCard = UICharts.Card(parent, TouchMode.Words("Progress on this PC"));
         var lvRow = RowH(lvCard, 196);
         foreach (var l in MergedLevels()) LevelCard(lvRow, l);
     }
@@ -597,7 +597,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
                   $"<color={UIKit.HexSafe}>{correct} correct</color>   ·   <color={UIKit.HexDanger}>{incorrect} incorrect</color>   ·   " +
                   (passed ? $"<color={UIKit.HexSafe}>PASSED</color>" : $"<color={UIKit.HexWarning}>NOT PASSED</color>") +
                   $"   ·   {M.DateTimeText(when)}", 19f, UIKit.TextSecondary);
-        if (!string.IsNullOrEmpty(feedback)) Line(row, feedback, 18f, Muted);
+        if (!string.IsNullOrEmpty(feedback)) Line(row, feedback, Small, Muted);
     }
 
     void StudentTopics()
@@ -731,7 +731,9 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         titleText.text = portalAdmin ? "TEACHER PORTAL  ·  ADMIN" : "TEACHER PORTAL";
         var cls = CurrentClass;
         subtitleText.text = who + (cls != null ? $"  ·  <color={UIKit.HexAccent}>{Esc(cls.name)}</color>  ·  code <b>{ClassCode.Display(cls.code)}</b>" +
-                                                 (cls.archived ? "  <color=#FBBF24>(archived)</color>" : "") : "");
+                                                 (cls.archived ? "  <color=#FBBF24>(archived)</color>" : "")
+                                               // Says why the first four tabs are greyed out until a class is picked.
+                                               : $"  ·  <color={UIKit.HexWarning}>Pick a class in CLASSES to open the other tabs.</color>");
         if (tab == Tab.TeacherCodes && !portalAdmin) tab = Tab.Classes;
         if ((cls == null || data == null) && tab != Tab.Questions && tab != Tab.Requests && tab != Tab.TeacherCodes) tab = Tab.Classes;
         TabButton("DASHBOARD", Tab.Dashboard, cls != null);
@@ -888,7 +890,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         Line(info, $"Status <b>{st.Status(data.activities.Count)}</b>   ·   joined the class {M.ShortDate(st.joinedAt)}   ·   last active " +
                    (st.lastActive.HasValue ? st.lastActive.Value.ToLocalTime().ToString("MMM d, yyyy HH:mm") : "-") +
                    (detailAchievements != null ? $"   ·   achievements <b>{detailAchievements.Count}</b>" : "   ·   achievements …"), 20f, UIKit.TextSecondary);
-        Line(info, "Teachers see display names and game results only - never email addresses.", 17f, Muted);
+        Line(info, "Teachers see display names and game results only - never email addresses.", Small, Muted);
 
         var tiles = RowH(content, 110);
         UICharts.StatTile(tiles, $"{st.levelsCompleted} / {data.activities.Count}", "Levels completed");
@@ -981,7 +983,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         var c3 = UICharts.Card(r2, "Results by student", "Average best score, lowest first");
         if (students.Count == 0) UICharts.Empty(c3, "No student has results yet.");
         else UICharts.HorizontalBars(c3, students.Take(14).Select(s => new UICharts.Item(s.name, s.averageBest, UICharts.Percent(s.averageBest), UICharts.ScoreColor(s.averageBest))).ToList(), 260f);
-        if (students.Count > 14) Line(c3, $"+ {students.Count - 14} more in REPORTS.", 17f, Muted);
+        if (students.Count > 14) Line(c3, $"+ {students.Count - 14} more in REPORTS.", Small, Muted);
         var c4 = UICharts.Card(r2, "Progress over time", "Average score of the attempts finished each day");
         if (points.Count == 0) UICharts.Empty(c4, "No results yet.");
         else UICharts.LineChart(c4, points.Select(p => new UICharts.Item(p.label, p.average, UICharts.Percent(p.average))).ToList(), 250f);
@@ -1035,7 +1037,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         int rows = reportAnswers ? data.answers.Count(x => runIds.Contains(x.result_id)) : attempts.Count;
         var f4 = RowH(card, 62);
         Btn(f4, "EXPORT CSV", () => Export(filter), UIKit.HudVariant.Primary, 300, 58, 22);
-        if (lastExportFolder != null) Btn(f4, "OPEN FOLDER", OpenExportFolder, UIKit.HudVariant.Secondary, 280, 58, 22);
+        if (lastExportFolder != null && !Application.isMobilePlatform) Btn(f4, "OPEN FOLDER", OpenExportFolder, UIKit.HudVariant.Secondary, 280, 58, 22);
         Line(f4, $"<b>{rows}</b> row{(rows == 1 ? "" : "s")} match", 20f, UIKit.TextSecondary);
 
         var preview = UICharts.Card(content, "Preview", "The first rows of the report");
@@ -1061,7 +1063,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
                          x.question_id, qs.TryGetValue(x.question_id, out var q) ? Esc(q.topic) : "", x.correct ? $"<color={UIKit.HexSafe}>right</color>" : $"<color={UIKit.HexDanger}>wrong</color>",
                          x.recovered ? "yes" : "no");
         }
-        if (rows > 15) Line(preview, $"+ {rows - 15} more rows in the CSV.", 17f, Muted);
+        if (rows > 15) Line(preview, $"+ {rows - 15} more rows in the CSV.", Small, Muted);
     }
 
     static int Step(int index, int step, int count)
@@ -1090,6 +1092,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
 
     static string ReportFolder()
     {
+        if (Application.isMobilePlatform) return Path.Combine(Application.persistentDataPath, "Scam Sense Reports");   // the only folder an Android app can always write to
         string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         return Path.Combine(string.IsNullOrEmpty(docs) ? Application.persistentDataPath : docs, "Scam Sense Reports");
     }
@@ -1115,7 +1118,7 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         if (archivedCount > 0)
         {
             var toggle = RowH(list, 50);
-            Line(toggle, showArchived ? "Showing archived classes too." : $"{archivedCount} archived class{(archivedCount == 1 ? " is" : "es are")} hidden.", 17f, Muted);
+            Line(toggle, showArchived ? "Showing archived classes too." : $"{archivedCount} archived class{(archivedCount == 1 ? " is" : "es are")} hidden.", Small, Muted);
             Btn(toggle, showArchived ? "HIDE ARCHIVED" : $"SHOW ARCHIVED ({archivedCount})", () => { showArchived = !showArchived; confirmDeleteClass = null; Render(); },
                 UIKit.HudVariant.Secondary, 330, 48, 18).name = "ToggleArchived";
         }
@@ -1145,8 +1148,8 @@ public partial class ClassroomUI : MonoBehaviour   // QUESTIONS tab: ClassroomUI
         if (pending != null)
             Line(list, $"<color={UIKit.HexWarning}>Delete <b>{Esc(pending.name)}</b>? Its class code stops working and any students in it are removed from it. " +
                        "This can't be undone. Press CONFIRM DELETE, or anything else to cancel.</color>", Small, UIKit.TextPrimary).name = "DeleteWarning";
-        Line(list, "DELETE removes a class that has no results yet (a test class, a typo). A class with results can't be deleted, because student records are kept. " +
-                   "ARCHIVE it instead: the code stops working, its records stay, it's hidden from this list, and RESTORE reopens it.", 17f, Muted);
+        Line(list, "DELETE: only for a class with no results yet (a test class, a typo).\n" +
+                   "ARCHIVE: the code stops working and the class is hidden, but student records stay. RESTORE reopens it.", Small, Muted);
     }
 
     async void DeleteClass(string id)

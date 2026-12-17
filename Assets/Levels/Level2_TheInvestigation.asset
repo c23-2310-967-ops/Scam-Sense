@@ -29,21 +29,24 @@ MonoBehaviour:
   - Answer all 4 questions.
   - Score 345+ to unlock the next room.
   messages:
-  - id: B01
-    channel: 5
-    sender: Case Review
-    senderDetail: 
+  - id: GC1
+    channel: 0
+    sender: +63 966 214 7730
+    senderDetail: not in your contacts
     subject: 
-    body: Mika gets a call from someone who says he is from the school registrar.
-      He sounds friendly and says Mika's enrollment will be cancelled unless she
-      tells him her student portal password. <b>What kind of attack is this?</b>
-    link: 
+    body: 'GCash: Your account is TEMPORARILY RESTRICTED due to incomplete verification.
+      Verify within 24 hours to avoid permanent deactivation:'
+    link: gcash-verify-account.example/kyc
     correctVerdict: 0
-    scenarioContext: 
-    explanation: Social engineering uses human interaction to influence someone into
-      breaking a security rule and giving away confidential information. NIST notes
-      that phone calls are the most basic form. No real registrar asks for your password.
-    trigger: 0
+    scenarioContext: You use GCash every week. You finished its ID verification in
+      the app last year.
+    explanation: GCash does not send links by text to "verify" an account. A random
+      mobile number, a 24-hour threat and a look-alike link are the signs. The handbook
+      advises not clicking links in a suspicious message, because the link may lead
+      to a fake site that asks for your credentials, and checking the sender through
+      another channel. Open the GCash app yourself, and never type your MPIN or OTP
+      on a web page.
+    trigger: 3
     readingSeconds: 0
     stationId: 
     requestedAction: 
@@ -51,47 +54,60 @@ MonoBehaviour:
     clues: []
     inspectables:
     - id: c1
-      field: 3
-      match: enrollment will be cancelled
-      label: Threat
-      finding: A threat to make Mika act without thinking.
-      linkAddress: 
+      field: 4
+      match: 
+      label: Link
+      finding: gcash-verify-account.example is not GCash. Real checks happen inside
+        the app.
+      linkAddress: gcash-verify-account.example/kyc
       clueId: c1
       part: 
     - id: c2
       field: 3
-      match: tells him her student portal password
-      label: Request
-      finding: A real registrar never needs your password.
+      match: within 24 hours
+      label: Deadline
+      finding: A short deadline pushes you to act before you check.
       linkAddress: 
       clueId: c2
       part: 
+    - id: c3
+      field: 3
+      match: permanent deactivation
+      label: Threat
+      finding: Fear of losing your account is the hook.
+      linkAddress: 
+      clueId: c3
+      part: 
     evidence:
     - id: c1
-      title: Threat
-      whyItMatters: A threat to make Mika act without thinking.
+      title: Link
+      whyItMatters: gcash-verify-account.example is not GCash. Real checks happen
+        inside the app.
       supportsVerdict: 1
     - id: c2
-      title: Request
-      whyItMatters: A real registrar never needs your password.
+      title: Deadline
+      whyItMatters: A short deadline pushes you to act before you check.
+      supportsVerdict: 1
+    - id: c3
+      title: Threat
+      whyItMatters: Fear of losing your account is the hook.
       supportsVerdict: 1
     consequence:
-      kind: 4
+      kind: 0
       alertTitle: 
       alertBody: 
       overlookedClue: 
       followUp: 1
       recheckDetails: []
-    choices:
-    - A computer virus
-    - Social engineering
-    - Ransomware
-    - A normal school process
-    correctChoice: 1
-    feedback: Social engineering! The caller used pressure and a fake identity, not
-      computer code, to get the password.
-    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.1.1 Fraud and Theft (pp. 21-22)
-    hint: Is the caller using computer code, or using people?
+    choices: []
+    correctChoice: 0
+    feedback: Scam! A random number + a deadline + a link = a fake GCash text. Check
+      inside the app.
+    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 10 Teleworking, sub-control
+      10.13 (pp. 43-47); NIST SP 800-12 Rev. 1, Sec. 4.1.1 Fraud and Theft, Social
+      Engineering (pp. 21-22)
+    hint: Who sent it, how fast does it want you to act, and where does the link
+      go?
     activity:
       kind: 0
       title: 
@@ -158,22 +174,21 @@ MonoBehaviour:
       items: []
       minClues: 1
       outcomes: []
-  - id: B10
-    channel: 4
-    sender: Carlo Reyes
-    senderDetail: account created 2 days ago, same profile photo as your classmate
-      Carlo
+  - id: B01
+    channel: 5
+    sender: Case Review
+    senderDetail: 
     subject: 
-    body: 'Uy! Here are our photos from the field trip. Log in with your Facebook
-      to view:'
-    link: fb-photos-share.example/album
+    body: Mika gets a call from someone who says he is from the school registrar.
+      He sounds friendly and says Mika's enrollment will be cancelled unless she
+      tells him her student portal password. <b>What kind of attack is this?</b>
+    link: 
     correctVerdict: 0
     scenarioContext: 
-    explanation: NIST explains that criminals create fake, unverified social media
-      accounts to impersonate trusted people and send malicious links. A brand-new
-      account copying a friend's photo, plus a link asking you to log in again, are
-      strong signs of impersonation.
-    trigger: 3
+    explanation: Social engineering uses human interaction to influence someone into
+      breaking a security rule and giving away confidential information. NIST notes
+      that phone calls are the most basic form. No real registrar asks for your password.
+    trigger: 0
     readingSeconds: 0
     stationId: 
     requestedAction: 
@@ -181,56 +196,47 @@ MonoBehaviour:
     clues: []
     inspectables:
     - id: c1
-      field: 1
-      match: account created 2 days ago
-      label: Account age
-      finding: A brand-new account with your classmate's photo.
+      field: 3
+      match: enrollment will be cancelled
+      label: Threat
+      finding: A threat to make Mika act without thinking.
       linkAddress: 
       clueId: c1
       part: 
     - id: c2
       field: 3
-      match: Log in with your Facebook to view
+      match: tells him her student portal password
       label: Request
-      finding: Photos don't need your Facebook password.
+      finding: A real registrar never needs your password.
       linkAddress: 
       clueId: c2
       part: 
-    - id: c3
-      field: 4
-      match: 
-      label: Link
-      finding: This is not Facebook.
-      linkAddress: fb-photos-share.example/album
-      clueId: c3
-      part: 
     evidence:
     - id: c1
-      title: Account age
-      whyItMatters: A brand-new account with your classmate's photo.
+      title: Threat
+      whyItMatters: A threat to make Mika act without thinking.
       supportsVerdict: 1
     - id: c2
       title: Request
-      whyItMatters: Photos don't need your Facebook password.
-      supportsVerdict: 1
-    - id: c3
-      title: Link
-      whyItMatters: This is not Facebook.
+      whyItMatters: A real registrar never needs your password.
       supportsVerdict: 1
     consequence:
-      kind: 0
+      kind: 4
       alertTitle: 
       alertBody: 
       overlookedClue: 
       followUp: 1
       recheckDetails: []
-    choices: []
-    correctChoice: 0
-    feedback: Scam! A two-day-old copy of your friend's account is asking you to
-      log in. Message the real Carlo another way to check.
-    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.1.1 Fraud and Theft, Social Media
-      (pp. 21-22)
-    hint: How old is the account? What does the link ask you to do?
+    choices:
+    - A computer virus
+    - Social engineering
+    - Ransomware
+    - A normal school process
+    correctChoice: 1
+    feedback: Social engineering! The caller used pressure and a fake identity, not
+      computer code, to get the password.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.1.1 Fraud and Theft (pp. 21-22)
+    hint: Is the caller using computer code, or using people?
     activity:
       kind: 0
       title: 

@@ -122,7 +122,7 @@ public class CaseReviewAnimator : MonoBehaviour
     IEnumerator ReleaseClicks()
     {
         do yield return null;
-        while (Mouse.current != null && Mouse.current.leftButton.isPressed);
+        while (TouchMode.PointerHeld);
         screen.blocksRaycasts = true;
         release = null;
     }
@@ -150,7 +150,7 @@ public class CaseReviewAnimator : MonoBehaviour
     }
 
     static bool SkipPressed() =>
-        (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
+        TouchMode.PointerPressedThisFrame ||
         (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame);
 
     void Pose(float t)
@@ -194,7 +194,7 @@ public class CaseReviewAnimator : MonoBehaviour
     {
         Color ink = solved ? new Color32(0x15, 0x80, 0x3D, 255) : new Color32(0xB9, 0x1C, 0x1C, 255);
         stampEdge.color = stampText.color = ink;
-        stampText.text = solved ? "SOLVED" : "NOT QUITE";
+        stampText.text = solved ? "CORRECT" : "NOT QUITE";   // same words as the answer feedback popup
         HideStamp();
         stamp.gameObject.SetActive(true);
         stamp.SetAsLastSibling();

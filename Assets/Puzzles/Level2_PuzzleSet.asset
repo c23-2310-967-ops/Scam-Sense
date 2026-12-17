@@ -15,8 +15,8 @@ MonoBehaviour:
   levelId: level_2
   summary: Dana is out sick. Guess Dana's weak password from what's on the desk,
     then judge what arrives. Each piece of evidence backs up one message.
-  introTip: 'You''re covering for Dana, who is out sick. Dana and IT approved this test:
-    can you guess Dana''s password? People often use what they love. Look around
+  introTip: 'You''re covering for Dana, who is out sick. Dana and IT approved this
+    test: can you guess Dana''s password? People often use what they love. Look around
     the desk (E).'
   items: []
   elements:
@@ -148,11 +148,15 @@ MonoBehaviour:
       id: computer_unlocked
       title: 
       body: 
-    - type: 3
-      id: weak_password
-      title: Lesson
-      body: 'Dana''s password was a pet''s name and a year: easy to guess. Strong
-        passwords are long and not about you.'
+    - type: 2
+      id: dana_pw
+      title: Dana's password
+      body: 'Dana''s password was <b>Mochi2019</b>: the cat''s name on the desk photo
+        plus the year on the wall calendar.
+
+        You guessed it from the desk
+        in a few minutes. Dana''s computer also signs in to an <b>administrator</b>
+        account.'
     hints:
     - 
     - People often use a pet's name and a year.
@@ -178,14 +182,20 @@ MonoBehaviour:
     - type: 2
       id: ticket_log
       title: IT help-desk log
-      body: '<b>09:14</b>   You asked NovaCloud for a password reset ("Forgot password").
+      body: '<b>09:05</b>   Student Mika: a caller "from the Registrar" said her
+        enrollment would be cancelled unless she gave her portal password. She hung
+        up.
 
-        <b>09:20</b>  
-        Dana''s account: 3 failed sign-ins from an unknown device.
+        <b>09:20</b>   Dana''s account: 3 failed sign-ins from an unknown
+        device.
+
+        <b>09:31</b>   Staff got an email "Click here to view your
+        updated class schedule". The button showed portal.yourschool.edu.example,
+        but it really led to <b>schedule-yourschool.example</b>.
 
 
-        Trusted
-        domain for NovaCloud: <b>novacloud.example</b>'
+        The school
+        portal''s real address: <b>portal.yourschool.edu.example</b>'
     - type: 1
       id: ticket_log_read
       title: 
@@ -214,8 +224,12 @@ MonoBehaviour:
     - type: 2
       id: it_bulletin
       title: IT security bulletin
-      body: 'This office''s antivirus is <b>SecureShield</b>. Its alerts appear in
-        the corner of the taskbar.
+      body: 'From Monday, staff sign in with their password <b>and</b> a code from
+        the <b>NovaAuth app</b> on their own phone.
+
+        Daily work (email, browsing)
+        is done on a <b>normal staff account</b>. Admin accounts are only for installing
+        approved software.
 
         IT help desk: ext. 2000.'
     hints:
@@ -326,7 +340,83 @@ MonoBehaviour:
       id: filing_cabinet
     focusElements:
     - filing_cabinet
-  citations: []
+  citations:
+  - questionId: GC1
+    evidenceKey: todo
+    why: You finished your GCash ID verification in the app last year, so "incomplete
+      verification" is false.
+  - questionId: B03
+    evidenceKey: dana_pw
+    why: 'Mochi2019 was guessed from Dana''s desk in minutes: a strong password is
+      long, random and not about you.'
+  - questionId: B16
+    evidenceKey: it_bulletin
+    why: 'IT keeps admin accounts for installing software only: malware that gets
+      in on a normal account can do far less.'
+  - questionId: B14
+    evidenceKey: it_bulletin
+    why: The office moved to codes from an app on your own phone, which can't be
+      redirected like an SMS.
+  - questionId: B01
+    evidenceKey: ticket_log
+    why: 'Mika''s ticket: a "Registrar" caller used a threat to get a password. That
+      is social engineering, not a school process.'
+  - questionId: B04
+    evidenceKey: ticket_log
+    why: The ticket shows a schedule button whose text and real address were different.
+      Check where a link goes first.
+  caseReport:
+    incident: Account takeover attempt
+    format: Root cause and fix
+    brief: Someone tried to get into Dana's account this morning. Report how, and
+      what stops it.
+    steps:
+    - kind: 0
+      prompt: How was someone trying to get in? Pick every way that fits.
+      why: 'Three ways at once: a password you guessed from the desk, a fake schedule
+        email (help-desk log 09:31) and a fake Registrar caller (09:05).'
+      options:
+      - text: Guessing a password made from things on Dana's desk
+        correct: 1
+      - text: A fake "class schedule" email whose link went to another site
+        correct: 1
+      - text: A caller pretending to be school staff and asking for a password
+        correct: 1
+      - text: A virus on the office printer
+        correct: 0
+      evidenceKeys: []
+      order: []
+      labels: []
+      rows: []
+    - kind: 1
+      prompt: Which record shows someone actually tried to sign in to Dana's account?
+      why: 'The help-desk log, 09:20: <b>3 failed sign-ins from an unknown device</b>.
+        Someone was really trying.'
+      options: []
+      evidenceKeys:
+      - ticket_log
+      order: []
+      labels: []
+      rows: []
+    - kind: 0
+      prompt: Pick the three fixes that would have stopped it.
+      why: 'The IT bulletin: a password that isn''t about Dana, NovaAuth sign-in
+        codes, and a normal account for daily work (admin only for installs).'
+      options:
+      - text: A long, random password that isn't about Dana
+        correct: 1
+      - text: Sign-in codes from the NovaAuth app
+        correct: 1
+      - text: A normal staff account for daily work, not the administrator account
+        correct: 1
+      - text: Write the password on the calendar instead
+        correct: 0
+      - text: Email the password to IT so they can keep it safe
+        correct: 0
+      evidenceKeys: []
+      order: []
+      labels: []
+      rows: []
   hints:
     subtleSeconds: 35
     nudgeSeconds: 70

@@ -157,7 +157,18 @@ MonoBehaviour:
       caseSensitive: 0
       sequence: []
       instruction: 
-    rewards: []
+    rewards:
+    - type: 2
+      id: usb_files
+      title: Files on the seized USB
+      body: '<b>Grades_Final.docm</b>   a Word file with macros. Opening it shows
+        "Click Enable Content to view your grades."
+
+        <b>PhotoFix_FREE.exe</b>  
+        a free photo app from an unofficial site. It also copies the contact list.
+
+        <b>READ_ME.txt</b>  
+        "Your files will be locked until you pay."'
     hints:
     - 
     - Evidence is opened on a safe, separate machine.
@@ -225,8 +236,8 @@ MonoBehaviour:
     kind: 1
     displayName: records cabinet
     prompt: 
-    flavourText: 'Your own drawer: you keep your bank papers here to compare with
-      the messages you get.'
+    flavourText: 'Open cases. On top: the student council''s shared drive, where
+      files were deleted last night.'
     zone: 
     requires: []
     requiresHint: 
@@ -240,14 +251,19 @@ MonoBehaviour:
       instruction: 
     rewards:
     - type: 2
-      id: card_records
-      title: Your card records
-      body: "Your bank's real domain: <b>yourbank.example</b>.\nCard ending 4821:
-        statements usually arrive in the second week of the month.\nThis month's
-        spending: <b>\u20B13,215.40</b>."
+      id: council_case
+      title: Student council case
+      body: 'Files on the council''s shared drive were deleted at <b>2:14 AM</b>
+        yesterday.
+
+        Council members: Carlo, Bea, Ana. <b>Jenny left the council
+        three months ago.</b>
+
+        Drive access list: Carlo, Bea, Ana, <b>Jenny
+        (still active)</b>.'
     hints:
     - 
-    - Old records can prove what is real.
+    - Open cases are filed in the lab.
     - Open the records cabinet.
   secrets: []
   gates:
@@ -295,7 +311,7 @@ MonoBehaviour:
     arrivalNote: One more case is waiting.
   objectives:
   - id: records
-    text: Check your card records in the records cabinet.
+    text: Check the open case in the records cabinet.
     completeWhen:
     - type: 2
       id: archive_cabinet
@@ -333,7 +349,109 @@ MonoBehaviour:
     focusElements:
     - lab_phone
     - staff_directory
-  citations: []
+  citations:
+  - questionId: B18
+    evidenceKey: council_case
+    why: Jenny left three months ago, but the access list still shows her as active.
+  - questionId: C17
+    evidenceKey: staff_directory
+    why: 'The directory: password resets go to the school account only, and the dean''s
+      line is ext. 2104. Verify, however urgent the caller sounds.'
+  - questionId: B11
+    evidenceKey: usb_files
+    why: Nobody sent this grades file, and it asks you to enable macros before you
+      can see anything.
+  - questionId: B12
+    evidenceKey: usb_files
+    why: 'PhotoFix works as a photo app but secretly copies contacts: useful on the
+      outside, harmful inside.'
+  - questionId: B06
+    evidenceKey: usb_files
+    why: 'The note says the files stay locked until someone pays: nobody can use
+      them.'
+  caseReport:
+    incident: Bait and impersonation
+    format: Forensic findings
+    brief: File your findings on the seized USB drive and the "Dean" voicemail.
+    steps:
+    - kind: 2
+      prompt: Put the evidence-handling steps in order.
+      why: Log it first so nobody can question it, lock it away, and open it only
+        on a machine that can't spread anything.
+      options: []
+      evidenceKeys: []
+      order:
+      - Stamp and log it on the custody form
+      - Lock it in the evidence locker
+      - Open it only on the offline analysis laptop
+      labels: []
+      rows: []
+    - kind: 0
+      prompt: Why the offline analysis laptop?
+      why: Anything harmful on the drive stays on a machine that isn't connected
+        to the network or your files.
+      options:
+      - text: So anything harmful on the drive can't reach the network or your files
+        correct: 1
+      - text: Because it is faster than the lab computers
+        correct: 0
+      evidenceKeys: []
+      order: []
+      labels: []
+      rows: []
+    - kind: 3
+      prompt: What is each file on the drive?
+      why: 'The files on the seized USB: macros that need "Enable Content", a free
+        app that copies contacts, and a demand to pay.'
+      options: []
+      evidenceKeys: []
+      order: []
+      labels:
+      - MACRO
+      - TROJAN
+      - RANSOM
+      rows:
+      - text: Grades_Final.docm
+        answer: 0
+        questionId: 
+        why: a document with macros. "Click Enable Content" runs them, so don't.
+      - text: PhotoFix_FREE.exe
+        answer: 1
+        questionId: 
+        why: it looks like a free app but copies the contact list.
+      - text: READ_ME.txt
+        answer: 2
+        questionId: 
+        why: a ransom note that demands payment to unlock your files.
+    - kind: 0
+      prompt: What was the "Dean" on the voicemail really after?
+      why: 'A reset sent to a personal email. The staff directory: resets go to the
+        school account only, and Dean Reyes is on ext. 2104.'
+      options:
+      - text: A password reset sent to a personal email. Resets go only to the school
+          account; call ext. 2104 to check
+        correct: 1
+      - text: 'Nothing: the Dean was in a hurry and the help desk should just send
+          it'
+        correct: 0
+      evidenceKeys: []
+      order: []
+      labels: []
+      rows: []
+    - kind: 0
+      prompt: Are the USB drive and the fake Dean linked?
+      why: 'Both target school accounts and both lean on trust in authority: a "professor''s"
+        file and the Dean''s name.'
+      options:
+      - text: 'Probably the same group: both target school accounts using trust in
+          authority'
+        correct: 1
+      - text: No connection
+        correct: 0
+      evidenceKeys: []
+      order: []
+      labels: []
+      rows: []
   hints:
     subtleSeconds: 40
     nudgeSeconds: 80

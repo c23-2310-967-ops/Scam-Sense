@@ -127,7 +127,7 @@ public class ActivityView : MonoBehaviour
                 built.Add(slot.gameObject);
             }
         board.gameObject.SetActive(slotViews.Count > 0 && MessageInvestigation.Investigates(m));
-        finding.text = $"<color={HexMuted}>Click the <color=#7DD3FC><u>underlined details</u></color> above. Key clues are pinned here with a <color={HexClue}>★</color>.</color>";
+        finding.text = $"<color={HexMuted}>{TouchMode.Pick("Click", "Tap")} the <color=#7DD3FC><u>underlined details</u></color> above. Key clues are pinned here with a <color={HexClue}>★</color>.</color>";
         RefreshBoard();
         root.gameObject.SetActive(true);
         ApplyScale(1f);
@@ -217,7 +217,7 @@ public class ActivityView : MonoBehaviour
     {
         if (!IsShowing || !board.gameObject.activeSelf || slotViews.Count == 0) return false;
         RefreshBoard();
-        finding.text = $"<color={HexMuted}>Case closed. Missed clues are marked in red - you can still click any detail to review it.</color>";
+        finding.text = $"<color={HexMuted}>Case closed. Missed clues are marked in red - you can still {TouchMode.Pick("click", "tap")} any detail to review it.</color>";
         return true;
     }
     static readonly Color MissedBg = new Color32(0x3B, 0x13, 0x18, 255);

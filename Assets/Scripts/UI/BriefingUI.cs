@@ -19,9 +19,17 @@ public class BriefingUI : MonoBehaviour
     private TMP_Text title, subtitle, body, notes, objectives, rules, goal, controls;
 
     /// <summary>The controls lines; rooms with an investigation also list the Notebook and hint keys.</summary>
-    static string ControlsText(bool investigation) =>
-        $"{UIKit.Key("W A S D")} Move     {UIKit.Key("E")} Use / open     " +
-        (investigation ? $"{UIKit.Key("N")} Notebook     " : "") + $"{UIKit.Key("H")} Hint     {UIKit.Key("Esc")} Pause";
+    static string ControlsText(bool investigation)
+    {
+        // Even gaps between the controls (plain spaces vary with the font), and "WASD" as one tight key.
+        const string gap = "<space=1.6em>";
+        string move = TouchMode.On ? UIKit.Key("W A S D") : UIKit.Key("WASD");
+        return $"{move} Move{gap}{UIKit.Key("E")} Use / open{gap}" +
+               (investigation ? $"{UIKit.Key("N")} Notebook{gap}" : "") + $"{UIKit.Key("H")} Hint{gap}{UIKit.Key("Esc")} Pause";
+    }
+
+    /// <summary>A numbered mission step whose text starts at the same place for every number.</summary>
+    static string MissionStep(int n, string text) => $"<color={UIKit.HexAccent}><b>{n}</b></color><pos=1.5em>{text}";
     private GameObject notesBlock;
     private Button beginButton;
     private Action onBegin;
@@ -69,15 +77,15 @@ public class BriefingUI : MonoBehaviour
             {
                 // The score target already has its own GOAL line below; don't say it twice.
                 if (level.objectives[i].StartsWith("Score ")) continue;
-                ob.AppendLine(UIKit.Step(++step, level.objectives[i]));
+                ob.AppendLine(MissionStep(++step, level.objectives[i]));
             }
-        if (investigation) ob.AppendLine(UIKit.Step(++step, "Search the furniture for clues."));
+        if (investigation) ob.AppendLine(MissionStep(++step, "Search the furniture for clues."));
         objectives.text = ob.ToString().TrimEnd();
         if (controls != null) controls.text = ControlsText(investigation);
 
         // One goal line the player must not miss, then the scoring rules in small print.
         bool last = string.IsNullOrEmpty(level.nextLevelId);
-        goal.text = $"<b>GOAL</b>   Score <color={UIKit.HexAccent}><b>{level.minScoreToUnlockNext}</b></color> of {maxScore} points to " +
+        goal.text = $"<b>GOAL</b><space=1em>Score <b>{level.minScoreToUnlockNext}</b> of {maxScore} points to " +
                     (last ? "finish the investigation." : "unlock the next room.");
         // The scoring small print is left out: players skim, and the goal line is the part that matters.
         rules.text = "";
@@ -134,7 +142,7 @@ public class BriefingUI : MonoBehaviour
 
         // Clear hierarchy, top to bottom: title -> short story -> what to remember -> mission steps -> controls -> goal -> START.
         var panel = UIKit.Rect("Panel", root);
-        UIKit.Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1180, 0));
+        UIKit.Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1080, 0));
         UIKit.PanelImage(panel);
         var v = UIKit.Vertical(panel, 40, 16);
         v.padding.left = 60;
@@ -187,7 +195,7 @@ public class BriefingUI : MonoBehaviour
         UIKit.Size(row, -1, 80);
         beginButton = UIKit.HudButton(row, "BEGIN INVESTIGATION", Begin, UIKit.HudVariant.Primary, 30);
         UIKit.Size(beginButton, 480, 80);
-        var enter = UIKit.Text(row, "EnterHint", $"or press {UIKit.Key("Enter")}", UIKit.SizeSmall, UIKit.TextSecondary, TextAlignmentOptions.MidlineLeft);
+        var enter = UIKit.Text(row, "EnterHint", TouchMode.Pick($"or press {UIKit.Key("Enter")}", ""), UIKit.SizeSmall, UIKit.TextSecondary, TextAlignmentOptions.MidlineLeft);
         UIKit.Size(enter, 260, 80);
     }
 }

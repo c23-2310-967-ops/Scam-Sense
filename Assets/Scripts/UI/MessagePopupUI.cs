@@ -84,7 +84,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         skipGateButton.gameObject.SetActive(gateLocked);
         if (!msg.HasActivity) return;
         hintText.text = gateLocked
-            ? $"<color={UIKit.HexWarning}><b>ANSWERS LOCKED</b></color>  Click the underlined details: find {need} more key clue{(need == 1 ? "" : "s")}."
+            ? $"<color={UIKit.HexWarning}><b>ANSWERS LOCKED</b></color>  {TouchMode.Pick("Click", "Tap")} the underlined details: find {need} more key clue{(need == 1 ? "" : "s")}."
             : activityView.KeyFound >= activityView.KeyTotal && activityView.KeyTotal > 0
                 ? $"<color={UIKit.HexSafe}><b>ALL CLUES FOUND</b></color>  Now choose your answer."
                 : $"<color={UIKit.HexSafe}><b>ANSWERS UNLOCKED</b></color>  Choose an answer, or keep looking for clues.";
@@ -112,6 +112,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
     {
         if (decisionCard == null || !decisionCard.gameObject.activeInHierarchy) return;
         float max = content != null && content.rect.height > 100f ? content.rect.height : 1000f;
+        if (TouchMode.On && usingPocket) max -= 72f;   // leaves the MENU button above it free
         for (int i = 0; i < ExplanationSizes.Length; i++)
         {
             explanationText.fontSize = ExplanationSizes[i];
@@ -513,7 +514,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         pocket.ExtraRightUnits = decisionCard.sizeDelta.x > CardWidth ? decisionCard.sizeDelta.x - CardWidth + 100f : 0f;   // case questions have a wider card
 
         dimmer.enabled = false;
-        row.childAlignment = TextAnchor.MiddleRight;
+        row.childAlignment = TouchMode.On ? TextAnchor.LowerRight : TextAnchor.MiddleRight;
         decisionCard.gameObject.SetActive(false);
         root.gameObject.SetActive(true);
 
@@ -567,7 +568,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
 
         // Success / incorrect styling: icon, card border and strip, and the answer box all take the result's tone.
         var tone = r.isCorrect ? UIKit.PopupTone.Success : UIKit.PopupTone.Error;
-        verdictTitle.text = r.isCorrect ? $"<color={UIKit.HexSafe}>CORRECT!</color>" : $"<color={UIKit.HexDanger}>NOT QUITE</color>";
+        verdictTitle.text = r.isCorrect ? $"<color={UIKit.HexSafe}>✓  CORRECT</color>" : $"<color={UIKit.HexDanger}>×  NOT QUITE</color>";
         verdictIcon.SetTone(tone);
         UIKit.TintPanel(decisionCard, tone);
         UIKit.TintCallout(answerCallout, tone);
@@ -605,7 +606,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         outcomeText.text = outcome.TrimEnd();
         UIKit.TintCallout(outcomeCallout, r.isCorrect ? UIKit.PopupTone.Success : UIKit.PopupTone.Error);
         if (skipGateButton != null) skipGateButton.gameObject.SetActive(false);
-        scoreLine.text = $"Score <b>{score}</b> / {maxScore}   ·   {(r.IsChoice ? "Questions answered" : "Messages reviewed")} <b>{reviewed}/{total}</b>";
+        scoreLine.text = $"Score <b>{score}</b> / {maxScore}   ·   Answered <b>{reviewed}/{total}</b>";
         UIKit.SetLabel(continueButton, reviewed >= total ? "SEE RESULTS" : "CONTINUE");
         UIKit.SetInteractable(continueButton, true);
         RelayoutQuestion();   // fits the card on screen (long answers / explanations)
@@ -786,7 +787,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         vv.padding.left = vv.padding.right = 20;
         qwVerdict = UIKit.Text(vb, "VerdictText", "", 24, UIKit.TextPrimary);
         qwVerdict.lineSpacing = 4f;
-        UIKit.Header(qwReport, "Clues to notice");
+        UIKit.Header(qwReport, "What to look for");
         qwClues = UIKit.Text(qwReport, "Clues", "", 22, UIKit.TextPrimary);
         qwClues.lineSpacing = 6f;
         UIKit.Header(qwReport, "What you learned");
@@ -863,11 +864,11 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
 
         string correct = m.HasChoices ? m.ChoiceText(m.correctChoice) : UIKit.VerdictWord(m.correctVerdict);
         string yours = r.IsChoice ? m.ChoiceText(r.chosenChoice) : UIKit.VerdictWord(r.chosen);
-        qwVerdict.text = $"<color={UIKit.ToneHex(tone)}><b>{(r.isCorrect ? "✓  SOLVED" : "×  NOT QUITE")}</b></color>\n" +
+        qwVerdict.text = $"<color={UIKit.ToneHex(tone)}><b>{(r.isCorrect ? "✓  CORRECT" : "×  NOT QUITE")}</b></color>\n" +
                          $"Correct answer: <b>{correct}</b>" + (r.isCorrect ? "" : $"\n<color={UIKit.HexSecondary}>You answered: {yours}</color>");
         UIKit.TintCallout(qwVerdictBox, tone);
 
-        // Clues to notice: the key clues, marked found / missed when the case was investigated.
+        // What to look for: the key clues, marked found / missed when the case was investigated.
         var sb = new System.Text.StringBuilder();
         var eval = MessageInvestigation.Active != null && MessageInvestigation.Active.Session != null && MessageInvestigation.Active.Session.Message == m
             ? MessageInvestigation.Active.Session.Evaluation : null;
@@ -923,24 +924,25 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         smsSender = UIKit.Text(screen, "Sender", "", 28, ink, TextAlignmentOptions.Top, bold: true);
         UIKit.Place(smsSender.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -134), new Vector2(440, 36));
         smsDetail = UIKit.Text(screen, "Detail", "", 21, grey, TextAlignmentOptions.Top);
-        UIKit.Place(smsDetail.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -172), new Vector2(440, 28));
-        // A long sender detail ("In the same thread as your real ExampleBank messages") used to wrap onto a second
-        // line and run over the "Text Message · Today" stamp: keep it on its one line, shrinking a little if needed.
-        smsDetail.textWrappingMode = TextWrappingModes.NoWrap;
+        UIKit.Place(smsDetail.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -172), new Vector2(440, 52));
+        // The sender detail is often the clue itself ("In the same thread as your real ExampleBank messages"), so it
+        // gets two lines and never drops below 17 px; the divider and chat sit below that second line.
+        smsDetail.textWrappingMode = TextWrappingModes.Normal;
         smsDetail.enableAutoSizing = true;
-        smsDetail.fontSizeMin = 14f;
+        smsDetail.fontSizeMin = 17f;
         smsDetail.fontSizeMax = 21f;
-        smsDetail.overflowMode = TextOverflowModes.Ellipsis;
+        smsDetail.lineSpacing = -6f;
+        smsDetail.overflowMode = TextOverflowModes.Ellipsis;   // last resort only, past two lines at 17 px
 
         var line = UIKit.Rect("Divider", screen);
-        UIKit.Place(line, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -210), new Vector2(436, 2));
+        UIKit.Place(line, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -232), new Vector2(436, 2));
         UIKit.AddImage(line, new Color32(0xCB, 0xD5, 0xE1, 255));
 
         var chat = UIKit.Rect("Chat", screen);
         chat.anchorMin = new Vector2(0, 0);
         chat.anchorMax = new Vector2(1, 1);
         chat.offsetMin = new Vector2(22, 96);
-        chat.offsetMax = new Vector2(-22, -222);
+        chat.offsetMax = new Vector2(-22, -244);
         var cv = chat.gameObject.AddComponent<VerticalLayoutGroup>();
         cv.spacing = 12;
         cv.childAlignment = TextAnchor.UpperLeft;
@@ -960,6 +962,11 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         smsBody = UIKit.Text(bubble, "Body", "", 31, ink, bold: true);
         smsBody.lineSpacing = 6f;
         smsLink = UIKit.Text(bubble, "Link", "", 27, new Color32(0x1D, 0x4E, 0xD8, 255), bold: true);
+        // Same safety note as the email view (#64748B on the light screen is about 4.6:1).
+        var smsFooter = UIKit.Text(chat, "Footer", "Simulated message · links are disabled in this training.", 18,
+                                   new Color32(0x64, 0x74, 0x8B, 255), TextAlignmentOptions.Center);
+        smsFooter.fontStyle = FontStyles.Italic;
+        UIKit.Size(smsFooter, 424);
 
         var input = UIKit.Rect("InputBar", screen);
         UIKit.Place(input, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 28), new Vector2(430, 52));

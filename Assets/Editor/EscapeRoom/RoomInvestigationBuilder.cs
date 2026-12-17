@@ -148,6 +148,14 @@ public static class RoomInvestigationBuilder
         foreach (var go in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                      .Where(t => t.parent == null && t.name == RootName).Select(t => t.gameObject).ToList())
             UnityEngine.Object.DestroyImmediate(go);
+        foreach (var s in UnityEngine.Object.FindObjectsByType<InvestigationStation>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            var n = s.GetComponent<PuzzleNode>();
+            var term = s.GetComponent<ComputerTerminal>();
+            UnityEngine.Object.DestroyImmediate(s);
+            if (n != null) UnityEngine.Object.DestroyImmediate(n);
+            if (term != null) { var so = new SerializedObject(term); so.FindProperty("servesMessages").boolValue = true; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
         foreach (var l in UnityEngine.Object.FindObjectsByType<ComputerLock>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             var n = l.GetComponent<PuzzleNode>();
@@ -171,6 +179,8 @@ public static class RoomInvestigationBuilder
         var photo = c.Wrap("bedroom_photo", "VisualUpgrade/Decor/Art_Bedroom", reach: 3.3f);
         c.TiltOffWall(photo, Vector3.right, 16f);
         c.LockComputer("home_computer", "Furnitures/Workstation_Downstairs");
+        // The upstairs computer is the investigation station: your bank app (digital evidence), and where the case report is filed.
+        c.Station("study_computer", "ComputerRoom/Workstation");
         // (The keepsake chest was removed in the 2026-12-01 redesign: Room 1 has no key-and-box step.)
     }
 
@@ -658,6 +668,22 @@ public static class RoomInvestigationBuilder
             var node = term.gameObject.AddComponent<PuzzleNode>();
             node.nodeId = id;
             term.gameObject.AddComponent<ComputerLock>();
+            nodes++; wrapped++;
+        }
+
+        /// <summary>Makes an existing computer the room's investigation station: evidence and the case report on top of its
+        /// usual emails and web pages (2026-12-17: the computer keeps its messages; see InvestigationStation.StationHandlesUse).</summary>
+        public void Station(string id, string path)
+        {
+            var t = Find(path, null);
+            var term = t != null ? t.GetComponent<ComputerTerminal>() : null;
+            if (term == null) { Problem($"{id}: no ComputerTerminal at '{path}'"); return; }
+            var node = term.gameObject.AddComponent<PuzzleNode>();
+            node.nodeId = id;
+            term.gameObject.AddComponent<InvestigationStation>();
+            var so = new SerializedObject(term);
+            so.FindProperty("servesMessages").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
             nodes++; wrapped++;
         }
 

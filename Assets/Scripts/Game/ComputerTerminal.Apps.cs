@@ -79,8 +79,8 @@ public partial class ComputerTerminal : IChoicePresenter, IPresenterTiming, IInv
             UIKit.SetInteractable(kv.Value.task, !Busy);
             UIKit.SetLabel(kv.Value.task, isNew ? $"{AppName(kv.Key)} <color={UIKit.HexWarning}>(1)</color>" : AppName(kv.Key));
         }
-        homeStatus.text = waiting != ComputerApp.None ? $"New {ComputerApps.Item(waiting)} to check. Click <b>{AppName(waiting)}</b>."
-                        : pending != null ? "Something new is waiting for you. Press <b>Esc</b> to leave the computer."
+        homeStatus.text = waiting != ComputerApp.None ? $"New {ComputerApps.Item(waiting)} to check. {TouchMode.Pick("Click", "Tap")} <b>{AppName(waiting)}</b>."
+                        : pending != null ? "Something new is waiting for you. " + TouchMode.Pick("Press <b>Esc</b>", "Tap <b>Exit computer</b>") + " to leave the computer."
                         : "Nothing new right now.";
     }
 

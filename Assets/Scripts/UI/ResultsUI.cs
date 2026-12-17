@@ -58,6 +58,7 @@ public class ResultsUI : MonoBehaviour
             $"<color={UIKit.HexSecondary}>      ·      </color>Grade <color={UIKit.HexAccent}><b>{r.caseGrade}</b></color>\n" +
             $"<size=80%><color={UIKit.HexSecondary}>Wrong {r.incorrect}   ·   Corrected {r.recovered}/{r.incorrect}   ·   Evidence {r.evidenceFound}   ·   " +
             (r.citePossible > 0 ? $"Cited {r.cited}/{r.citePossible}   ·   " : "") +
+            (r.caseReport.Played ? $"Report {r.caseReport.right}/{r.caseReport.total}{(r.caseReport.Solved ? " SOLVED" : "")}   ·   " : "") +
             // Stars and the pass mark are left out here: the stars are drawn above and the unlock box states the pass result.
             $"Hints {r.hintsUsed}   ·   Avg time {UIKit.FormatSeconds(r.averageAnswerTime)}   ·   Best {r.bestScore}</color></size>";
         performanceText.text = r.performanceMessage;
@@ -187,11 +188,18 @@ public class ResultsUI : MonoBehaviour
         if (c == null) return;
         careerOutcome.text = $"<color={(c.solved ? UIKit.HexSafe : UIKit.HexWarning)}>{c.outcome}</color>   <color={UIKit.HexSecondary}>·   CASE {c.caseNumber:00}  {c.caseName.ToUpperInvariant()}</color>";
         var sb = new StringBuilder();
-        foreach (var l in c.lines) sb.Append($"{l.label}  <color={UIKit.HexAccent}>+{l.xp}</color>     ");
+        // Two columns, one XP line per cell, so every line stays readable instead of running off the card.
+        for (int i = 0; i < c.lines.Count; i++)
+        {
+            var l = c.lines[i];
+            if (i % 2 == 1) sb.Append("<pos=50%>");
+            sb.Append($"{l.label}  <color={UIKit.HexAccent}>+{l.xp}</color>");
+            if (i % 2 == 1 || i == c.lines.Count - 1) sb.Append('\n');
+        }
         if (c.awardedXp < c.runXp)
             sb.Append(c.awardedXp == 0
-                ? $"\n<color={UIKit.HexSecondary}>This run: {c.runXp} XP. Your best for this case is {c.previousBestXp} XP - beat it to earn more.</color>"
-                : $"\n<color={UIKit.HexSecondary}>This run: {c.runXp} XP - {c.awardedXp} more than your previous best ({c.previousBestXp} XP).</color>");
+                ? $"<color={UIKit.HexSecondary}>This run: {c.runXp} XP. Beat your best ({c.previousBestXp} XP) to earn more.</color>"
+                : $"<color={UIKit.HexSecondary}>This run: {c.runXp} XP, {c.awardedXp} more than your best ({c.previousBestXp} XP).</color>");
         careerLines.text = sb.ToString().TrimEnd();
         if (c.newAchievements.Count == 0) achievementsText.text = $"<color={UIKit.HexSecondary}>None this time.</color>";
         else
@@ -334,6 +342,7 @@ public class ResultsUI : MonoBehaviour
         var v = UIKit.Vertical(panel, 36, 12, TextAnchor.UpperCenter);
         v.padding.left = v.padding.right = 60;
         UIKit.FitHeight(panel);
+        FitToScreen.On(panel);
         UIKit.AccentStrip(panel, null, 8f);
 
         panelAnimator = panel.gameObject.AddComponent<PopupAnimator>();
@@ -400,16 +409,18 @@ public class ResultsUI : MonoBehaviour
         BuildPromotion();
     }
 
+    const float CareerHeight = 272f;   // room for up to 8 XP lines in two columns plus the best-run note
+
     void BuildCareer(RectTransform panel)
     {
         careerRow = UIKit.Rect("Career", panel);
         var h = UIKit.Horizontal(careerRow, 20, TextAnchor.UpperCenter);
         h.childForceExpandWidth = false;
         h.childForceExpandHeight = true;
-        UIKit.Size(careerRow, -1, 212);
+        UIKit.Size(careerRow, -1, CareerHeight);
 
         var card = UIKit.Rect("CareerCard", careerRow);
-        UIKit.Size(card, 920, 212);
+        UIKit.Size(card, 920, CareerHeight);
         UIKit.PanelImage(card, UIKit.PanelRaised);
         var badgeRt = UIKit.Rect("Badge", card);
         UIKit.Place(badgeRt, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(26, 0), new Vector2(140, 140));
@@ -439,19 +450,22 @@ public class ResultsUI : MonoBehaviour
         careerProgress = UIKit.Text(card, "Progress", "", 18, UIKit.TextPrimary, TextAlignmentOptions.TopLeft);
         UIKit.Place(careerProgress.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -126), new Vector2(710, 26));
         careerProgress.textWrappingMode = TextWrappingModes.NoWrap;
-        careerLines = UIKit.Text(card, "XpLines", "", 15, UIKit.TextSecondary, TextAlignmentOptions.TopLeft);
-        UIKit.Place(careerLines.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -150), new Vector2(712, 56));
-        careerLines.lineSpacing = -4f;
+        // XP breakdown: two columns (see PrepareCareer) at a readable size; shrinks only to 16 px when every line is earned.
+        careerLines = UIKit.Text(card, "XpLines", "", 18, UIKit.TextSecondary, TextAlignmentOptions.TopLeft);
+        UIKit.Place(careerLines.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(190, -154), new Vector2(712, CareerHeight - 162));
+        careerLines.enableAutoSizing = true;
+        careerLines.fontSizeMin = 16f;
+        careerLines.fontSizeMax = 18f;
 
         var ach = UIKit.Rect("Achievements", careerRow);
-        UIKit.Size(ach, 440, 212);
+        UIKit.Size(ach, 440, CareerHeight);
         UIKit.PanelImage(ach, UIKit.PanelRaised);
         var av = UIKit.Vertical(ach, 18, 6);
         av.childForceExpandHeight = false;
         UIKit.Header(ach, "New achievements");
         achievementsText = UIKit.Text(ach, "List", "", 19, UIKit.TextPrimary);
         achievementsText.overflowMode = TextOverflowModes.Ellipsis;
-        UIKit.Size(achievementsText, -1, 140);
+        UIKit.Size(achievementsText, -1, CareerHeight - 72);
     }
 
     void BuildPromotion()

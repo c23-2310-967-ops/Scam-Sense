@@ -111,8 +111,7 @@ public static class InteractionGate
 
     static void SetCursorFree(bool free)
     {
-        Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
-        Cursor.visible = free;
+        MouseLook.SetCursorLocked(!free);
     }
 
     static GameObject FindPlayer()

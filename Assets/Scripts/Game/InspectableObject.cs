@@ -160,7 +160,7 @@ public class InspectableObject : MonoBehaviour
 
         var overview = new StringBuilder();
         int total = level != null ? level.MessageCount : results.Count;
-        overview.AppendLine($"Messages reviewed: <b>{results.Count} / {total}</b>     Correct: <b>{correct}</b>\n");
+        overview.AppendLine($"Answered: <b>{results.Count} / {total}</b>     Correct: <b>{correct}</b>\n");
         for (int i = 0; i < results.Count; i++)
         {
             var r = results[i];

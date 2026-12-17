@@ -374,7 +374,7 @@ public class PuzzleDirector : MonoBehaviour
             sb.Append($"<b>{ev.title}</b> added to Evidence. ");
             if (evidenceTracker != null) evidenceTracker.Record(ev.title);
         }
-        if (r.newNotes.Count > 0) sb.Append($"Written in your Notebook {UIKit.Key("N")}.");
+        if (r.newNotes.Count > 0) sb.Append(TouchMode.Pick($"Written in your Notebook {UIKit.Key("N")}.", "Written in your Notebook."));
         if (r.openedGates.Count > 0)
         {
             foreach (var q in r.openedGates)

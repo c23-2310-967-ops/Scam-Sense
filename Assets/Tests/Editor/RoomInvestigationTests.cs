@@ -96,12 +96,20 @@ public class RoomInvestigationTests
         {
             var source = set.elements.FirstOrDefault(e => e.rewards.Exists(r => r != null && r.type == PuzzleRewardType.AddEvidence && r.Key == c.evidenceKey));
             Assert.IsNotNull(source, $"Level {level}: no furniture gives '{c.evidenceKey}'");
-            var gate = set.Gate(c.questionId);
-            Assert.IsNotNull(gate, $"Level {level}: {c.questionId} has no gate, so it can arrive before '{c.evidenceKey}' is found");
+            // 2026-12-16: a cited question sits in a slot pinned to it (question_scenes.json), so its gate is that slot's.
+            var gate = set.Gate(c.questionId) ?? PinnedGate(set, c.questionId);
+            Assert.IsNotNull(gate, $"Level {level}: {c.questionId} has no gate or pinned slot, so it can arrive before '{c.evidenceKey}' is found");
             Assert.IsTrue(gate.requires.Exists(r => r.type == PuzzleConditionType.ElementOpened && r.id == source.id)
                           || GateImpliesOpened(set, gate, source.id),
                 $"Level {level}: {c.questionId} should wait until '{source.id}' is opened (it holds '{c.evidenceKey}')");
         }
+    }
+
+    /// <summary>The gate of the slot pinned to <paramref name="questionId"/>, or null.</summary>
+    static QuestionGate PinnedGate(RoomPuzzleSet set, string questionId)
+    {
+        var pin = QuestionScenes.Pins(set.levelId).FirstOrDefault(p => System.Array.IndexOf(p.ids, questionId) >= 0);
+        return pin != null ? set.Gate(RoomPuzzleSet.Slot(pin.slot)) : null;
     }
 
     /// <summary>A gate on a flag or a later element counts when that step can only happen after the source is opened.</summary>
@@ -128,7 +136,8 @@ public class RoomInvestigationTests
     public void Citations_PointAtRealQuestionsAndEvidence(int level)
     {
         var set = Set(level);
-        var ids = new HashSet<string>(ResolvedLevel(set.levelId).messages.Select(m => m.id));
+        // Any question the level can draw (its validated pool), not only the canonical draw.
+        var ids = new HashSet<string>(LevelContentResolver.PoolQuestions(QuestionBankRepository.Current.data, set.levelId).Select(q => q.questionId));
         var keys = new HashSet<string>(set.elements.SelectMany(e => e.rewards)
             .Where(r => r != null && r.type == PuzzleRewardType.AddEvidence).Select(r => r.Key));
         foreach (var c in set.citations)
@@ -136,6 +145,7 @@ public class RoomInvestigationTests
             Assert.IsTrue(ids.Contains(c.questionId), $"Level {level}: citation for {c.questionId}, which is not a question of the room");
             Assert.IsTrue(keys.Contains(c.evidenceKey), $"Level {level}: citation {c.questionId} uses evidence '{c.evidenceKey}' that no furniture gives");
             Assert.IsFalse(string.IsNullOrWhiteSpace(c.why), $"Level {level}: citation {c.questionId} needs a short reason");
+            Assert.IsNotNull(PinnedGate(set, c.questionId) ?? set.Gate(c.questionId), $"Level {level}: cited {c.questionId} is in no pinned slot, so it may arrive away from its evidence");
         }
         Assert.AreEqual(set.citations.Count, set.citations.Select(c => c.questionId).Distinct().Count(), $"Level {level}: one citation per question");
     }

@@ -130,7 +130,7 @@ public class QuizManager : MonoBehaviour
         var ids = new System.Collections.Generic.HashSet<string>();
         if (level != null) foreach (var m in level.messages) if (m != null) ids.Add(m.id);
         // Rooms whose gates name slots: slot n = the n-th drawn question after the tutorial's guided one
-        // (LevelContentResolver.Draw puts them in slot order: Easy, then Medium, then Hard).
+        // (LevelContentResolver.Draw puts them in slot order: pinned slots hold the questions their evidence backs up).
         var slots = new System.Collections.Generic.List<string>();
         if (level != null)
             foreach (var m in level.messages)
@@ -146,7 +146,8 @@ public class QuizManager : MonoBehaviour
             foreach (var t in terminals) if (t.GetComponent<ComputerLock>() == null && t.Serves(m)) return false;
             return true;
         }
-        if (level != null) slots = RoomPuzzleSet.ArrangeForLocks(puzzles.AuthoredSet, slots, NeedsLock, lockIds);
+        if (level != null) slots = RoomPuzzleSet.ArrangeForLocks(puzzles.AuthoredSet, slots, NeedsLock, lockIds,
+                                                         (slot, id) => QuestionScenes.PinnedAt(level.levelId, slot, id));
         puzzles.BindSlots(slots);
         puzzles.SetActiveQuestions(ids);
     }

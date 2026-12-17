@@ -85,10 +85,11 @@ public class QuestionDrawTests
             var groups = drawn.Where(q => !string.IsNullOrEmpty(q.conceptGroup)).Select(q => q.conceptGroup).ToList();
             Assert.AreEqual(groups.Count, groups.Distinct().Count(), $"{levelId} draw {seed}: two questions on the same concept");
             Assert.IsTrue(drawn.All(q => V.MeetsRule(q, V.Rule(bank))), $"{levelId} draw {seed}: an unvalidated question");
-            // Slot order: guided first (Level 1), then Easy, Medium, Hard.
+            // Slot order: guided first (Level 1), then the pinned slots hold their questions and the rest go Easy, Medium, Hard.
             var rest = room.tutorial && !string.IsNullOrEmpty(room.firstQuestion) ? drawn.Skip(1).ToList() : drawn;
             if (rest.Count != drawn.Count) Assert.AreEqual(room.firstQuestion, drawn[0].questionId, "the guided question comes first");
-            var rank = rest.Select(q => System.Array.IndexOf(QuestionBankValidator.Difficulties, q.difficulty)).ToList();
+            var rank = rest.Where((q, i) => !QuestionScenes.PinnedAt(levelId, i + 1, q.questionId))
+                           .Select(q => System.Array.IndexOf(QuestionBankValidator.Difficulties, q.difficulty)).ToList();
             CollectionAssert.IsOrdered(rank, $"{levelId} draw {seed}: easier questions come first");
         }
     }
@@ -107,7 +108,13 @@ public class QuestionDrawTests
             sets.Add(string.Join(",", drawn.OrderBy(x => x)));
         }
         Assert.Greater(sets.Count, 1, $"{levelId}: every attempt got the same questions");
-        CollectionAssert.AreEquivalent(pool.Select(q => q.questionId), seen, $"{levelId}: some validated questions are never drawn");
+        // A level that allows only one phone question and pins its slots to others can leave a phone question out
+        // (Level 1: C04; Level 2: B10 and C07, because GC1 always takes its one phone slot). Every other validated question must come up.
+        var min = QuestionScenes.Minimum(levelId);
+        var never = pool.Where(q => !seen.Contains(q.questionId)).ToList();
+        foreach (var q in never)
+            Assert.IsTrue(min != null && min.maxPhone > 0 && QuestionScenes.AlwaysOnPhone(QuestionMapper.ToMessage(q, false)),
+                $"{levelId}: {q.questionId} is never drawn");
     }
 
     [TestCaseSource(nameof(LevelIds))]
@@ -121,6 +128,7 @@ public class QuestionDrawTests
         {
             var drawn = LevelContentResolver.PlayedQuestions(bank, levelId, new System.Random(seed)).Select(q => QuestionMapper.ToMessage(q, false)).ToList();
             Assert.GreaterOrEqual(drawn.Count(QuestionScenes.AlwaysOnPhone), min.phone, $"{levelId} draw {seed}: phone");
+            if (min.maxPhone > 0) Assert.LessOrEqual(drawn.Count(QuestionScenes.AlwaysOnPhone), min.maxPhone, $"{levelId} draw {seed}: too many phone questions");
             Assert.GreaterOrEqual(drawn.Count(m => ComputerApps.For(m) != ComputerApp.None), min.computer, $"{levelId} draw {seed}: computer");
         }
     }
@@ -157,6 +165,57 @@ public class QuestionDrawTests
     }
 
     // ---------- Slots ----------
+
+    [Test]
+    public void Levels1And2_HaveOnePhoneQuestion()
+    {
+        Assert.AreEqual(1, QuestionScenes.Minimum("level_1").maxPhone);
+        Assert.AreEqual(1, QuestionScenes.Minimum("level_2").maxPhone);
+    }
+
+    /// <summary>2026-12-16: a pinned slot holds one of the questions its room evidence backs up.</summary>
+    [TestCaseSource(nameof(LevelIds))]
+    public void PinnedSlots_HoldTheQuestionsTheirEvidenceBacksUp(string levelId)
+    {
+        var bank = Bank();
+        var room = bank.levels.Single(l => l.levelId == levelId);
+        var pins = QuestionScenes.Pins(levelId);
+        Assert.IsNotEmpty(pins, $"{levelId}: no pinned slot");
+        var hits = pins.ToDictionary(p => p.slot, p => 0);
+        const int runs = 300;
+        for (int seed = 0; seed < runs; seed++)
+        {
+            var drawn = LevelContentResolver.PlayedQuestions(bank, levelId, new System.Random(seed));
+            var slots = room.tutorial && !string.IsNullOrEmpty(room.firstQuestion) ? drawn.Skip(1).ToList() : drawn;
+            foreach (var p in pins)
+                if (p.slot <= slots.Count && System.Array.IndexOf(p.ids, slots[p.slot - 1].questionId) >= 0) hits[p.slot]++;
+        }
+        foreach (var p in pins)
+        {
+            Assert.IsTrue(p.ids.All(id => bank.questions.Any(q => q.questionId == id && q.levelId == levelId)), $"{levelId} slot {p.slot}: pins a question that is not in the level");
+            // Level 3 slot 2 shares the room's one Easy question with slot 1, so it holds its pins in about 45% of draws.
+            Assert.Greater(hits[p.slot], runs * 2 / 5, $"{levelId} slot {p.slot}: holds its pinned questions in only {hits[p.slot]} of {runs} draws");
+        }
+    }
+
+    [Test]
+    public void PinnedQuestions_StayInTheirSlots_WhenComputerQuestionsMove()
+    {
+        var set = ScriptableObject.CreateInstance<RoomPuzzleSet>();
+        try
+        {
+            var pc = new PuzzleElement { id = "pc" };
+            set.elements.Add(new PuzzleElement { id = "drawer" });
+            set.elements.Add(pc);
+            set.gates.Add(new QuestionGate { questionId = RoomPuzzleSet.Slot(1), requires = { new PuzzleCondition(PuzzleConditionType.ElementOpened, "drawer") } });
+            set.gates.Add(new QuestionGate { questionId = RoomPuzzleSet.Slot(2), requires = { new PuzzleCondition(PuzzleConditionType.ElementOpened, "pc") } });
+            bool Email(string id) => id.StartsWith("mail");
+            CollectionAssert.AreEqual(new[] { "sms", "mail" }, RoomPuzzleSet.ArrangeForLocks(set, new[] { "mail", "sms" }, Email, new[] { "pc" }), "not pinned: swaps");
+            CollectionAssert.AreEqual(new[] { "mail", "sms" }, RoomPuzzleSet.ArrangeForLocks(set, new[] { "mail", "sms" }, Email, new[] { "pc" }, (slot, id) => slot == 2 && id == "sms"),
+                "the question pinned to slot 2 stays there");
+        }
+        finally { Object.DestroyImmediate(set); }
+    }
 
     [Test]
     public void SlotIds_AreRecognised()

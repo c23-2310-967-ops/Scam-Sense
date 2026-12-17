@@ -369,11 +369,11 @@ public class AccountUI : MonoBehaviour
         var mode = svc.CurrentMode;
         accountInfo.text = $"<b>{svc.DisplayName}</b>   <color={StatusHex()}>{svc.StatusText}</color>";
         accountDetail.text =
-            mode == CloudAccountService.Mode.Guest
+            TouchMode.Words(mode == CloudAccountService.Mode.Guest
                 ? "You're playing as a guest. Progress is saved to the cloud, but the guest login is tied to this PC: if the game's saved data is cleared or you switch devices, it can be lost. Create an account to keep it - your progress stays exactly as it is."
             : mode == CloudAccountService.Mode.Player
                 ? "Your progress is saved to your account and syncs automatically after every level."
-                : "You're offline. Results are saved on this PC and upload automatically when you're back online.";
+                : "You're offline. Results are saved on this PC and upload automatically when you're back online.");
         bool guest = mode == CloudAccountService.Mode.Guest, player = mode == CloudAccountService.Mode.Player, offline = mode == CloudAccountService.Mode.Offline;
         accountCreateButton.SetActive(guest);
         accountSignInOtherButton.SetActive(guest || player);
@@ -424,6 +424,8 @@ public class AccountUI : MonoBehaviour
         // Keep the chip under the menu's panel layer (Settings, Career, Classroom...), or it covers their close buttons.
         var dim = accountChip.parent != null ? accountChip.parent.Find("PanelDim") : null;
         if (dim != null && accountChip.GetSiblingIndex() > dim.GetSiblingIndex()) accountChip.SetSiblingIndex(dim.GetSiblingIndex());
+        if (show && ProfilePictureView.EnsureOwn(accountChip, "ProfilePicture", new Vector2(0, 0.5f), new Vector2(18, 0), 38) != null)
+            chipText.margin = new Vector4(68, 0, 22, 0);   // room for the picture on the left
         if (show) chipText.text = $"{svc.DisplayName}  <color={UIKit.HexSecondary}>·</color>  <color={StatusHex()}>{svc.StatusText}</color>";
     }
 
@@ -436,7 +438,7 @@ public class AccountUI : MonoBehaviour
     static void SetMessage(TMP_Text t, string msg, bool error)
     {
         if (t == null) return;
-        t.text = msg ?? "";
+        t.text = TouchMode.Words(msg) ?? "";
         t.color = error ? UIKit.Danger : UIKit.TextSecondary;
         t.gameObject.SetActive(!string.IsNullOrEmpty(msg));
     }
@@ -479,7 +481,7 @@ public class AccountUI : MonoBehaviour
         Hud(authenticationPanel, "PlayOfflineButton", "PLAY OFFLINE", PlayOffline, UIKit.HudVariant.Secondary, 56, 22, owner);
         Hud(authenticationPanel, "BackButton", "BACK", Back, UIKit.HudVariant.Secondary, 56, 22, owner);
         var note = UIKit.Text(authenticationPanel, "GuestNote",
-            GuestNoteText,
+            TouchMode.Words(GuestNoteText),
             19, new Color(1, 1, 1, 0.55f));
         note.lineSpacing = 4f;
         authStatusText = UIKit.Text(authenticationPanel, "StatusText", "", 21, UIKit.Danger);
@@ -595,7 +597,8 @@ public class AccountUI : MonoBehaviour
         var rules = FindChild(createAccountPanel, "Rules");
         if (rules != null && rules.text != RulesText) { rules.text = RulesText; changed = true; }
         var note = FindChild(authenticationPanel, "GuestNote");
-        if (note != null && note.text != GuestNoteText) { note.text = GuestNoteText; changed = true; }
+        string guestNote = Application.isPlaying ? TouchMode.Words(GuestNoteText) : GuestNoteText;
+        if (note != null && note.text != guestNote) { note.text = guestNote; changed = true; }
         ConfigureEmailFields();
         return changed;
     }

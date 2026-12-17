@@ -398,7 +398,7 @@ public class MessageInvestigation : MonoBehaviour
         hh.childForceExpandWidth = false;
         UIKit.Size(head, -1, 40);
         cardLabel = UIKit.Text(head, "Label", "", 26, UIKit.Accent, TextAlignmentOptions.MidlineLeft, bold: true);
-        UIKit.Size(cardLabel, 360, 40).flexibleWidth = 1f;
+        UIKit.Size(cardLabel, TouchMode.On ? 150 : 360, 40).flexibleWidth = 1f;
         var close = UIKit.Button(head, "×", () => ShowCard(false), UIKit.Secondary, 30);
         UIKit.Size(close, 44, 40);
         close.transform.Find("Accent")?.gameObject.SetActive(false);

@@ -44,8 +44,8 @@ MonoBehaviour:
     kind: 3
     displayName: jacket on the coat rack
     prompt: Check the jacket pocket
-    flavourText: 'In your school jacket pocket: a library slip. "Reserved: 1 book,
-      Riverside Public Library, Monday."'
+    flavourText: 'In your school jacket pocket: a flyer you took from the IT Services
+      office this week.'
     zone: 
     requires: []
     requiresHint: 
@@ -59,9 +59,15 @@ MonoBehaviour:
       instruction: 
     rewards:
     - type: 2
-      id: library_slip
-      title: Library slip
-      body: You reserved one book at Riverside Public Library on Monday.
+      id: it_flyer
+      title: IT Services flyer
+      body: 'IT SERVICES - December notices (picked up at the IT office, Room 105):
+
+        Student
+        portal maintenance: <b>Saturday, 8:00-10:00 AM</b>.
+
+        Questions? Visit
+        Room 105 or call local 1050.'
     hints:
     - 
     - Your jacket might say where you went this week.
@@ -70,7 +76,7 @@ MonoBehaviour:
     kind: 1
     displayName: drawer cabinet
     prompt: 
-    flavourText: Chargers, a torch, your online-shopping order list... and a sticky
+    flavourText: Chargers, a torch, a printout of your money records... and a sticky
       note about your new PIN.
     zone: 
     requires: []
@@ -89,9 +95,19 @@ MonoBehaviour:
       title: Sticky note
       body: '"New computer PIN: I wrote it on the back of the bedroom photo."'
     - type: 2
-      id: orders
-      title: Your order list
-      body: 'Online orders this month: <b>none</b>. Last order: two months ago (delivered).'
+      id: money_records
+      title: Your money records
+      body: '<b>GCash, this week</b> (printed from the app):
+
+        Dec 3, 10:42
+        AM   Sent <b>PHP 350.00 to M. SANTOS</b> (class shirt)   Ref. 9021 5567 8812
+
+        Money
+        received: <b>none</b>
+
+
+        <b>Credit card ending 4821</b>: last purchase
+        PHP 540.00 at the school canteen.'
     hints:
     - 
     - Drawers often hold more than pens.
@@ -144,6 +160,44 @@ MonoBehaviour:
     - The sticky note said where the PIN is.
     - The PIN is on the back of the bedroom photo. Check your Notebook (N), then
       press E at the computer.
+  - id: study_computer
+    kind: 4
+    displayName: upstairs computer
+    prompt: Check your bank app
+    flavourText: You open your bank app from your own bookmark, not from a link in
+      a message. It matches your printed records.
+    zone: 
+    requires:
+    - type: 2
+      id: bedside_drawer
+    requiresHint: Find your money records first (the drawer cabinet downstairs),
+      then compare them with your accounts here.
+    lockSpec:
+      type: 0
+      itemId: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+    rewards:
+    - type: 2
+      id: bank_app
+      title: Your bank app
+      body: 'Opened from your own bookmark: <b>app.pinoybank.example</b>
+
+        Card
+        ending <b>4821</b>   Last purchase: PHP 540.00, school canteen.   No other
+        charges this month.
+
+
+        PinoyBank notice: <b>"We never send links asking
+        for your full card number, expiry date or CVV. Check alerts here in the app,
+        or call the number on the back of your card."</b>'
+    hints:
+    - 
+    - Your accounts are online too.
+    - Use the computer upstairs to check your bank app.
   secrets:
   - id: computer_pin
     displayName: Computer PIN
@@ -190,7 +244,107 @@ MonoBehaviour:
     focusElements:
     - bedroom_photo
     - home_computer
-  citations: []
+  - id: bank_app
+    text: Check your bank app on the upstairs computer.
+    completeWhen:
+    - type: 2
+      id: study_computer
+    focusElements:
+    - study_computer
+  citations:
+  - questionId: GC2
+    evidenceKey: money_records
+    why: Your GCash history shows no PHP 2,500 coming in, so there is nothing to
+      send back.
+  - questionId: B33
+    evidenceKey: money_records
+    why: 'You really sent PHP 350 to M. Santos on Dec 3 at 10:42: the receipt matches
+      your own record.'
+  - questionId: CC1
+    evidenceKey: money_records
+    why: Your last card purchase was PHP 540 at the canteen. Check a charge you don't
+      know with the number on the back of your card, not a link.
+  - questionId: B13
+    evidenceKey: it_flyer
+    why: The IT office's own flyer lists the same Saturday maintenance, and the notice
+      asks you for nothing.
+  caseReport:
+    incident: Is this about me?
+    format: Sort
+    brief: 'At your computer upstairs: sort the messages you saw. Your own records
+      settle most of them.'
+    steps:
+    - kind: 3
+      prompt: Mark each message you saw as REAL or FAKE.
+      why: Your money records, the IT flyer and your card are the proof. Real messages
+        match them; fake ones don't.
+      options: []
+      evidenceKeys: []
+      order: []
+      labels:
+      - REAL
+      - FAKE
+      rows:
+      - text: A "PinoyBank" page asking for your full card details
+        answer: 1
+        questionId: B23
+        why: your bank app says the bank never sends links asking for your card details.
+      - text: '"You received PHP 2,500 by mistake, please send it back"'
+        answer: 1
+        questionId: GC2
+        why: your money records show no money received.
+      - text: 'GCash: you sent PHP 350.00 to M. SANTOS, Ref. 9021 5567 8812'
+        answer: 0
+        questionId: B33
+        why: your records show this exact payment.
+      - text: 'Card alert: PHP 18,450 at ONLINESHOP-PH, "cancel within 30 minutes"'
+        answer: 1
+        questionId: CC1
+        why: your card's last purchase was PHP 540 at the canteen.
+      - text: 'IT Services: portal maintenance Saturday, 8:00-10:00 AM'
+        answer: 0
+        questionId: B13
+        why: the IT flyer in your jacket gives the same date and time.
+      - text: '"Your phone has 3 viruses! Download CleanBoost.apk"'
+        answer: 1
+        questionId: C03
+        why: phones don't announce viruses in pop-ups, and apps come from the official
+          store.
+    - kind: 1
+      prompt: Which record shows where to check a message about your card?
+      why: 'Your bank app: open it from your own bookmark, or call the number on
+        the back of your card. Never use a link in the message.'
+      options: []
+      evidenceKeys:
+      - bank_app
+      order: []
+      labels: []
+      rows: []
+    - kind: 1
+      prompt: Which record proves the "wrong send" text is fake?
+      why: 'Your money records say <b>Money received: none</b>. Nothing came in,
+        so there is nothing to send back.'
+      options: []
+      evidenceKeys:
+      - money_records
+      order: []
+      labels: []
+      rows: []
+    - kind: 0
+      prompt: What will you do the next time a message is about your money?
+      why: Check it in the official app or against your own records first. Replying
+        or tapping the link only talks to the sender.
+      options:
+      - text: Check it in the official app or my own records before doing anything
+        correct: 1
+      - text: Reply to the sender and ask if it is real
+        correct: 0
+      - text: Tap the link to see what it says
+        correct: 0
+      evidenceKeys: []
+      order: []
+      labels: []
+      rows: []
   hints:
     subtleSeconds: 25
     nudgeSeconds: 50

@@ -75,7 +75,7 @@ public static class UICharts
             label.rectTransform.anchorMin = new Vector2(0, 0); label.rectTransform.anchorMax = new Vector2(1, 0);
             label.rectTransform.pivot = new Vector2(0.5f, 0); label.rectTransform.sizeDelta = new Vector2(0, 30);
             label.textWrappingMode = TextWrappingModes.NoWrap; label.overflowMode = TextOverflowModes.Ellipsis;
-            label.enableAutoSizing = true; label.fontSizeMin = 13f; label.fontSizeMax = 17f;
+            label.enableAutoSizing = true; label.fontSizeMin = 15f; label.fontSizeMax = 17f;
 
             var track = UIKit.Rect("Track", col);
             track.anchorMin = new Vector2(0.18f, 0); track.anchorMax = new Vector2(0.82f, 1);
@@ -194,7 +194,7 @@ public static class UICharts
         l.characterSpacing = 2f;
         l.rectTransform.anchorMin = new Vector2(0, 1); l.rectTransform.anchorMax = new Vector2(1, 1);
         l.rectTransform.offsetMin = new Vector2(8, -96); l.rectTransform.offsetMax = new Vector2(-8, -70);
-        l.textWrappingMode = TextWrappingModes.NoWrap; l.enableAutoSizing = true; l.fontSizeMin = 12f; l.fontSizeMax = 16f;
+        l.textWrappingMode = TextWrappingModes.NoWrap; l.enableAutoSizing = true; l.fontSizeMin = 14f; l.fontSizeMax = 16f;
         if (!string.IsNullOrEmpty(hint))
         {
             var h = UIKit.Text(tile, "Hint", hint, 15f, Muted, TextAlignmentOptions.Top);

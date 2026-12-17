@@ -290,7 +290,7 @@ public partial class ClassroomUI
         pos.contentType = TMP_InputField.ContentType.IntegerNumber;
         pos.text = q.order.ToString();
         pos.onValueChanged.AddListener(s => { if (int.TryParse(s, out int o)) q.order = o; });
-        Line(statusRow, "lower = earlier (before the shuffle)", 17f, Muted);
+        Line(statusRow, "lower = earlier (before the shuffle)", Small, Muted);
 
         var cats = (qbank.data.categories ?? new string[0]).ToList();
         if (!string.IsNullOrEmpty(q.category) && !cats.Contains(q.category)) cats.Add(q.category);
@@ -311,7 +311,7 @@ public partial class ClassroomUI
             CycleRow(card, "ARRIVES AS", MessageTypeName(q.messageType),
                      step => { q.messageType = types[Cycle(Mathf.Max(0, Array.IndexOf(types, q.messageType)), step, types.Length)]; RenderKeepScroll(); }, "MessageType");
         }
-        else Line(card, "Multiple-choice questions open in the case-question window; the A-D order is shuffled each attempt.", 17f, Muted);
+        else Line(card, "Opens in the case-question window. The A-D order is shuffled every attempt.", Small, Muted);
 
         // The message
         Section(card, "THE MESSAGE");
@@ -340,7 +340,7 @@ public partial class ClassroomUI
                 Btn(row, right ? "✓ CORRECT" : "MAKE CORRECT", () => { q.correctChoice = idx; RenderKeepScroll(); },
                     right ? UIKit.HudVariant.Safe : UIKit.HudVariant.Secondary, 240, 54, 18).name = "Correct" + idx;
             }
-            Line(card, "Type the choices without A / B / C / D - letters are added on screen after shuffling.", 17f, Muted);
+            Line(card, "Type choices without A / B / C / D. The game adds the letters after shuffling.", Small, Muted);
         }
         else
         {
@@ -359,7 +359,7 @@ public partial class ClassroomUI
         if (clues > 0 || activity)
             Line(card, $"Kept as they are: {(clues > 0 ? $"{clues} clickable clue{(clues == 1 ? "" : "s")}" : "")}" +
                        $"{(clues > 0 && activity ? " and " : "")}{(activity ? $"the {q.activity.kind} activity" : "")}. " +
-                       "If you edit words a clue points at, CHECK offers to fix it. To edit clues themselves, ask the content admin.", 17f, Muted);
+                       "\nEdited a word a clue points at? CHECK offers a fix. To change the clues themselves, ask the content admin.", Small, Muted);
 
         // Teacher and expert verdicts (ClassroomUI.Validation.cs)
         ValidationSection(card, q);

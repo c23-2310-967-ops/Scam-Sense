@@ -185,7 +185,7 @@ public class FloatingHand : MonoBehaviour
                 h.smoothRot = Quaternion.Slerp(h.smoothRot, targetRot, reach);
                 h.rig.localPosition = h.smoothPos;
                 h.rig.localRotation = h.smoothRot;
-                continue;
+                continue;   // ApplyShowHide still runs after the loop
             }
 
             // Smoothed base position (rest + look sway), so the hand lags behind camera turns
@@ -226,6 +226,7 @@ public class FloatingHand : MonoBehaviour
                 h.rig.localRotation = Quaternion.Slerp(h.rig.localRotation, PocketHandRot, k);
             }
         }
+        ApplyShowHide();
     }
 
     private bool IsReaching => !ReachSuppressed && (reachTarget != null || reachTimer > 0f);
@@ -299,11 +300,39 @@ public class FloatingHand : MonoBehaviour
     //   hand.ReachTo(door.transform);  ... later ...  hand.Retract();
     // Only the right hand reaches.
     /// <summary>Hide/show the hands (e.g. while the camera is up close to a computer screen).</summary>
+    /// <summary>
+    /// Shows or hides the hands. They lower out of view (or rise back) over <see cref="showHideSeconds"/> instead of
+    /// popping; <see cref="AllHidden"/> changes at once, so the avatar and arms react on the same frame.
+    /// </summary>
     public void SetHandsVisible(bool visible)
     {
         AllHidden = !visible;
+        handsWanted = visible;
+        if (visible)
+            foreach (var h in hands)
+                if (h.rig != null) h.rig.gameObject.SetActive(true);
+    }
+
+    [Header("Show / hide")]
+    [Tooltip("Seconds the hands take to lower out of view or rise back (0 = instant).")]
+    [SerializeField] private float showHideSeconds = 0.22f;
+    [Tooltip("How far (metres, camera space) the hands drop while hidden.")]
+    [SerializeField] private float hiddenDrop = 0.4f;
+    bool handsWanted = true;
+    float handsShown = 1f;
+
+    /// <summary>Lowers the hands by how hidden they are, and switches them off once fully lowered.</summary>
+    void ApplyShowHide()
+    {
+        float target = handsWanted ? 1f : 0f;
+        handsShown = showHideSeconds <= 0f ? target : Mathf.MoveTowards(handsShown, target, Time.unscaledDeltaTime / showHideSeconds);
+        float drop = (1f - Mathf.SmoothStep(0f, 1f, handsShown)) * hiddenDrop;
         foreach (var h in hands)
-            if (h.rig != null) h.rig.gameObject.SetActive(visible);
+        {
+            if (h.rig == null) continue;
+            if (drop > 0f) h.rig.localPosition += Vector3.down * drop;
+            if (!handsWanted && handsShown <= 0f && h.rig.gameObject.activeSelf) h.rig.gameObject.SetActive(false);
+        }
     }
 
     public void ReachTo(Transform target) => reachTarget = target;

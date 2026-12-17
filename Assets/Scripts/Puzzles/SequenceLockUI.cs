@@ -191,7 +191,7 @@ public class SequenceLockUI : MonoBehaviour
         feedbackText = UIKit.Text(panel, "Feedback", "", UIKit.SizeSmall, UIKit.TextPrimary, TextAlignmentOptions.TopLeft);
         UIKit.Place(feedbackText.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(56, 116), new Vector2(970, 40));
 
-        var cancel = UIKit.HudButton(panel, "CANCEL   Esc", () => { if (!solved) Close(); }, UIKit.HudVariant.Secondary, 22);
+        var cancel = UIKit.HudButton(panel, TouchMode.Pick("CANCEL   Esc", "CANCEL"), () => { if (!solved) Close(); }, UIKit.HudVariant.Secondary, 22);
         UIKit.Place((RectTransform)cancel.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(56, 40), new Vector2(260, 64));
         checkButton = UIKit.HudButton(panel, "CHECK ORDER", Check, UIKit.HudVariant.Primary, 24);
         UIKit.Place((RectTransform)checkButton.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-56, 40), new Vector2(300, 64));

@@ -118,9 +118,12 @@ public static class LevelContentResolver
     ///   * no draw set: every pool question, in order;
     ///   * draw set: the tutorial's guided first question (if any), then draw.easy Easy, draw.medium Medium and
     ///     draw.hard Hard questions, never two from the same conceptGroup. rng null = lowest "order" first.
-    /// A random draw is repeated until it has the level's fewest phone and computer questions (QuestionScenes.Minimum).
-    /// Result order = slot order: guided question, then Easy, Medium, Hard, so a room's later puzzle steps bring the
-    /// harder questions. (QuizManager still shuffles the asking order among the questions that are open.)
+    /// Pinned slots (QuestionScenes.Pins, 2026-12-16) are filled first, each with one of the questions its room
+    /// evidence backs up, as long as that difficulty still has room, so the mix never changes.
+    /// A random draw is repeated until it has the level's fewest phone and computer questions and no more than its
+    /// most phone questions (QuestionScenes.Minimum).
+    /// Result order = slot order: guided question, then each pinned question in its slot, the others filling the
+    /// free slots Easy, then Medium, then Hard. (QuizManager still shuffles the asking order among the open questions.)
     /// </summary>
     public static List<QuestionRecord> Draw(List<QuestionRecord> pool, LevelContentRecord room, System.Random rng)
     {
@@ -136,39 +139,75 @@ public static class LevelContentResolver
         for (int tries = 0; tries < MaxDraws; tries++)
         {
             drawn = DrawOnce(pool, room, rng);
-            if (drawn.Count(phone.Contains) >= min.phone && drawn.Count(computer.Contains) >= min.computer) break;
+            int onPhone = drawn.Count(phone.Contains);
+            if (onPhone >= min.phone && (min.maxPhone <= 0 || onPhone <= min.maxPhone) && drawn.Count(computer.Contains) >= min.computer) break;
         }
         return drawn;   // a pool without enough of them (a teacher switched some off) plays what it has
     }
 
-    const int MaxDraws = 200;
+    const int MaxDraws = 400;
 
     static List<QuestionRecord> DrawOnce(List<QuestionRecord> pool, LevelContentRecord room, System.Random rng)
     {
         var picked = new List<QuestionRecord>();
         var groups = new HashSet<string>();
+        bool Free(QuestionRecord q) => q != null && !picked.Contains(q) && (string.IsNullOrEmpty(q.conceptGroup) || !groups.Contains(q.conceptGroup));
         bool Take(QuestionRecord q)
         {
-            if (q == null || picked.Contains(q)) return false;
-            if (!string.IsNullOrEmpty(q.conceptGroup) && !groups.Add(q.conceptGroup)) return false;
+            if (!Free(q)) return false;
+            if (!string.IsNullOrEmpty(q.conceptGroup)) groups.Add(q.conceptGroup);
             picked.Add(q);
             return true;
         }
+        void Shuffle(List<QuestionRecord> list)
+        {
+            if (rng == null) return;
+            for (int i = list.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); (list[i], list[j]) = (list[j], list[i]); }
+        }
         var first = room.tutorial && !string.IsNullOrEmpty(room.firstQuestion) ? pool.FirstOrDefault(q => q.questionId == room.firstQuestion) : null;
         if (first != null) Take(first);
+        var want = new Dictionary<string, int>();
+        foreach (var d in QuestionBankValidator.Difficulties)
+            want[d] = room.draw.For(d) - (first != null && first.difficulty == d ? 1 : 0);
+
+        // Pinned slots first: one of the questions the slot's evidence backs up, if its difficulty has room.
+        var pinned = new Dictionary<int, QuestionRecord>();
+        foreach (var pin in QuestionScenes.Pins(room.levelId))
+        {
+            if (pinned.ContainsKey(pin.slot)) continue;
+            var candidates = pool.Where(q => q != first && System.Array.IndexOf(pin.ids, q.questionId) >= 0 && Free(q)
+                                             && want.TryGetValue(q.difficulty ?? "", out int left) && left > 0).ToList();
+            Shuffle(candidates);
+            if (candidates.Count == 0 || !Take(candidates[0])) continue;
+            want[candidates[0].difficulty]--;
+            pinned[pin.slot] = candidates[0];
+        }
+
+        var others = new List<QuestionRecord>();
         foreach (var d in QuestionBankValidator.Difficulties)
         {
-            int want = room.draw.For(d) - (first != null && first.difficulty == d ? 1 : 0);
+            int left = want[d];
             var candidates = pool.Where(q => q != first && q.difficulty == d).ToList();   // pool is already in order
-            if (rng != null)
-                for (int i = candidates.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); (candidates[i], candidates[j]) = (candidates[j], candidates[i]); }
+            Shuffle(candidates);
             foreach (var q in candidates)
             {
-                if (want <= 0) break;
-                if (Take(q)) want--;
+                if (left <= 0) break;
+                if (Take(q)) { left--; others.Add(q); }
             }
         }
-        return picked;
+
+        // Slot order: pinned questions in their slots, the others in the free slots (Easy -> Medium -> Hard).
+        int count = picked.Count - (first != null ? 1 : 0);
+        var slots = new QuestionRecord[count];
+        foreach (var p in pinned)
+            if (p.Key <= count) slots[p.Key - 1] = p.Value;
+            else others.Add(p.Value);   // a slot the draw doesn't reach (a teacher switched questions off)
+        int next = 0;
+        for (int i = 0; i < count; i++) if (slots[i] == null) slots[i] = others[next++];
+        var result = new List<QuestionRecord>();
+        if (first != null) result.Add(first);
+        result.AddRange(slots);
+        return result;
     }
 
     /// <summary>How many questions a level will ask (menus, classroom catalog) without building the whole level.</summary>

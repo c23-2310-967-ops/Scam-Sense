@@ -29,22 +29,21 @@ MonoBehaviour:
   - Answer all 5 questions.
   - Score 430+ to unlock the next room.
   messages:
-  - id: B31
+  - id: B38
     channel: 5
     sender: Case Review
     senderDetail: 
     subject: 
-    body: Your phone suddenly shows "No SIM" for several hours, although you paid
-      your bill. That night you get an email saying your e-wallet MPIN was changed.
-      <b>What is most likely happening?</b>
+    body: A message says it is from your credit card company. <b>Which of these details,
+      on its own, proves the message is real?</b>
     link: 
     correctVerdict: 0
     scenarioContext: 
-    explanation: The handbook says codes sent by SMS are more vulnerable, especially
-      to SIM swapping, where a criminal takes over your phone number. With your number,
-      they receive the OTPs needed to reset your e-wallet. Call your mobile network
-      and your e-wallet provider at once, and use an authenticator app where it is
-      offered.
+    explanation: Names and the last 4 card digits are often leaked or shared, and
+      NIST warns that personal information can be used for social engineering. The
+      handbook explains that https and a padlock show a secure connection and a valid
+      certificate, not an honest owner; scam sites can have them too. To be sure,
+      contact the company through its official app or the number on your card.
     trigger: 0
     readingSeconds: 0
     stationId: 
@@ -54,28 +53,16 @@ MonoBehaviour:
     inspectables:
     - id: c1
       field: 3
-      match: '"No SIM" for several hours'
-      label: No SIM
-      finding: Your number stopped working on your phone.
+      match: on its own, proves the message is real
+      label: On its own
+      finding: The question asks what proves it by itself.
       linkAddress: 
       clueId: c1
       part: 
-    - id: c2
-      field: 3
-      match: your e-wallet MPIN was changed
-      label: MPIN changed
-      finding: Someone reset your e-wallet the same night.
-      linkAddress: 
-      clueId: c2
-      part: 
     evidence:
     - id: c1
-      title: No SIM
-      whyItMatters: Your number stopped working on your phone.
-      supportsVerdict: 1
-    - id: c2
-      title: MPIN changed
-      whyItMatters: Someone reset your e-wallet the same night.
+      title: On its own
+      whyItMatters: The question asks what proves it by itself.
       supportsVerdict: 1
     consequence:
       kind: 4
@@ -85,88 +72,17 @@ MonoBehaviour:
       followUp: 1
       recheckDetails: []
     choices:
-    - Normal network maintenance
-    - 'SIM swapping: a criminal took over your number to receive your SMS codes'
-    - Your phone needs a software update
-    - Your prepaid load expired
-    correctChoice: 1
-    feedback: SIM swap! Losing signal and then an MPIN change is a red alert. Call
-      your network and e-wallet right away.
-    curriculumRef: Cybersecurity Handbook (Greece NCSA), Ch. 5 User Authentication
-      (pp. 26-28); Ch. 10, sub-control 10.6 (pp. 43-47)
-    hint: If someone else has your number, who gets your SMS codes?
-    activity:
-      kind: 0
-      title: 
-      instruction: 
-      items: []
-      minClues: 1
-      outcomes: []
-  - id: B07
-    channel: 5
-    sender: Case Review
-    senderDetail: 
-    subject: 
-    body: To log in to your e-wallet, you must type your password <b>and</b> enter
-      a code from an app on your phone. <b>Why is this safer than a password alone?</b>
-    link: 
-    correctVerdict: 0
-    scenarioContext: 
-    explanation: NIST lists ways to prove identity, including something you know
-      (a password or PIN) and something you have (a token, such as a phone). Using
-      two of them means a stolen password alone is not enough. It lowers the risk
-      but does not stop every scam.
-    trigger: 0
-    readingSeconds: 0
-    stationId: 
-    requestedAction: 
-    linkNote: 
-    clues: []
-    inspectables:
-    - id: c1
-      field: 3
-      match: type your password
-      label: Two steps
-      finding: You need the password and also the code.
-      linkAddress: 
-      clueId: c1
-      part: 
-    - id: c2
-      field: 3
-      match: a code from an app on your phone
-      label: The code
-      finding: The code comes from a device you hold.
-      linkAddress: 
-      clueId: c2
-      part: 
-    evidence:
-    - id: c1
-      title: Two steps
-      whyItMatters: You need the password and also the code.
-      supportsVerdict: 1
-    - id: c2
-      title: The code
-      whyItMatters: The code comes from a device you hold.
-      supportsVerdict: 1
-    consequence:
-      kind: 4
-      alertTitle: 
-      alertBody: 
-      overlookedClue: 
-      followUp: 1
-      recheckDetails: []
-    choices:
-    - It makes the password shorter
-    - 'It needs two different kinds of proof: something you know and something you
-      have'
-    - It lets anyone log in faster
-    - It stops all scams forever
-    correctChoice: 1
-    feedback: Correct! A thief would need your password AND your phone.
-    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 10.7 Identification and Authentication
-      (pp. 62-63); Cybersecurity Handbook (Greece NCSA), Ch. 5 User Authentication
-      (pp. 26-28)
-    hint: A password is something you know. What is the phone?
+    - It shows your full name
+    - It shows the last 4 digits of your card
+    - Its link opens a page with https:// and a padlock
+    - None of these proves it on its own
+    correctChoice: 3
+    feedback: Correct! Scammers can know your name and card digits and can get a
+      padlock too. Verify through official channels.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 4.2.3 Impacts to Personal Privacy
+      of Information Sharing (p. 25); Cybersecurity Handbook (Greece NCSA), Ch. 10,
+      sub-control 10.12 (pp. 43-47)
+    hint: Could a scammer get each of these details some other way?
     activity:
       kind: 0
       title: 
@@ -301,6 +217,78 @@ MonoBehaviour:
       (pp. 21-22) and Sec. 10.7 Identification and Authentication (pp. 62-63); Cybersecurity
       Handbook (Greece NCSA), Ch. 12, sub-control 12.2 (pp. 51-52)
     hint: 'What does an OTP do: block a payment, or approve one?'
+    activity:
+      kind: 0
+      title: 
+      instruction: 
+      items: []
+      minClues: 1
+      outcomes: []
+  - id: B07
+    channel: 5
+    sender: Case Review
+    senderDetail: 
+    subject: 
+    body: To log in to your e-wallet, you must type your password <b>and</b> enter
+      a code from an app on your phone. <b>Why is this safer than a password alone?</b>
+    link: 
+    correctVerdict: 0
+    scenarioContext: 
+    explanation: NIST lists ways to prove identity, including something you know
+      (a password or PIN) and something you have (a token, such as a phone). Using
+      two of them means a stolen password alone is not enough. It lowers the risk
+      but does not stop every scam.
+    trigger: 0
+    readingSeconds: 0
+    stationId: 
+    requestedAction: 
+    linkNote: 
+    clues: []
+    inspectables:
+    - id: c1
+      field: 3
+      match: type your password
+      label: Two steps
+      finding: You need the password and also the code.
+      linkAddress: 
+      clueId: c1
+      part: 
+    - id: c2
+      field: 3
+      match: a code from an app on your phone
+      label: The code
+      finding: The code comes from a device you hold.
+      linkAddress: 
+      clueId: c2
+      part: 
+    evidence:
+    - id: c1
+      title: Two steps
+      whyItMatters: You need the password and also the code.
+      supportsVerdict: 1
+    - id: c2
+      title: The code
+      whyItMatters: The code comes from a device you hold.
+      supportsVerdict: 1
+    consequence:
+      kind: 4
+      alertTitle: 
+      alertBody: 
+      overlookedClue: 
+      followUp: 1
+      recheckDetails: []
+    choices:
+    - It makes the password shorter
+    - 'It needs two different kinds of proof: something you know and something you
+      have'
+    - It lets anyone log in faster
+    - It stops all scams forever
+    correctChoice: 1
+    feedback: Correct! A thief would need your password AND your phone.
+    curriculumRef: NIST SP 800-12 Rev. 1, Sec. 10.7 Identification and Authentication
+      (pp. 62-63); Cybersecurity Handbook (Greece NCSA), Ch. 5 User Authentication
+      (pp. 26-28)
+    hint: A password is something you know. What is the phone?
     activity:
       kind: 0
       title: 

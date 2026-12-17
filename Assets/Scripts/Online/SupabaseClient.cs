@@ -228,6 +228,41 @@ public class SupabaseClient
 
     async Task<string> SendAsync(string method, string path, string body, bool auth = true, string prefer = null)
     {
+        var bytes = await SendRawAsync(method, path, body == null ? null : Encoding.UTF8.GetBytes(body),
+                                       body == null ? null : "application/json", auth, prefer, null);
+        return bytes == null ? "" : Encoding.UTF8.GetString(bytes);
+    }
+
+    // ---------- Storage (files) ----------
+
+    /// <summary>Uploads (or replaces) a file in a bucket: POST /storage/v1/object/{bucket}/{path} with x-upsert.</summary>
+    public Task UploadFileAsync(string bucket, string objectPath, byte[] data, string contentType) =>
+        SendRawAsync("POST", $"/storage/v1/object/{bucket}/{objectPath}", data, contentType, true, null,
+                     new Dictionary<string, string> { { "x-upsert", "true" }, { "cache-control", "max-age=60" } });
+
+    /// <summary>Downloads a file from a private bucket with the player's token (Storage policies decide). Null if it isn't there.</summary>
+    public async Task<byte[]> DownloadFileAsync(string bucket, string objectPath)
+    {
+        try { return await SendRawAsync("GET", $"/storage/v1/object/authenticated/{bucket}/{objectPath}", null, null, true, null, null); }
+        catch (SupabaseException e) when (IsMissing(e)) { return null; }
+    }
+
+    /// <summary>Deletes a file. A file that is already gone counts as deleted.</summary>
+    public async Task DeleteFileAsync(string bucket, string objectPath)
+    {
+        try { await SendRawAsync("DELETE", $"/storage/v1/object/{bucket}/{objectPath}", null, null, true, null, null); }
+        catch (SupabaseException e) when (IsMissing(e)) { }
+    }
+
+    /// <summary>Storage answers "not found" (also when a policy hides the file) as 404, or 400 with a not_found error.</summary>
+    public static bool IsMissing(SupabaseException e) =>
+        e.Status == 404 ||
+        (e.Status == 400 && ((e.Code ?? "").IndexOf("not_found", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             (e.Message ?? "").IndexOf("not found", StringComparison.OrdinalIgnoreCase) >= 0));
+
+    async Task<byte[]> SendRawAsync(string method, string path, byte[] body, string contentType, bool auth, string prefer,
+                                    Dictionary<string, string> headers)
+    {
         if (auth) await EnsureFreshAsync();
 
         using (var req = new UnityWebRequest(url + path, method))
@@ -236,12 +271,13 @@ public class SupabaseClient
             req.downloadHandler = new DownloadHandlerBuffer();
             if (body != null)
             {
-                req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
-                req.SetRequestHeader("Content-Type", "application/json");
+                req.uploadHandler = new UploadHandlerRaw(body);
+                req.SetRequestHeader("Content-Type", contentType ?? "application/octet-stream");
             }
             req.SetRequestHeader("apikey", key);
             req.SetRequestHeader("Authorization", "Bearer " + (auth ? Session.access_token : key));
             if (prefer != null) req.SetRequestHeader("Prefer", prefer);
+            if (headers != null) foreach (var h in headers) req.SetRequestHeader(h.Key, h.Value);
 
             var op = req.SendWebRequest();
             var tcs = new TaskCompletionSource<bool>();
@@ -249,12 +285,13 @@ public class SupabaseClient
             if (op.isDone) tcs.TrySetResult(true);
             await tcs.Task;
 
-            string text = req.downloadHandler != null ? req.downloadHandler.text : "";
+            byte[] data = req.downloadHandler != null ? req.downloadHandler.data : null;
+            string text = data != null && (req.result != UnityWebRequest.Result.Success || req.responseCode >= 400) ? Encoding.UTF8.GetString(data) : "";
             if (req.result == UnityWebRequest.Result.ConnectionError)
                 throw new SupabaseException("Can't reach the server (" + req.error + ").", 0, null, isNetwork: true);
             if (req.result == UnityWebRequest.Result.ProtocolError || req.responseCode >= 400)
             {
-                // Read fields by name: Auth and Database errors use different shapes (and "code" may be a number).
+                // Read fields by name: Auth, Database and Storage errors use different shapes (and "code" may be a number).
                 string msg = FirstNonEmpty(Field(text, "msg"), Field(text, "error_description"), Field(text, "message"), Field(text, "error"), req.error);
                 string code = FirstNonEmpty(Field(text, "error_code"), Field(text, "code"), Field(text, "error"));
                 bool server = req.responseCode >= 500 || req.responseCode == 0;
@@ -262,7 +299,7 @@ public class SupabaseClient
             }
             if (req.result != UnityWebRequest.Result.Success)
                 throw new SupabaseException("Request failed (" + req.error + ").", req.responseCode, null, isNetwork: true);
-            return text;
+            return data;
         }
     }
 

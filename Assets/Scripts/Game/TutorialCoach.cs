@@ -63,6 +63,9 @@ public class TutorialCoach : MonoBehaviour
 
     public void Stop() => Go(Step.Off);
 
+    /// <summary>A tip card is on the screen.</summary>
+    public bool CardVisible => cardRt != null && cardRt.gameObject.activeInHierarchy;
+
     void OnDisable() => ReleaseGate();
 
     void ReleaseGate()
@@ -105,19 +108,21 @@ public class TutorialCoach : MonoBehaviour
             case Step.Move:
                 BeginMoveCheck();
                 Show(UIKit.PopupTone.Info, "CONTROLS 1 OF 3", "Walk and look around",
-                    $"{K("W A S D")} walk     <b>Mouse</b> look     {K("Space")} jump\n" +
+                    TouchMode.Pick($"{K("W A S D")} walk     <b>Mouse</b> look     {K("Space")} jump\n",
+                                   "<b>Left thumb</b>: drag to walk     <b>Right thumb</b>: drag to look\n") +
                     $"<color={UIKit.HexSecondary}>Try it now: take a few steps and look around.</color>",
                     "NEXT  (Enter)", () => Go(Step.Interact));
                 break;
             case Step.Interact:
                 Show(UIKit.PopupTone.Info, "CONTROLS 2 OF 3", "Use things",
                     $"Things you can use <b>glow blue</b>. Look at one and press {K("E")}.\n" +
-                    $"<color={UIKit.HexSecondary}>On a chair? Press {K("E")} or {K("Space")} to stand up.</color>",
+                    $"<color={UIKit.HexSecondary}>On a chair? Press {K("E")} " + TouchMode.Pick($"or {K("Space")} ", "") + "to stand up.</color>",
                     "NEXT  (Enter)", () => Go(Step.Menus));
                 break;
             case Step.Menus:
                 Show(UIKit.PopupTone.Info, "CONTROLS 3 OF 3", "Menus and windows",
-                    $"{K("Tab")} show / hide tasks     {K("Esc")} pause or close a window\n" +
+                    TouchMode.Pick($"{K("Tab")} show / hide tasks     {K("Esc")} pause or close a window\n",
+                                   $"Tap the task list to hide it. {K("Esc")} pauses the game.\n") +
                     "<color=" + UIKit.HexSecondary + ">When a window is open, <b>click</b> its buttons and underlined words.</color>",
                     "NEXT  (Enter)", () => Go(Step.WaitForQuestion));
                 break;
@@ -330,11 +335,11 @@ public class TutorialCoach : MonoBehaviour
         UIKit.TintPanel(cardRt, tone == UIKit.PopupTone.Success ? tone : UIKit.PopupTone.Info);
         kicker.text = kick;
         kicker.color = UIKit.ToneColor(tone);
-        title.text = head;
-        body.text = text;
+        title.text = TouchMode.Words(head);
+        body.text = TouchMode.Words(text);
         onNext = next;
         nextButton.gameObject.SetActive(nextLabel != null);
-        if (nextLabel != null) { UIKit.SetLabel(nextButton, nextLabel); UIKit.SetInteractable(nextButton, true); }
+        if (nextLabel != null) { UIKit.SetLabel(nextButton, TouchMode.Words(nextLabel)); UIKit.SetInteractable(nextButton, true); }
         skipButton.gameObject.SetActive(step != Step.Practice);
         cardHidden = false;
         cardRt.gameObject.SetActive(true);
@@ -435,7 +440,7 @@ public class TutorialCoach : MonoBehaviour
         foreach (var b in frameBars) b.color = new Color(UIKit.Accent.r, UIKit.Accent.g, UIKit.Accent.b, pulse);
 
         pillRt.gameObject.SetActive(true);
-        pillText.text = FocusLabel;
+        pillText.text = TouchMode.Words(FocusLabel);
         // Label above the frame; below it when the frame touches the top of the screen.
         float top = frameRt.anchoredPosition.y + frameRt.sizeDelta.y;
         bool roomAbove = top + 44f < Screen.height / k;

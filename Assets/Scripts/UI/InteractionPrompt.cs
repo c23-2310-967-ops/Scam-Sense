@@ -97,10 +97,12 @@ public class InteractionPrompt : MonoBehaviour
         if (!show) return;
 
         keyBox.gameObject.SetActive(!string.IsNullOrEmpty(best.key));
-        if (keyText.text != best.key) keyText.text = best.key;
+        string key = TouchMode.On ? TouchMode.KeyLabel(best.key) : best.key;
+        if (keyText.text != key) keyText.text = key;
         if (actionText.text != best.action) actionText.text = best.action;
         bool hasSecondary = !string.IsNullOrEmpty(best.secondary);
         secondaryText.gameObject.SetActive(hasSecondary);
+        if (hasSecondary) best.secondary = TouchMode.Words(best.secondary);
         if (hasSecondary && secondaryText.text != best.secondary) secondaryText.text = best.secondary;
     }
 

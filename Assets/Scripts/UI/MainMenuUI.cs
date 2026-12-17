@@ -149,6 +149,7 @@ public class MainMenuUI : MonoBehaviour
         if (inScene) root.gameObject.SetActive(true);
         else Build(useShots);   // fallback: same UI, created at runtime
         BindRuntime();
+        if (TouchMode.On) FitSettingsToPhone();
         if (!panels.ContainsKey("resetprogress")) BuildResetProgress();   // menu baked before RESET PROGRESS existed
         AddVersionLabel();
         RefreshProgress();
@@ -166,6 +167,23 @@ public class MainMenuUI : MonoBehaviour
         StartCoroutine(Intro());
         StartCoroutine(FeedLoop());
         StartCoroutine(LoadBackdrop());
+    }
+
+    /// <summary>A phone has no mouse, window or choice of resolution: those settings are renamed or hidden.</summary>
+    void FitSettingsToPhone()
+    {
+        foreach (var value in new[] { resValue, modeValue })
+            if (value != null) value.transform.parent.parent.gameObject.SetActive(false);
+        if (sensSlider != null)
+        {
+            var label = sensSlider.transform.parent.Find("Label");
+            if (label != null && label.TryGetComponent<TMP_Text>(out var t)) t.text = "Look sensitivity";
+        }
+        if (qualityValue != null)
+        {
+            var note = qualityValue.transform.parent.parent.parent.Find("Note");
+            if (note != null && note.TryGetComponent<TMP_Text>(out var n)) n.text = "Audio changes apply instantly. Graphics quality applies when you press Apply.";
+        }
     }
 
     /// <summary>
@@ -352,6 +370,7 @@ public class MainMenuUI : MonoBehaviour
         openPanel = p;
         panelDim.gameObject.SetActive(true);
         p.gameObject.SetActive(true);
+        FitToScreen.On(p);
         StartCoroutine(PanelIn(p));
         var icon = p.GetComponentInChildren<PopupIcon>();   // confirmation panels (quit, reset) have a status icon
         if (icon != null) icon.Play();
@@ -439,7 +458,7 @@ public class MainMenuUI : MonoBehaviour
         progress.overflowMode = TextOverflowModes.Ellipsis;
         progress.enableAutoSizing = true;
         progress.fontSizeMax = 22f;
-        progress.fontSizeMin = 15f;
+        progress.fontSizeMin = 17f;
 
         var o = offline.rectTransform;
         o.anchorMin = new Vector2(0, 0); o.anchorMax = new Vector2(1, 0); o.pivot = new Vector2(1, 0);
@@ -686,6 +705,7 @@ public class MainMenuUI : MonoBehaviour
         int got = LocalDataManager.Achievements.Count, all = CareerSystem.Config.achievements.Count;
         Tab("OVERVIEW", 0);
         Tab($"ACHIEVEMENTS  {got}/{all}", 1);
+        ProfilePictureDialog.AddToRow(careerTabs, AddFx);   // right end of the tab row: picture + EDIT PHOTO
 
         if (careerTab == 0) FillCareerOverview(innerW);
         else FillCareerAchievements(innerW);
@@ -778,14 +798,14 @@ public class MainMenuUI : MonoBehaviour
             UIKit.Place(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -74), new Vector2(160, 48));
             t.rectTransform.anchorMin = new Vector2(0, 1); t.rectTransform.anchorMax = new Vector2(1, 1);
             t.rectTransform.offsetMin = new Vector2(4, -142); t.rectTransform.offsetMax = new Vector2(-4, -74);   // up to three lines
-            t.enableAutoSizing = true; t.fontSizeMin = 15f; t.fontSizeMax = 18f;
+            t.enableAutoSizing = true; t.fontSizeMin = 16f; t.fontSizeMax = 18f;
             t.lineSpacing = -6f;
             string state = current ? "YOU ARE HERE" : reached ? "✓ EARNED" : $"{r.minXp:N0} XP";
             var s = UIKit.Text(step, "State", state, 16, current ? UIKit.Accent : reached ? UIKit.Safe : CpMuted, TextAlignmentOptions.Top, bold: true);
             s.rectTransform.anchorMin = new Vector2(0, 1); s.rectTransform.anchorMax = new Vector2(1, 1);
             s.rectTransform.offsetMin = new Vector2(2, -174); s.rectTransform.offsetMax = new Vector2(-2, -146);
             s.textWrappingMode = TextWrappingModes.NoWrap;
-            s.enableAutoSizing = true; s.fontSizeMin = 12f; s.fontSizeMax = 16f;
+            s.enableAutoSizing = true; s.fontSizeMin = 14f; s.fontSizeMax = 16f;
         }
 
         // 4) Best XP per case
@@ -829,7 +849,7 @@ public class MainMenuUI : MonoBehaviour
         l.rectTransform.anchorMin = new Vector2(0, 1); l.rectTransform.anchorMax = new Vector2(1, 1);
         l.rectTransform.offsetMin = new Vector2(8, -94); l.rectTransform.offsetMax = new Vector2(-8, -66);
         l.textWrappingMode = TextWrappingModes.NoWrap;
-        l.enableAutoSizing = true; l.fontSizeMin = 13f; l.fontSizeMax = 17f;
+        l.enableAutoSizing = true; l.fontSizeMin = 15f; l.fontSizeMax = 17f;
     }
 
     /// <summary>Achievement cards in two columns; scrolls (wheel/drag) only if the list outgrows the panel.</summary>
@@ -897,7 +917,7 @@ public class MainMenuUI : MonoBehaviour
         var desc = UIKit.Text(card, "Description", a.description, 20f, CpMuted, TextAlignmentOptions.TopLeft);
         desc.rectTransform.anchorMin = new Vector2(0, 0); desc.rectTransform.anchorMax = new Vector2(1, 1);
         desc.rectTransform.offsetMin = new Vector2(94, 10); desc.rectTransform.offsetMax = new Vector2(-24, -50);
-        desc.enableAutoSizing = true; desc.fontSizeMin = 16f; desc.fontSizeMax = 20f;
+        desc.enableAutoSizing = true; desc.fontSizeMin = 17f; desc.fontSizeMax = 20f;
         desc.lineSpacing = 0f;
 
         // Status, top right: words + symbol, plus a count where the achievement has one.
@@ -937,6 +957,7 @@ public class MainMenuUI : MonoBehaviour
     IEnumerator LoadBackdrop()
     {
         if (!Application.CanStreamedLevelBeLoaded(BackdropScene)) yield break;
+        if (MobileRuntime.LowEnd) yield break;   // keep the still shots on a phone with little memory
         if (!SceneManager.GetSceneByName(BackdropScene).isLoaded)
         {
             var op = SceneManager.LoadSceneAsync(BackdropScene, LoadSceneMode.Additive);
@@ -1482,12 +1503,12 @@ public class MainMenuUI : MonoBehaviour
     {
         var cloud = CloudAccountService.Instance;
         if (cloud.SyncsActiveSave)
-            return $"This resets the progress of <b>{cloud.DisplayName}</b> on this PC and in its cloud save. " +
+            return $"This resets the progress of <b>{cloud.DisplayName}</b> on this {TouchMode.Pick("PC", "device")} and in its cloud save. " +
                    "Your account, your settings and other players' progress are kept.";
         if (!string.IsNullOrEmpty(LocalDataManager.ProfileId))
-            return $"This resets the progress of <b>{cloud.DisplayName}</b> on this PC now; its cloud save is updated the next " +
+            return $"This resets the progress of <b>{cloud.DisplayName}</b> on this {TouchMode.Pick("PC", "device")} now; its cloud save is updated the next " +
                    "time you're online. Your account, your settings and other players' progress are kept.";
-        return "This resets the progress saved on this PC. Your settings are kept.";
+        return TouchMode.Words("This resets the progress saved on this PC. Your settings are kept.");
     }
 
     /// <summary>CANCEL / OK: back to Settings. Nothing is changed by cancelling.</summary>

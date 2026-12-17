@@ -127,6 +127,12 @@ public static class PuzzleSetValidator
             if (o.focusElements != null) foreach (var id in o.focusElements) if (!elementIds.Contains(id)) issues.Add(Err(at, $"focus on unknown element '{id}'"));
         }
 
+        // Case report (2026-12-16): every step complete, evidence it names exists in the room.
+        var roomEvidence = new HashSet<string>();
+        foreach (var e in set.elements)
+            if (e != null) foreach (var r in e.rewards) if (r != null && r.type == PuzzleRewardType.AddEvidence && !string.IsNullOrEmpty(r.Key)) roomEvidence.Add(r.Key);
+        foreach (var problem in CaseReportGrader.Problems(set.caseReport, roomEvidence)) issues.Add(Err(where, problem));
+
         if (!HasErrors(issues)) CheckSolvable(set, where, issues);
         return issues;
     }
