@@ -18,7 +18,7 @@ using UnityEngine;
 /// </summary>
 public class SoftRealismMaterials : AssetPostprocessor
 {
-    const uint Version = 2;
+    const uint Version = 3;   // 3: surface textures (SurfaceTextures.cs)
     public override uint GetVersion() => Version;   // bump to re-run the look on every model
     public override int GetPostprocessOrder() => 100;   // after Unity's own material setup
 
@@ -85,6 +85,17 @@ public class SoftRealismMaterials : AssetPostprocessor
             m.EnableKeyword("_EMISSION");
             m.SetColor("_EmissionColor", c * look.glow);
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        }
+
+        // Surface texture (wood grain, brushed metal, fabric ...): see SurfaceTextures.cs. Skipped until the
+        // textures exist; Tools > Scam Sense > Visual Style > Apply Surface Textures creates them and reimports.
+        var kind = SurfaceTextures.ClassifyKenney(description.materialName, assetPath);
+        if (kind != null)
+        {
+            context.DependsOnSourceAsset(SurfaceTextures.ShaderPath);
+            context.DependsOnSourceAsset($"{SurfaceTextures.Folder}/Surface_{kind}.png");
+            context.DependsOnSourceAsset($"{SurfaceTextures.Folder}/Surface_{kind}_Normal.png");
+            SurfaceTextures.Apply(m, kind.Value);
         }
     }
 

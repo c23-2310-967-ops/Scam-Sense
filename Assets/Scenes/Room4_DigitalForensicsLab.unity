@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.5019608, g: 0.5529412, b: 0.6666667, a: 1}
-  m_AmbientEquatorColor: {r: 0.4392157, g: 0.49019608, b: 0.5921569, a: 1}
-  m_AmbientGroundColor: {r: 0.29803923, g: 0.3372549, b: 0.40392157, a: 1}
+  m_AmbientSkyColor: {r: 0.36862746, g: 0.41568628, b: 0.50980395, a: 1}
+  m_AmbientEquatorColor: {r: 0.30980393, g: 0.3529412, b: 0.4392157, a: 1}
+  m_AmbientGroundColor: {r: 0.24313726, g: 0.27450982, b: 0.3372549, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -604,7 +604,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4283515191
+    rgba: 4280752145
   m_fontColor: {r: 0.06666667, g: 0.09411765, b: 0.15294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -5438,7 +5438,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4284430878
+    rgba: 4280752145
   m_fontColor: {r: 0.06666667, g: 0.09411765, b: 0.15294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -6906,7 +6906,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281805087
+    rgba: 4280752145
   m_fontColor: {r: 0.06666667, g: 0.09411765, b: 0.15294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -8616,7 +8616,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281805087
+    rgba: 4280752145
   m_fontColor: {r: 0.06666667, g: 0.09411765, b: 0.15294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -23157,8 +23157,8 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.21960784, g: 0.7411765, b: 0.972549, a: 1}
-  m_Intensity: 0.6
-  m_Range: 2
+  m_Intensity: 0.9
+  m_Range: 2.4
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
@@ -24175,6 +24175,7 @@ MonoBehaviour:
   interactDistance: 3
   useKey: 19
   cameraMoveTime: 0.45
+  servesMessages: 1
   quiz: {fileID: 1661322860}
 --- !u!1 &719938508
 GameObject:
@@ -26766,7 +26767,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4284430878
+    rgba: 4280752145
   m_fontColor: {r: 0.06666667, g: 0.09411765, b: 0.15294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -29720,7 +29721,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4283515191
+    rgba: 4280752145
   m_fontColor: {r: 0.06666667, g: 0.09411765, b: 0.15294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -36215,7 +36216,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281805087
+    rgba: 4280752145
   m_fontColor: {r: 0.06666667, g: 0.09411765, b: 0.15294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -40896,6 +40897,8 @@ MonoBehaviour:
   reachAimStrength: 0.5
   stopShortDistance: 0.15
   reachEvenIfNothingHit: 0
+  showHideSeconds: 0.22
+  hiddenDrop: 0.4
 --- !u!114 &1156442421
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44643,7 +44646,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.6627451, g: 0.72156864, b: 0.827451, a: 1}
-  m_Intensity: 0.8
+  m_Intensity: 0.6
   m_Range: 9
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -47550,7 +47553,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4283515191
+    rgba: 4280752145
   m_fontColor: {r: 0.06666667, g: 0.09411765, b: 0.15294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -53096,9 +53099,9 @@ ReflectionProbe:
   m_Enabled: 1
   serializedVersion: 2
   m_Type: 0
-  m_Mode: 0
+  m_Mode: 2
   m_RefreshMode: 0
-  m_TimeSlicingMode: 0
+  m_TimeSlicingMode: 2
   m_Resolution: 128
   m_UpdateFrequency: 0
   m_BoxSize: {x: 12, y: 3.2, z: 9}
@@ -53118,7 +53121,7 @@ ReflectionProbe:
   m_RenderDynamicObjects: 0
   m_UseOcclusionCulling: 1
   m_Importance: 1
-  m_CustomBakedTexture: {fileID: 0}
+  m_CustomBakedTexture: {fileID: 8900000, guid: c735ea1c02800d34fb71b82c7df77b19, type: 3}
 --- !u!1 &1539642162
 GameObject:
   m_ObjectHideFlags: 0
@@ -57281,6 +57284,7 @@ MonoBehaviour:
   showCrosshair: 1
   toggleTasksKey: 3
   toggleAnimTime: 0.25
+  fadeSeconds: 0.18
 --- !u!114 &1661322865
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60204,7 +60208,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281805087
+    rgba: 4280752145
   m_fontColor: {r: 0.06666667, g: 0.09411765, b: 0.15294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -63799,7 +63803,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.6627451, g: 0.72156864, b: 0.827451, a: 1}
-  m_Intensity: 0.5
+  m_Intensity: 0.4
   m_Range: 6
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -64839,7 +64843,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4283515191
+    rgba: 4280752145
   m_fontColor: {r: 0.06666667, g: 0.09411765, b: 0.15294118, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -66732,7 +66736,7 @@ Light:
   serializedVersion: 11
   m_Type: 0
   m_Color: {r: 0.94509804, g: 0.95686275, b: 0.98039216, a: 1}
-  m_Intensity: 2.2
+  m_Intensity: 2.5
   m_Range: 7
   m_SpotAngle: 80
   m_InnerSpotAngle: 44
@@ -68545,8 +68549,8 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.2509804, g: 0.7490196, b: 1, a: 1}
-  m_Intensity: 0.6
-  m_Range: 2.2
+  m_Intensity: 0.9
+  m_Range: 2.6
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10

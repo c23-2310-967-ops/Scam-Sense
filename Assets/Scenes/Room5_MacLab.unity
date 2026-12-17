@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.76862746, g: 0.8, b: 0.84705883, a: 1}
-  m_AmbientEquatorColor: {r: 0.72156864, g: 0.7411765, b: 0.76862746, a: 1}
-  m_AmbientGroundColor: {r: 0.7294118, g: 0.74509805, b: 0.76862746, a: 1}
+  m_AmbientSkyColor: {r: 0.6392157, g: 0.6745098, b: 0.7254902, a: 1}
+  m_AmbientEquatorColor: {r: 0.58431375, g: 0.6117647, b: 0.6509804, a: 1}
+  m_AmbientGroundColor: {r: 0.5568628, g: 0.5803922, b: 0.6117647, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -1118,6 +1118,7 @@ MonoBehaviour:
   interactDistance: 2.6
   useKey: 19
   cameraMoveTime: 0.45
+  servesMessages: 1
   quiz: {fileID: 0}
 --- !u!1 &24407668
 GameObject:
@@ -2679,6 +2680,7 @@ MonoBehaviour:
   interactDistance: 2.6
   useKey: 19
   cameraMoveTime: 0.45
+  servesMessages: 1
   quiz: {fileID: 0}
 --- !u!1 &61742697
 GameObject:
@@ -27522,6 +27524,7 @@ MonoBehaviour:
   interactDistance: 2.6
   useKey: 19
   cameraMoveTime: 0.45
+  servesMessages: 1
   quiz: {fileID: 0}
 --- !u!1 &463260601
 GameObject:
@@ -46984,7 +46987,7 @@ Light:
   serializedVersion: 11
   m_Type: 2
   m_Color: {r: 0.9098039, g: 0.93333334, b: 0.972549, a: 1}
-  m_Intensity: 0.6
+  m_Intensity: 0.4
   m_Range: 15
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -67126,6 +67129,8 @@ MonoBehaviour:
   reachAimStrength: 0.5
   stopShortDistance: 0.15
   reachEvenIfNothingHit: 0
+  showHideSeconds: 0.22
+  hiddenDrop: 0.4
 --- !u!114 &1156442421
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74236,6 +74241,7 @@ MonoBehaviour:
   interactDistance: 2.6
   useKey: 19
   cameraMoveTime: 0.45
+  servesMessages: 1
   quiz: {fileID: 0}
 --- !u!1 &1298592773
 GameObject:
@@ -75182,9 +75188,9 @@ ReflectionProbe:
   m_Enabled: 1
   serializedVersion: 2
   m_Type: 0
-  m_Mode: 1
+  m_Mode: 2
   m_RefreshMode: 0
-  m_TimeSlicingMode: 1
+  m_TimeSlicingMode: 2
   m_Resolution: 128
   m_UpdateFrequency: 0
   m_BoxSize: {x: 20, y: 2.75, z: 14}
@@ -75204,7 +75210,7 @@ ReflectionProbe:
   m_RenderDynamicObjects: 0
   m_UseOcclusionCulling: 1
   m_Importance: 1
-  m_CustomBakedTexture: {fileID: 0}
+  m_CustomBakedTexture: {fileID: 8900000, guid: 59da54e233f18904c89b2bb8221fd574, type: 3}
 --- !u!1 &1316568831
 GameObject:
   m_ObjectHideFlags: 0
@@ -78996,6 +79002,7 @@ MonoBehaviour:
   interactDistance: 2.6
   useKey: 19
   cameraMoveTime: 0.45
+  servesMessages: 1
   quiz: {fileID: 0}
 --- !u!1 &1376553986
 GameObject:
@@ -95481,7 +95488,7 @@ Light:
   serializedVersion: 11
   m_Type: 0
   m_Color: {r: 1, g: 0.95686275, b: 0.8862745, a: 1}
-  m_Intensity: 1.2
+  m_Intensity: 1.6
   m_Range: 10
   m_SpotAngle: 110
   m_InnerSpotAngle: 60.5
@@ -97165,6 +97172,7 @@ MonoBehaviour:
   showCrosshair: 1
   toggleTasksKey: 3
   toggleAnimTime: 0.25
+  fadeSeconds: 0.18
 --- !u!114 &1661322865
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -107599,7 +107607,7 @@ Light:
   serializedVersion: 11
   m_Type: 0
   m_Color: {r: 1, g: 0.95686275, b: 0.8862745, a: 1}
-  m_Intensity: 1.3
+  m_Intensity: 1.7
   m_Range: 10
   m_SpotAngle: 110
   m_InnerSpotAngle: 60.5

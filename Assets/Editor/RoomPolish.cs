@@ -31,6 +31,7 @@ public static class RoomPolish
         Room("Room5_MacLab", RoomSoundStyle.Classroom, "#C4CCD8", "#B8BDC4", "#BABEC4");
 
         AssetDatabase.SaveAssets();
+        CinematicLighting.Apply();   // the lighting pass sets its own ambient, light and colour values on top
         if (!string.IsNullOrEmpty(previous)) EditorSceneManager.OpenScene(previous);
     }
 
