@@ -286,7 +286,7 @@ public class PuzzleTests
     public void LockStatus_ForPrompts()
     {
         var engine = NewEngine(out _);
-        Assert.AreEqual("Locked", engine.LockStatus("chest"));
+        Assert.AreEqual("Locked: needs a brass key", engine.LockStatus("chest"), "a locked prompt says what it needs (2026-12-17)");
         Assert.AreEqual("4-digit code", engine.LockStatus("laptop"));
         Assert.AreEqual("Password", engine.LockStatus("diary"));
         Assert.AreEqual("Needs a roll of tape", engine.LockStatus("torn_note"));

@@ -34,6 +34,8 @@ public enum PuzzleLockType
     Sequence,
     /// <summary>Needs another item first (tape for a torn form, a USB drive for a PC). Same as Key, different wording.</summary>
     RequiresItem,
+    /// <summary>Flag the suspicious rows on a screen (sign-in log, file properties): exactly the right rows. Appended 2026-12-17.</summary>
+    Select,
 }
 
 /// <summary>
@@ -86,6 +88,12 @@ public class PuzzleLock
     public PuzzleLockType type = PuzzleLockType.None;
     [Tooltip("Key / Requires Item: the item that opens it.")]
     public string itemId = "";
+    [Tooltip("Code / Password: after this many wrong tries in a row the lock refuses input for a while (0 = never). 2026-12-17.")]
+    public int lockoutAfter;
+    [Tooltip("Code / Password: how long the lockout lasts, in seconds.")]
+    public float lockoutSeconds = 20f;
+    [Tooltip("Choose Item elements: what is said when the player picks the wrong item, e.g. 'The locker wants paperwork, not a USB drive.'")]
+    public string wrongItemText = "";
     [Tooltip("Key / Requires Item: the item is used up when it opens the lock.")]
     public bool consumeItem;
     [Tooltip("Code / Password: the secret (RoomPuzzleSet > Secrets) that opens it.")]
@@ -98,7 +106,12 @@ public class PuzzleLock
     public string instruction = "";
 
     public bool IsItemLock => type == PuzzleLockType.Key || type == PuzzleLockType.RequiresItem;
-    public bool NeedsInput => type == PuzzleLockType.Code || type == PuzzleLockType.Password || type == PuzzleLockType.Sequence;
+    [Tooltip("Select: the app name shown on the screen, e.g. 'Account activity'.")]
+    public string screenApp = "";
+    [Tooltip("Select: the rows shown on the screen; the ones marked Flag must all be flagged, and no others.")]
+    public List<SelectRow> rows = new List<SelectRow>();
+
+    public bool NeedsInput => type == PuzzleLockType.Code || type == PuzzleLockType.Password || type == PuzzleLockType.Sequence || type == PuzzleLockType.Select;
 }
 
 [Serializable]
@@ -155,6 +168,23 @@ public class PuzzleElement
     [Tooltip("Never state a question's answer. Tier 1 is used as a text fallback only; tier 1 is normally a glint.")]
     public string[] hints = new string[3];
 
+    [Header("Presentation (2026-12-17)")]
+    [Tooltip("Key evidence: finding it breaks the case open (sting, camera punch-in, KEY EVIDENCE banner).")]
+    public bool isKey;
+    [Tooltip("The hint system never offers to skip this step (Level 5's investigation board: the finale is the lesson).")]
+    public bool noSkip;
+    [Tooltip("Small objects: picked up and turned in the hand (Examine mode) instead of opening the reader. " +
+             "The clue on the back is only revealed once the player turns it over.")]
+    public bool examine;
+    [Tooltip("Examine: text on the back of the object (revealed by turning it over). Empty = the back is blank.")]
+    [TextArea(1, 3)] public string backText = "";
+    [Tooltip("Item locks: the player must choose the right item from the inventory strip (1-4) before using it. " +
+             "Off = the carried item is used automatically.")]
+    public bool chooseItem;
+    [Tooltip("This step happens at another element's device (e.g. the sign-in log on Dana's computer): the element id of that device. " +
+             "It needs no furniture of its own; using the device (once it is open) runs this step first.")]
+    public string hostElement = "";
+
     public bool IsLocked => lockSpec != null && lockSpec.type != PuzzleLockType.None;
 }
 
@@ -189,6 +219,17 @@ public class CodeSecret
     [Min(1)] public int length = 4;
     public string charset = "0123456789";
     public List<CodeFragment> fragments = new List<CodeFragment>();
+
+    [Header("One-time code (2026-12-17)")]
+    [Tooltip("Above 0: the code arrives as a text on the player's phone and expires after this many seconds; " +
+             "using the element that sent it again sends a new code (randomised secrets only).")]
+    public float expiresSeconds;
+    [Tooltip("One-time code: the sender shown on the phone, e.g. 'OPS-WS3'.")]
+    public string smsSender = "";
+    [Tooltip("One-time code: the text on the phone. Tokens allowed, e.g. 'Your locker code is {secret:locker_pin}.'")]
+    [TextArea(1, 3)] public string smsText = "";
+
+    public bool IsOneTimeCode => expiresSeconds > 0f;
 }
 
 /// <summary>Holds a bank question back until the room's puzzle has led the player to it.</summary>
@@ -226,4 +267,19 @@ public class PuzzleHintTuning
     public bool allowSkip = true;
     [Tooltip("Seconds after the explicit hint before Skip is offered.")]
     public float skipAfterSeconds = 60f;
+}
+
+/// <summary>One row of a Select lock: a sign-in, a file property, a log line. (2026-12-17)</summary>
+[Serializable]
+public class SelectRow
+{
+    public string id = "";
+    [Tooltip("The row as shown, e.g. '09:20  Sign-in FAILED  Unknown device (Chrome, Vietnam)'.")]
+    public string text = "";
+    [Tooltip("Smaller second line (optional).")]
+    public string detail = "";
+    [Tooltip("This row is suspicious: it must be flagged.")]
+    public bool flag;
+    [Tooltip("Shown after the rows are checked correctly: why this row matters (optional).")]
+    public string why = "";
 }

@@ -108,6 +108,24 @@ public class PuzzleState
         return Raise();
     }
 
+    /// <summary>Rewrites a found record's text (a re-issued one-time code). False if it hasn't been found.</summary>
+    public bool UpdateEvidence(string key, string body)
+    {
+        var e = evidence.Find(x => x.key == key);
+        if (e == null || e.body == body) return false;
+        e.body = body ?? "";
+        return Raise();
+    }
+
+    /// <summary>Rewrites a Notebook note's text (a re-issued one-time code). False if there is no such note.</summary>
+    public bool UpdateNote(string key, string text)
+    {
+        var n = notes.Find(x => x.key == key);
+        if (n == null || n.text == text) return false;
+        n.text = text ?? "";
+        return Raise();
+    }
+
     /// <summary>Drops saved evidence the room can no longer give (after a content redesign). Returns how many were removed.</summary>
     public int PruneEvidence(Func<string, bool> keep)
     {

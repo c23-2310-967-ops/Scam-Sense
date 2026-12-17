@@ -423,6 +423,12 @@ public class CaseReportUI : MonoBehaviour
             string body = engine != null ? engine.Text(e.body) : e.body;
             sb.Append($"<color={UIKit.HexAccent}><b>{e.title}</b></color>\n{body}\n\n");
         }
+        // 2026-12-17 (plan C3): what trusting a scam caused in this room. Listed for reflection only, never scored.
+        var st = PuzzleDirector.Current != null ? PuzzleDirector.Current.State : null;
+        if (st != null)
+            foreach (var e in st.Evidence)
+                if (e != null && RoomConsequences.IsConsequence(e.key))
+                    sb.Append($"<color={UIKit.HexDanger}><b>{e.title}</b></color>\n{e.body}\n\n");
         return sb.ToString().TrimEnd();
     }
 

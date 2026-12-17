@@ -266,7 +266,7 @@ public class QuizManager : MonoBehaviour
                 // Scaled time: the pause menu (timeScale 0) also pauses the response timer.
                 // A presenter that is still opening (phone coming out of the pocket) holds the timer at 0.
                 // Reading a newly inspected detail's finding is free for a few seconds (MessageInvestigation).
-                if ((!(current is IPresenterTiming timing) || timing.TimerRunning) && !MessageInvestigation.PausesTimer)
+                if ((!(current is IPresenterTiming timing) || timing.TimerRunning) && !MessageInvestigation.PausesTimer && !EvidenceCitations.PausesTimer)
                     responseTime += Time.deltaTime;
                 // The timer shows whole seconds: rebuild its text only when what it shows changes
                 // (not every frame - each update allocates strings and re-meshes the text).
@@ -376,7 +376,29 @@ public class QuizManager : MonoBehaviour
         }
         OfferFirstTimeTip();
         PlayNotificationSound();
+        AnnounceOnDevice();
         StateChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// The arrival happens in the room (2026-12-17, plan C2): the computer that has it lights up and chimes where it
+    /// stands, so the player sees and hears where to go; a phone message makes the phone buzz in the pocket.
+    /// </summary>
+    void AnnounceOnDevice()
+    {
+        if (OpensOnComputer(Current) || NeedsComputer(Current))
+        {
+            foreach (var c in computers)
+            {
+                if (c == null || !c.isActiveAndEnabled || !c.Serves(Current)) continue;
+                var l = c.GetComponentInChildren<ComputerLock>();
+                if (l != null && l.IsLocked) continue;
+                var screen = c.ScreenCanvas != null ? c.ScreenCanvas.transform.position : c.transform.position + Vector3.up * 0.4f;
+                InvestigationFeedback.DeviceCue(screen, UIKit.Accent, FurnitureSounds.Kind.Chime, 0.9f);
+            }
+        }
+        else if (OpensOnPhone(Current) || MessageChannels.OnPhone(Current.channel))
+            InvestigationFeedback.PhoneBuzz();
     }
 
     void PlayNotificationSound()
@@ -517,6 +539,8 @@ public class QuizManager : MonoBehaviour
     {
         RecordEvidence();
         if (puzzles != null) puzzles.MarkAnswered(Current.id);   // right or wrong: a wrong answer never blocks a room
+        // 2026-12-17 (plan C3): a trusted scam leaves a lasting mark in the room (scored already; never changes the score).
+        if (!result.isCorrect && !Current.HasChoices && Current.correctVerdict == MessageVerdict.Scam && result.chosen != MessageVerdict.Scam) RoomConsequences.ScamTrusted(Current);
         int max = scoring.MaxScoreFor(Total);
         if (levelAudio != null) levelAudio.PlayAnswer(result.isCorrect);
         EvidenceCitations.Resolve(Current);   // decides the "cite evidence" result once; the feedback panels show it

@@ -59,7 +59,8 @@ public class WrongAnswerConsequences : MonoBehaviour
     RectTransform trackerRoot, tracker;
     IInvestigationDock recheckDock;
     TMP_Text trackerObjective, trackerList, trackerHint, trackerReward;
-    Button hintButton;
+    Button hintButton, collapseButton;
+    bool trackerCollapsed;
     ScamMessage recheckMsg;
     IRecheckPresenter recheckPresenter;
     MessageInvestigation investigation;
@@ -249,6 +250,7 @@ public class WrongAnswerConsequences : MonoBehaviour
             : $"Check the details that show this {noun} is real, then answer again.";
         trackerHint.text = "";
         UIKit.SetInteractable(hintButton, true);
+        SetTrackerCollapsed(false);
         tracker.gameObject.SetActive(true);
         RefreshTracker(force: true);
     }
@@ -321,6 +323,17 @@ public class WrongAnswerConsequences : MonoBehaviour
         recheckPresenter?.SetRecheck(ready, ready ? "Checks complete - answer again" : $"Follow-up checklist  {inspected}/{recheckParts.Count}");
     }
 
+
+    /// <summary>HIDE / SHOW (2026-12-17): folds the checklist to its title and buttons, so nothing covers the message.</summary>
+    void ToggleTracker() => SetTrackerCollapsed(!trackerCollapsed);
+
+    void SetTrackerCollapsed(bool collapsed)
+    {
+        trackerCollapsed = collapsed;
+        foreach (var t in new[] { trackerObjective, trackerList, trackerHint, trackerReward })
+            if (t != null) t.gameObject.SetActive(!collapsed);
+        if (collapseButton != null) UIKit.SetLabel(collapseButton, collapsed ? "SHOW" : "HIDE");
+    }
     static string Check(bool done) => done ? $"<color={UIKit.HexSafe}>✓</color>  " : $"<color={UIKit.HexAccent}>•</color>  ";
 
     static string Where(MessageInspectable p) =>
@@ -331,6 +344,7 @@ public class WrongAnswerConsequences : MonoBehaviour
     {
         if (!RecheckActive) return;
         scoring.RecordHint(recheckMsg.id);   // counted once per message
+        SetTrackerCollapsed(false);   // the hint shows in the checklist
         var s = investigation != null ? investigation.Session : null;
         var next = recheckParts.Find(p => s == null || !s.WasInspected(p.id));
         trackerHint.text = next != null
@@ -761,7 +775,7 @@ public class WrongAnswerConsequences : MonoBehaviour
         trackerRoot = UIKit.CreateCanvas(transform, "FollowUp Canvas", TrackerSortingOrder);
         tracker = UIKit.Rect("FollowUp", trackerRoot);
         UIKit.Place(tracker, Vector2.zero, Vector2.zero, new Vector2(24, TouchMode.On ? 400 : 24), new Vector2(560, 0));   // phone: above the walking stick
-        UIKit.PanelImage(tracker);
+        UIKit.PanelImage(tracker).raycastTarget = false;   // 2026-12-17: clicks pass through; only its buttons catch them
         UIKit.AccentStrip(tracker, UIKit.Warning, 6f);
         var tv = UIKit.Vertical(tracker, 16, 5);
         tv.padding.left = 26;
@@ -778,6 +792,8 @@ public class WrongAnswerConsequences : MonoBehaviour
         UIKit.Horizontal(trow, 10);
         UIKit.Size(trow, -1, 44);
         hintButton = UIKit.HudButton(trow, "HINT", UseHint, UIKit.HudVariant.Secondary, 17);
-        UIKit.HudButton(trow, "SKIP FOLLOW-UP", Skip, UIKit.HudVariant.Secondary, 17);
+        UIKit.HudButton(trow, "SKIP", Skip, UIKit.HudVariant.Secondary, 17);   // "SKIP FOLLOW-UP" was clipped beside HIDE
+        collapseButton = UIKit.HudButton(trow, "HIDE", ToggleTracker, UIKit.HudVariant.Secondary, 17);
+        UIKit.Size(collapseButton, 110f, -1f);
     }
 }

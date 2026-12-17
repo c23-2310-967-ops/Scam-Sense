@@ -30,16 +30,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: coat_rack
     kind: 3
     displayName: jacket on the coat rack
@@ -52,11 +63,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: it_flyer
@@ -72,6 +88,12 @@ MonoBehaviour:
     - 
     - Your jacket might say where you went this week.
     - Check the pocket of the jacket on the coat rack.
+    isKey: 0
+    noSkip: 0
+    examine: 1
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: bedside_drawer
     kind: 1
     displayName: drawer cabinet
@@ -84,11 +106,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 3
       id: sticky_note
@@ -112,28 +139,47 @@ MonoBehaviour:
     - 
     - Drawers often hold more than pens.
     - Open the drawer cabinet next to your desk.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: bedroom_photo
     kind: 3
     displayName: bedroom photo
-    prompt: Check behind the photo
-    flavourText: 'A photo from last year''s clean-up. Taped to the back: <b>"Computer
-      PIN {secret:computer_pin}"</b>.'
+    prompt: Take down the photo
+    flavourText: Last year's clean-up at the park. Everyone is holding a trash bag
+      and grinning.
     zone: 
     requires: []
     requiresHint: 
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - People hide notes behind pictures.
     - Look behind the photo frame above the bed.
+    isKey: 0
+    noSkip: 0
+    examine: 1
+    backText: 'Taped to the back, in your handwriting:
+
+      <b>Computer PIN {secret:computer_pin}</b>'
+    chooseItem: 0
+    hostElement: 
   - id: home_computer
     kind: 4
     displayName: computer
@@ -145,11 +191,16 @@ MonoBehaviour:
     lockSpec:
       type: 2
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: computer_pin
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 1
       id: computer_unlocked
@@ -160,6 +211,12 @@ MonoBehaviour:
     - The sticky note said where the PIN is.
     - The PIN is on the back of the bedroom photo. Check your Notebook (N), then
       press E at the computer.
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: study_computer
     kind: 4
     displayName: upstairs computer
@@ -175,11 +232,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: bank_app
@@ -198,6 +260,12 @@ MonoBehaviour:
     - 
     - Your accounts are online too.
     - Use the computer upstairs to check your bank app.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   secrets:
   - id: computer_pin
     displayName: Computer PIN
@@ -210,6 +278,9 @@ MonoBehaviour:
       elementId: bedroom_photo
       label: 
       text: 'PIN on the back of the bedroom photo: <b>{secret:computer_pin}</b>'
+    expiresSeconds: 0
+    smsSender: 
+    smsText: 
   gates:
   - questionId: slot1
     requires:
@@ -256,18 +327,25 @@ MonoBehaviour:
     evidenceKey: money_records
     why: Your GCash history shows no PHP 2,500 coming in, so there is nothing to
       send back.
+    fact: 'Money received this week: <b>none</b>. Your only GCash transfer was PHP
+      350 to M. SANTOS on Dec 3.'
   - questionId: B33
     evidenceKey: money_records
     why: 'You really sent PHP 350 to M. Santos on Dec 3 at 10:42: the receipt matches
       your own record.'
+    fact: 'Dec 3, 10:42 AM: sent <b>PHP 350.00 to M. SANTOS</b>, Ref. 9021 5567 8812
+      (class shirt).'
   - questionId: CC1
     evidenceKey: money_records
     why: Your last card purchase was PHP 540 at the canteen. Check a charge you don't
       know with the number on the back of your card, not a link.
+    fact: 'Card ending 4821: last purchase <b>PHP 540.00 at the school canteen</b>.'
   - questionId: B13
     evidenceKey: it_flyer
     why: The IT office's own flyer lists the same Saturday maintenance, and the notice
       asks you for nothing.
+    fact: 'IT Services flyer: portal maintenance <b>Saturday, 8:00-10:00 AM</b>.
+      Questions: Room 105 or local 1050.'
   caseReport:
     incident: Is this about me?
     format: Sort
@@ -350,3 +428,7 @@ MonoBehaviour:
     nudgeSeconds: 50
     allowSkip: 1
     skipAfterSeconds: 30
+  consequence:
+    title: Bank alert
+    body: After you trusted {message}, your bank app shows a sign-in from a phone
+      you don't own. In real life, this is when the money starts to move.

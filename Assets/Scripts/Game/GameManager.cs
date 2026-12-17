@@ -179,7 +179,9 @@ public class GameManager : MonoBehaviour
         // A room with an investigation station (Level 1's upstairs computer) has the report filed there: the player
         // walks to it, so the room stays playable meanwhile. Elsewhere the report opens right away.
         var station = FindFirstObjectByType<InvestigationStation>();
-        if (station != null && station.RequestReport(set, asked, Filed))
+        // 2026-12-17: rooms with an investigation board have the report filed at the board (same walk-to-it flow).
+        var board = station == null ? EvidenceBoard.Current : null;
+        if ((station != null && station.RequestReport(set, asked, Filed)) || (board != null && board.RequestReport(set, asked, Filed)))
         {
             InteractionGate.Release(this);
             while (!reportDone) yield return null;

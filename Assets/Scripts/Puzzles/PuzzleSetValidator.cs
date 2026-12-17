@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 /// Checks a RoomPuzzleSet before it ships: references, lock setup, code fragments, question gates, and that the room
@@ -88,7 +89,12 @@ public static class PuzzleSetValidator
                     CheckTokens(at, r.body);
                 }
             if (e.kind == PuzzleElementKind.Look && e.IsLocked) issues.Add(Warn(at, "a Look element with a lock: use Container or Clue"));
-            if (sceneElementIds != null && !sceneElementIds.Contains(e.id)) issues.Add(Err(at, "no PuzzleNode with this id in the scene"));
+            bool hosted = !string.IsNullOrEmpty(e.hostElement);
+            if (hosted && set.Element(e.hostElement) == null) issues.Add(Err(at, $"hosted on unknown element '{e.hostElement}'"));
+            if (hosted && !e.requires.Exists(c => c != null && c.type == PuzzleConditionType.ElementOpened && c.id == e.hostElement))
+                issues.Add(Err(at, "a hosted step must require its host element to be opened"));
+            if (e.IsLocked && e.lockSpec.type == PuzzleLockType.Select && !e.lockSpec.rows.Exists(x => x != null && x.flag)) issues.Add(Err(at, "a Select lock needs at least one row to flag"));
+            if (!hosted && sceneElementIds != null && !sceneElementIds.Contains(e.id)) issues.Add(Err(at, "no PuzzleNode with this id in the scene"));
         }
 
         foreach (var s in set.secrets)
@@ -159,10 +165,17 @@ public static class PuzzleSetValidator
             {
                 if (e == null || state.IsOpened(e.id)) continue;
                 var r = engine.Use(e.id);
+                if (r.outcome == PuzzleEngine.Outcome.NeedsChoice && e.IsLocked) r = engine.UseWith(e.id, e.lockSpec.itemId);
                 if (r.outcome == PuzzleEngine.Outcome.Opened) { progress = true; continue; }
                 if (r.outcome != PuzzleEngine.Outcome.NeedsInput) continue;
                 var l = e.lockSpec;
                 if (l.type == PuzzleLockType.Sequence) { if (engine.SubmitOrder(e.id, l.sequence).outcome == PuzzleEngine.Outcome.Opened) progress = true; continue; }
+                if (l.type == PuzzleLockType.Select)
+                {
+                    var flagged = l.rows.Where(x => x != null && x.flag).Select(x => x.id);
+                    if (engine.Submit(e.id, string.Join("|", flagged)).outcome == PuzzleEngine.Outcome.Opened) progress = true;
+                    continue;
+                }
                 var s = set.Secret(l.secretId);
                 if (s == null || !AllFragmentsFound(s, state)) continue;
                 if (engine.Submit(e.id, engine.SecretValue(s.id)).outcome == PuzzleEngine.Outcome.Opened) progress = true;

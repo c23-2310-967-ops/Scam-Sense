@@ -134,6 +134,9 @@ public class PuzzleDirector : MonoBehaviour
         var hints = GetComponent<PuzzleHintDirector>();
         if (hints == null) hints = gameObject.AddComponent<PuzzleHintDirector>();
         hints.Bind(this);
+        var feedback = GetComponent<InvestigationFeedback>();
+        if (feedback == null) feedback = gameObject.AddComponent<InvestigationFeedback>();
+        feedback.Bind(this);
         if (puzzleSet == null) Debug.LogWarning("PuzzleDirector: no Room Puzzle Set assigned - puzzles are off in this room.", this);
         else
             foreach (var i in PuzzleSetValidator.Validate(puzzleSet))
@@ -178,6 +181,8 @@ public class PuzzleDirector : MonoBehaviour
     public void SkipStep(string elementId)
     {
         if (Engine == null) return;
+        var el = puzzleSet != null ? puzzleSet.Element(elementId) : null;
+        if (el != null && el.noSkip) return;
         var r = Engine.Skip(elementId);
         if (r.outcome == PuzzleEngine.Outcome.Opened) Present(NodeFor(elementId), r);
     }
@@ -196,7 +201,9 @@ public class PuzzleDirector : MonoBehaviour
         if (e == null) return "";
         string name = string.IsNullOrEmpty(e.displayName) ? "it" : e.displayName;
         bool opened = State.IsOpened(e.id);
+        if (opened && HostedTask(e.id, out var hosted)) return !string.IsNullOrEmpty(hosted.prompt) ? hosted.prompt : $"Check {hosted.displayName}";
         if (!string.IsNullOrEmpty(e.prompt) && !opened) return e.prompt;
+        if (e.examine) return opened ? $"Examine {name} again" : $"Pick up {name}";
         // Furniture that moves can be closed again and re-opened.
         var o = node.Openable;
         if (opened && o != null && o.motion != Openable.Motion.None && e.kind != PuzzleElementKind.Device)
@@ -226,12 +233,40 @@ public class PuzzleDirector : MonoBehaviour
     {
         var e = ElementFor(node);
         if (e == null || node.Busy || presenting) return;   // never re-trigger while something is still moving
+        // An opened device with a step of its own waiting (the sign-in log on Dana's computer): that step first.
+        if (State.IsOpened(e.id) && HostedTask(e.id, out var task)) { UseElement(node, task); return; }
+        UseElement(node, e);
+    }
+
+    /// <summary>
+    /// The next step that happens at this (opened) device: an element whose Host Element is <paramref name="hostId"/>,
+    /// not opened yet and available now. False when there is none.
+    /// </summary>
+    public bool HostedTask(string hostId, out PuzzleElement task)
+    {
+        task = null;
+        if (puzzleSet == null || string.IsNullOrEmpty(hostId) || Engine == null) return false;
+        foreach (var el in puzzleSet.elements)
+            if (el != null && el.hostElement == hostId && !State.IsOpened(el.id) && Engine.AllMet(el.requires)) { task = el; return true; }
+        return false;
+    }
+
+    /// <summary>Runs a hosted step (used by ComputerLock once its computer is unlocked).</summary>
+    public void UseHosted(PuzzleNode host, PuzzleElement task)
+    {
+        if (task == null || presenting) return;
+        UseElement(host, task);
+    }
+
+    void UseElement(PuzzleNode node, PuzzleElement e)
+    {
+        if (e.examine && TryExamine(node, e)) return;
         var r = Engine.Use(e.id);
         switch (r.outcome)
         {
             case PuzzleEngine.Outcome.Blocked:
             case PuzzleEngine.Outcome.Locked:
-                if (node.Openable != null) node.Openable.Rattle();
+                if (node != null && node.Openable != null) node.Openable.Rattle();
                 if (levelAudio != null) levelAudio.PlayWarning();
                 // The prompt already shows the lock status under the key; only toast a different message.
                 if (r.message != Engine.LockStatus(e.id)) Toast(r.message);
@@ -243,14 +278,194 @@ public class PuzzleDirector : MonoBehaviour
                 Present(node, r);
                 break;
             case PuzzleEngine.Outcome.AlreadyOpen:
-                Revisit(node, e);
+                if (node != null) Revisit(node, e);
+                break;
+            case PuzzleEngine.Outcome.NeedsChoice:
+                OpenItemPicker(node, e);
                 break;
         }
     }
 
+    // ---------- One-time codes (2026-12-17) ----------
+
+    readonly HashSet<string> expiredCodes = new HashSet<string>();
+    readonly Dictionary<string, float> lockedUntil = new Dictionary<string, float>();
+
+    bool IsOneTime(string secretId)
+    {
+        var s = puzzleSet != null ? puzzleSet.Secret(secretId) : null;
+        return s != null && s.IsOneTimeCode;
+    }
+
+    bool CodeExpired(string secretId) => IsOneTime(secretId) && expiredCodes.Contains(secretId);
+
+    /// <summary>One-time codes this element sends (its opening reveals one of their clues).</summary>
+    IEnumerable<CodeSecret> CodesSentBy(PuzzleElement e)
+    {
+        if (puzzleSet == null || e == null) yield break;
+        foreach (var s in puzzleSet.secrets)
+            if (s != null && s.IsOneTimeCode && s.fragments.Exists(f => f != null && f.elementId == e.id)) yield return s;
+    }
+
+    /// <summary>The lock that a one-time code opens has been opened already.</summary>
+    bool CodeUsed(CodeSecret s)
+    {
+        foreach (var el in puzzleSet.elements)
+            if (el != null && el.IsLocked && el.lockSpec.secretId == s.id && State.IsOpened(el.id)) return true;
+        return false;
+    }
+
+    void SendOneTimeCodes(PuzzleElement e)
+    {
+        foreach (var s in CodesSentBy(e))
+            if (!CodeUsed(s))
+            {
+                var node = NodeFor(e.id);
+                if (node != null) FurnitureSounds.Play(FurnitureSounds.Kind.Beep, node.HighlightRoot.position, 0.8f);
+                ShowCodeOnPhone(s);
+            }
+    }
+
+    void ShowCodeOnPhone(CodeSecret s)
+    {
+        expiredCodes.Remove(s.id);
+        string id = s.id;
+        string text = !string.IsNullOrEmpty(s.smsText) ? Engine.Text(s.smsText) : $"Your code is <b>{Engine.SecretValue(s.id)}</b>.";
+        PhoneGlance.Show(string.IsNullOrEmpty(s.smsSender) ? "Unknown" : s.smsSender, text, s.expiresSeconds, () =>
+        {
+            expiredCodes.Add(id);
+            Toast("The code on your phone has expired. Scan your badge again for a new one.", 4f);
+            Progressed?.Invoke();
+        });
+    }
+
+    /// <summary>Using the sender again (scanning the badge again) sends a new code, while its lock is still closed.</summary>
+    bool ResendOneTimeCode(PuzzleElement e)
+    {
+        bool sent = false;
+        foreach (var s in CodesSentBy(e))
+        {
+            if (CodeUsed(s)) continue;
+            Engine.ReissueSecret(s.id);
+            var node = NodeFor(e.id);
+            if (node != null) FurnitureSounds.Play(FurnitureSounds.Kind.Beep, node.HighlightRoot.position, 0.8f);
+            ShowCodeOnPhone(s);
+            sent = true;
+        }
+        if (sent) Toast("Beep. A new code is on its way to your phone.", 3f);
+        return sent;
+    }
+
+    // ---------- Examine mode (2026-12-17) ----------
+
+    /// <summary>
+    /// Takes a small piece of evidence in hand (ExamineView). With a back text the clue only counts once the player has
+    /// turned it over; without one it counts as soon as it is in hand. Locked or not-yet-available elements use the
+    /// normal flow (rattle, lock panel). Returns false when examine mode can't be used.
+    /// </summary>
+    bool TryExamine(PuzzleNode node, PuzzleElement e)
+    {
+        bool opened = State.IsOpened(e.id);
+        if (!opened && (e.IsLocked || !Engine.AllMet(e.requires))) return false;
+        bool hasBack = !string.IsNullOrEmpty(e.backText);
+        var docs = new StringBuilder();
+        foreach (var reward in e.rewards)
+            if (reward != null && reward.type == PuzzleRewardType.AddEvidence)
+                docs.Append(docs.Length > 0 ? "\n\n" : "").Append($"<b>{reward.title}</b>\n{Engine.Text(reward.body)}");
+        string flavour = Engine.Text(e.flavourText);
+        string front = hasBack ? flavour : flavour + (docs.Length > 0 ? (flavour.Length > 0 ? "\n\n" : "") + docs : "");
+        string back = hasBack ? Engine.Text(e.backText) + (docs.Length > 0 ? "\n\n" + docs : "") : "";
+        string name = string.IsNullOrEmpty(e.displayName) ? "Evidence" : Capitalise(e.displayName);
+        var req = new ExamineView.Request
+        {
+            title = name,
+            front = front,
+            back = back,
+            photo = e.displayName != null && e.displayName.Contains("photo"),
+            from = Centre(node.HighlightRoot),
+            onBackSeen = () => { if (!State.IsOpened(e.id)) RevealExamined(node, e); },
+            onClosed = full =>
+            {
+                if (!full) return;
+                // READ: the full-size reader shows both sides, so it counts as having looked at everything.
+                if (!State.IsOpened(e.id)) RevealExamined(node, e);
+                var pages = new List<DocumentReaderUI.Page>();
+                if (front.Length > 0) pages.Add(new DocumentReaderUI.Page("Front", front));
+                if (back.Length > 0) pages.Add(new DocumentReaderUI.Page("Back", back));
+                if (pages.Count > 0) DocumentReaderUI.Open("Evidence", name, pages);
+            },
+        };
+        if (!ExamineView.Open(req)) return false;
+        if (!opened && !hasBack) StartCoroutine(AfterRealtime(0.5f, () => { if (!State.IsOpened(e.id)) RevealExamined(node, e); }));
+        return true;
+    }
+
+    /// <summary>The examined clue counts as found: rules applied, feedback given, no reader (the player just read it).</summary>
+    void RevealExamined(PuzzleNode node, PuzzleElement e)
+    {
+        var r = Engine.Use(e.id);
+        if (r.outcome != PuzzleEngine.Outcome.Opened) return;
+        if (node != null) node.ShowOpened(true);
+        if (IsKeyFind(r)) InvestigationFeedback.KeyMoment();
+        Reveal(r, false);
+    }
+
+    static System.Collections.IEnumerator AfterRealtime(float seconds, Action then)
+    {
+        yield return new WaitForSecondsRealtime(seconds);
+        then?.Invoke();
+    }
+
+    static Vector3 Centre(Transform t)
+    {
+        bool any = false;
+        var b = new Bounds(t.position, Vector3.zero);
+        foreach (var r in t.GetComponentsInChildren<Renderer>())
+        {
+            if (r.GetComponentInParent<Canvas>() != null) continue;
+            if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+        }
+        return b.center;
+    }
+
+
+    /// <summary>Choose Item locks (2026-12-17): the player picks which carried item to use.</summary>
+    void OpenItemPicker(PuzzleNode node, PuzzleElement e)
+    {
+        var items = new List<(string id, string name, string desc)>();
+        foreach (var id in State.Items)
+        {
+            var it = puzzleSet.Item(id);
+            items.Add((id, Engine.ItemName(id), it != null ? it.description : ""));
+        }
+        string what = string.IsNullOrEmpty(e.displayName) ? "this" : $"the {e.displayName}";
+        InvestigationFeedback.FocusIn();
+        ItemPickerUI.Open($"What do you use on {what}?", items, pick =>
+        {
+            var r = Engine.UseWith(e.id, pick);
+            switch (r.outcome)
+            {
+                case PuzzleEngine.Outcome.Opened:
+                    Present(node, r);
+                    break;
+                case PuzzleEngine.Outcome.WrongItem:
+                case PuzzleEngine.Outcome.Locked:
+                case PuzzleEngine.Outcome.Blocked:
+                    if (node != null && node.Openable != null) node.Openable.Rattle();
+                    FurnitureSounds.Play2D(FurnitureSounds.Kind.Mismatch, 0.7f);
+                    WrongItemUses++;
+                    Toast(r.message, 4f);
+                    break;
+            }
+        });
+    }
+
+    /// <summary>Wrong items tried at Choose Item locks this run (procedure slips; shown in the Case Report).</summary>
+    public int WrongItemUses { get; private set; }
     /// <summary>Using something already opened: a moving piece closes (or opens again and shows its contents).</summary>
     void Revisit(PuzzleNode node, PuzzleElement e)
     {
+        if (ResendOneTimeCode(e)) return;
         var o = node.Openable;
         if (o == null || o.motion == Openable.Motion.None || e.kind == PuzzleElementKind.Device) { ShowContents(e, null); return; }
         if (o.IsOpen) { o.Close(); return; }
@@ -267,12 +482,23 @@ public class PuzzleDirector : MonoBehaviour
 
     void OpenLockPanel(PuzzleNode node, PuzzleElement e)
     {
+        InvestigationFeedback.FocusIn();   // the view eases in while the panel is open (C4)
         var l = e.lockSpec;
         string title = string.IsNullOrEmpty(e.displayName) ? "Lock" : Capitalise(e.displayName);
         // The result is presented after the panel has closed (the reader can't open over another panel).
         PuzzleEngine.Result solved = null;
         void OnSolved() { if (solved != null) Present(node, solved); }
 
+        if (l.type == PuzzleLockType.Select)
+        {
+            SelectLockUI.Open(l.screenApp, title, Engine.Text(l.instruction), l.rows, chosen =>
+            {
+                var r = Engine.Submit(e.id, string.Join("|", chosen));
+                if (r.outcome == PuzzleEngine.Outcome.Opened) { solved = r; return (true, "That's it."); }
+                return (false, r.message);
+            }, OnSolved);
+            return;
+        }
         if (l.type == PuzzleLockType.Sequence)
         {
             SequenceLockUI.Open(title, Engine.Text(l.instruction), l.sequence, order =>
@@ -294,8 +520,29 @@ public class PuzzleDirector : MonoBehaviour
             notebook = NotebookLines(secretName),
             submit = input =>
             {
+                if (CodeExpired(l.secretId)) return (false, "That code has expired. Scan your badge again for a new one.");
+                // Lockout after too many wrong tries (2026-12-17, Level 2): real systems slow guessers down.
+                if (lockedUntil.TryGetValue(e.id, out float until) && Time.unscaledTime < until)
+                    return (false, $"Too many wrong tries. Locked for {Mathf.CeilToInt(until - Time.unscaledTime)} more seconds.");
                 var r = Engine.Submit(e.id, input);
-                if (r.outcome == PuzzleEngine.Outcome.Opened) { solved = r; return (true, "UNLOCKED"); }
+                if (r.outcome == PuzzleEngine.Outcome.Opened)
+                {
+                    solved = r;
+                    if (IsOneTime(l.secretId)) PhoneGlance.Hide();
+                    if (l.lockoutAfter > 0)
+                    {
+                        int guesses = Engine.WrongTries(e.id) + 1;
+                        State.AddNote(e.id + "#guesses", secretName ?? "Guesses",
+                            $"You got in after <b>{guesses} {(guesses == 1 ? "guess" : "guesses")}</b>, using only what was on the desk. An attacker standing here could too.");
+                    }
+                    return (true, "UNLOCKED");
+                }
+                if (r.outcome == PuzzleEngine.Outcome.WrongInput && l.lockoutAfter > 0 && Engine.WrongTries(e.id) % l.lockoutAfter == 0)
+                {
+                    lockedUntil[e.id] = Time.unscaledTime + l.lockoutSeconds;
+                    FurnitureSounds.Play2D(FurnitureSounds.Kind.LockedRattle, 0.8f);
+                    return (false, $"{l.lockoutAfter} wrong tries: the account is locked for {Mathf.RoundToInt(l.lockoutSeconds)} seconds. Lockouts slow down people who guess passwords.");
+                }
                 return (false, r.message);
             },
             onSolved = OnSolved,
@@ -357,11 +604,12 @@ public class PuzzleDirector : MonoBehaviour
         if (node != null) node.ShowOpened(true);
         float wait = r.element.kind == PuzzleElementKind.Pickup ? 0.55f : moves ? o.OpenSeconds * 0.85f : node != null && node.screen != null ? 0.6f : FirstPersonArms.Active ? 0.4f : 0.15f;   // time to see the hand pick it up
         yield return new WaitForSeconds(wait);
+        if (IsKeyFind(r)) { InvestigationFeedback.KeyMoment(); yield return new WaitForSecondsRealtime(0.45f); }
         presenting = false;
         Reveal(r);
     }
 
-    void Reveal(PuzzleEngine.Result r)
+    void Reveal(PuzzleEngine.Result r, bool showReader = true)
     {
         if (levelAudio != null) levelAudio.PlayStar();
 
@@ -377,17 +625,30 @@ public class PuzzleDirector : MonoBehaviour
         if (r.newNotes.Count > 0) sb.Append(TouchMode.Pick($"Written in your Notebook {UIKit.Key("N")}.", "Written in your Notebook."));
         if (r.openedGates.Count > 0)
         {
+            // The arrival itself is announced by the device (QuizManager); the note becomes a short banner.
             foreach (var q in r.openedGates)
             {
                 var g = puzzleSet.Gate(q);
-                if (g != null && !string.IsNullOrEmpty(g.arrivalNote)) sb.Append(" " + Engine.Text(g.arrivalNote));
+                if (g != null && !string.IsNullOrEmpty(g.arrivalNote))
+                    InvestigationFeedback.Show(InvestigationFeedback.BannerKind.Arrival, Engine.Text(g.arrivalNote));
             }
             GatesOpened?.Invoke(r.openedGates);
         }
+        if (IsKeyFind(r))
+        {
+            var titles = new List<string>();
+            foreach (var ev in r.newEvidence) titles.Add(ev.title);
+            foreach (var i in r.newItems) titles.Add(Capitalise(Engine.ItemName(i)));
+            InvestigationFeedback.Show(InvestigationFeedback.BannerKind.KeyEvidence, string.Join("  ·  ", titles),
+                TouchMode.Pick($"Added to your Notebook {UIKit.Key("N")}. Cross-check it against what arrives.", "Added to your Notebook. Cross-check it against what arrives."));
+        }
 
-        bool reader = ShowContents(r.element, r);
+        SendOneTimeCodes(r.element);
+        if (r.element.IsLocked && IsOneTime(r.element.lockSpec.secretId)) PhoneGlance.Hide();   // the code was used (or the step skipped)
+        if (showReader && r.element != null && r.element.kind == PuzzleElementKind.Device) InvestigationFeedback.FocusIn();   // devices: lean in (C4)
+        bool reader = showReader && ShowContents(r.element, r);
         string toast = sb.ToString().Trim();
-        if (toast.Length == 0 && !reader && !string.IsNullOrEmpty(r.element.flavourText)) toast = Engine.Text(r.element.flavourText);
+        if (toast.Length == 0 && !reader && showReader && !string.IsNullOrEmpty(r.element.flavourText)) toast = Engine.Text(r.element.flavourText);
         if (toast.Length > 0)
         {
             if (InteractionGate.UIOpen) pendingToast = toast;   // the HUD is hidden while the reader is open
@@ -553,6 +814,10 @@ public class PuzzleDirector : MonoBehaviour
         if (hud != null) hud.ShowToast(text, seconds);
         else PuzzleToast.Show(text, seconds);
     }
+
+    /// <summary>A key element that just gave the player something new (evidence or an item).</summary>
+    static bool IsKeyFind(PuzzleEngine.Result r) =>
+        r != null && r.element != null && r.element.isKey && (r.newEvidence.Count > 0 || r.newItems.Count > 0);
 
     static string Capitalise(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
 }

@@ -27,6 +27,8 @@ public class RoomPuzzleSet : ScriptableObject
     [Tooltip("The Case Report that closes the room: the player names the incident, shows the evidence and decides the response.")]
     public CaseReport caseReport = new CaseReport();
     public PuzzleHintTuning hints = new PuzzleHintTuning();
+    [Tooltip("What a trusted scam leaves in the room (2026-12-17): a record on the board and in the Case Report. Never the score.")]
+    public RoomConsequence consequence = new RoomConsequence();
 
     public PuzzleElement Element(string id) => string.IsNullOrEmpty(id) ? null : elements.Find(e => e != null && e.id == id);
     public PuzzleItem Item(string id) => string.IsNullOrEmpty(id) ? null : items.Find(i => i != null && i.id == id);

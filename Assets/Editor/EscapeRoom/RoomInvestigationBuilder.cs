@@ -203,6 +203,8 @@ public static class RoomInvestigationBuilder
         // (Dana's jacket and coat stand were removed in the 2026-12-01 redesign: Room 2 has no key hunt.)
         DeskPhoto(c.New("cat_photo", new Vector3(0.85f, 1.15f, 2.38f), 0f, reach: 2.2f), c, "Photo3");   // front-right corner (monitors hide the back)
         WallPaper(c.New("wall_calendar", new Vector3(-1.7f, 1.45f, 3.493f), 0f, reach: 2.6f), c, 0.42f, 0.5f, "Paper", "FolderRed");
+        // 2026-12-17: the investigation board (evidence is pinned here; the case report is filed here). West wall, clear of furniture.
+        Board(OnWall(c, "case_board", new Vector3(-4.5f, 1.5f, 0.3f), Vector3.right), c);
     }
 
     // Room 3 - cyber-ops room, floor y 0, inner walls x +-6, z +-4.5.
@@ -229,6 +231,7 @@ public static class RoomInvestigationBuilder
         BadgeReader(c.New("badge_reader", new Vector3(5.94f, 1.2f, 2.58f), 90f, reach: 2.4f), c);
         Locker(c.New("network_cabinet", new Vector3(5.83f, 1.1f, -2.9f), 90f, reach: 2.6f), c, 0.7f, 0.3f, 0.7f, badgeReader: false);
         DeskPhoto(c.New("family_photo", new Vector3(0.85f, 1.15f, 3.28f), 0f, reach: 2.2f), c, "Photo2");   // front-right corner (monitors hide the back)
+        Board(OnWall(c, "case_board", new Vector3(-6f, 1.5f, -1.9f), Vector3.right), c);
     }
 
     // Room 4 - forensics lab, floor y 0, inner walls x +-6, z +-4.5.
@@ -249,6 +252,7 @@ public static class RoomInvestigationBuilder
         FilingCabinet(c.New("archive_cabinet", new Vector3(-4.2f, 0f, 4.2f), 0f), c, 0.8f, 0.5f, 0.8f);
         WallPaper(c.New("staff_directory", new Vector3(-0.2f, 1.45f, -4.455f), 180f, reach: 2.6f), c, 0.4f, 0.55f, "Paper", "HeaderBlue");
         DeskPhone(c.New("lab_phone", new Vector3(-3.9f, 0.96f, -3.0f), 180f, reach: 2.2f), c);
+        Board(OnWall(c, "case_board", new Vector3(-6f, 1.5f, -2.3f), Vector3.right), c);
     }
 
     // Room 5 - MacLab, floor y 0, inner walls x +-10, z +-7. Entrance on the east wall.
@@ -265,6 +269,8 @@ public static class RoomInvestigationBuilder
         WallPaper(c.New("notice_board", new Vector3(9.958f, 1.45f, 2.0f), 90f, reach: 2.6f), c, 0.9f, 0.6f, "Cork", "Paper");
         FilingCabinet(c.New("records_cabinet", new Vector3(-5.0f, 0f, 6.68f), 0f), c, 0.5f, 0.6f, 1.3f);
         DropBox(c.New("drop_box", new Vector3(-6.4f, 0f, 6.72f), 0f), c);
+        // The finale board hangs beside the drop box: the reports are connected here before they are filed.
+        Board(OnWall(c, "case_board", new Vector3(-8.2f, 1.5f, 7f), Vector3.back), c);
     }
 
     // ------------------------------------------------------------------ furniture (local origin = bottom centre, front = local -Z)
@@ -279,19 +285,72 @@ public static class RoomInvestigationBuilder
         c.Motion(t, pivot, Openable.Motion.Hinge, Vector3.right, angle: 100f);
     }
 
+    /// <summary>
+    /// A steel locker (2026-12-17 redesign: it was a plain dark block). A hollow painted body with a dark inside and a
+    /// shelf, a framed door with louvred vents, hinges and a chrome lift handle, a number card, and - for the
+    /// two-factor locker - an electronic keypad with a status light and a STAFF ONLY sticker. Tall lockers stand on a
+    /// kick plate; short ones (the wall-mounted network cabinet) don't. The door swings on its left edge.
+    /// </summary>
     static void Locker(Transform t, Ctx c, float w, float d, float h, bool badgeReader)
     {
-        c.Box("Body", t, new Vector3(0, h / 2f, 0.01f), new Vector3(w, h, d - 0.02f), "MetalDark");
-        var pivot = c.Empty("DoorPivot", t, new Vector3(-w / 2f, 0, -d / 2f));
-        c.Box("Door", pivot, new Vector3(w / 2f, h / 2f, -0.01f), new Vector3(w - 0.01f, h - 0.02f, 0.02f), "Metal");
-        c.Box("Handle", pivot, new Vector3(w - 0.08f, h * 0.5f, -0.03f), new Vector3(0.025f, 0.14f, 0.025f), "Plastic");
-        c.Box("Vents", pivot, new Vector3(w / 2f, h * 0.85f, -0.025f), new Vector3(w * 0.6f, 0.06f, 0.005f), "Plastic");
+        bool tall = h > 1.2f;
+        float baseH = tall ? 0.1f : 0f, top = h;
+        float front = -d / 2f + 0.02f;          // the body's front plane (the door sits just in front of it)
+        const float k = 0.02f;                  // panel thickness
+
+        // Body: a hollow shell, so an open door shows an inside.
+        c.Box("Back", t, new Vector3(0, (baseH + top) / 2f, d / 2f - k / 2f), new Vector3(w, top - baseH, k), "LockerPaint");
+        c.Box("SideL", t, new Vector3(-w / 2f + k / 2f, (baseH + top) / 2f, (front + d / 2f) / 2f), new Vector3(k, top - baseH, d / 2f - front), "LockerPaint");
+        c.Box("SideR", t, new Vector3(w / 2f - k / 2f, (baseH + top) / 2f, (front + d / 2f) / 2f), new Vector3(k, top - baseH, d / 2f - front), "LockerPaint");
+        c.Box("Top", t, new Vector3(0, top - k / 2f, (front + d / 2f) / 2f), new Vector3(w, k, d / 2f - front), "LockerPaint");
+        c.Box("Floor", t, new Vector3(0, baseH + k / 2f, (front + d / 2f) / 2f), new Vector3(w, k, d / 2f - front), "LockerPaint");
+        c.Box("Inside", t, new Vector3(0, (baseH + top) / 2f, d / 2f - k - 0.003f), new Vector3(w - 2 * k, top - baseH - 2 * k, 0.004f), "Gap");
+        c.Box("Shelf", t, new Vector3(0, baseH + (top - baseH) * 0.8f, (front + d / 2f) / 2f + 0.01f), new Vector3(w - 2 * k, 0.012f, d / 2f - front - 0.04f), "Metal");
+        if (tall)
+        {
+            c.Box("KickPlate", t, new Vector3(0, baseH / 2f, 0.02f), new Vector3(w - 0.03f, baseH, d - 0.04f), "Gap");
+            c.Box("Crown", t, new Vector3(0, top + 0.012f, 0.01f), new Vector3(w + 0.02f, 0.024f, d + 0.01f), "LockerPaint");
+        }
+
+        // Door (hinged at the left edge): framed panel, louvres, hinges, handle.
+        var pivot = c.Empty("DoorPivot", t, new Vector3(-w / 2f, 0, front));
+        float dBot = baseH + 0.005f, dTop = top - 0.005f, dMid = (dBot + dTop) / 2f, dH = dTop - dBot;
+        c.Box("Door", pivot, new Vector3(w / 2f, dMid, -0.01f), new Vector3(w - 0.008f, dH, 0.02f), "LockerPaint");
+        c.Box("DoorInset", pivot, new Vector3(w / 2f, dMid, -0.0215f), new Vector3(w - 0.09f, dH - 0.09f, 0.003f), "Metal");
+        int slats = tall ? 6 : 3;
+        float slatTop = dTop - (tall ? 0.16f : 0.07f);
+        for (int i = 0; i < slats; i++)
+            c.Box("Louvre" + i, pivot, new Vector3(w * 0.45f, slatTop - i * 0.032f, -0.026f), new Vector3(w * 0.5f, 0.01f, 0.01f), "Gap");
+        if (tall)
+            for (int i = 0; i < slats; i++)
+                c.Box("LouvreLow" + i, pivot, new Vector3(w * 0.45f, dBot + 0.08f + i * 0.032f, -0.026f), new Vector3(w * 0.5f, 0.01f, 0.01f), "Gap");
+        c.Cyl("HingeTop", pivot, new Vector3(0.004f, dTop - dH * 0.15f, -0.012f), new Vector3(0.018f, 0.03f, 0.018f), "Chrome");
+        c.Cyl("HingeLow", pivot, new Vector3(0.004f, dBot + dH * 0.15f, -0.012f), new Vector3(0.018f, 0.03f, 0.018f), "Chrome");
+        float hx = w - 0.065f, hy = tall ? dBot + dH * 0.5f : dMid;
+        c.Box("HandlePocket", pivot, new Vector3(hx, hy, -0.0225f), new Vector3(0.05f, 0.15f, 0.004f), "Gap");
+        c.Box("Handle", pivot, new Vector3(hx, hy, -0.032f), new Vector3(0.02f, 0.12f, 0.016f), "Chrome");
+
+        // Number card under the top louvres.
+        float cardY = slatTop - slats * 0.032f - 0.05f;
+        c.Box("CardHolder", pivot, new Vector3(w * 0.45f, cardY, -0.0235f), new Vector3(0.13f, 0.06f, 0.004f), "Chrome");
+        c.Box("Card", pivot, new Vector3(w * 0.45f, cardY, -0.026f), new Vector3(0.11f, 0.045f, 0.002f), "Paper");
+        BoardText(pivot, "CardText", new Vector3(w * 0.45f, cardY, -0.0275f), new Vector2(0.1f, 0.04f), badgeReader ? "OPS  03" : "NET  01", 0.3f, true);
+
         if (badgeReader)
         {
-            // Code keypad only: the badge reader is its own node beside the locker (BadgeReader).
-            c.Box("Keypad", t, new Vector3(w * 0.25f, h * 0.53f, -d / 2f - 0.03f), new Vector3(0.1f, 0.12f, 0.03f), "PlasticLight");
+            // Electronic lock on the door (the badge reader is its own node on the wall beside it, see BadgeReader).
+            float ky = hy + 0.2f;
+            c.Box("Keypad", pivot, new Vector3(hx, ky, -0.032f), new Vector3(0.085f, 0.13f, 0.02f), "Plastic");
+            c.Box("KeypadLed", pivot, new Vector3(hx, ky + 0.048f, -0.0425f), new Vector3(0.05f, 0.012f, 0.003f), "UiRed");
+            for (int r = 0; r < 3; r++)
+                for (int col = 0; col < 3; col++)
+                    c.Box($"Key{r}{col}", pivot, new Vector3(hx - 0.022f + col * 0.022f, ky + 0.015f - r * 0.022f, -0.0425f), new Vector3(0.016f, 0.014f, 0.003f), "PlasticLight");
+            // A STAFF ONLY sticker across the door.
+            float sy = hy - 0.22f;
+            c.Box("Sticker", pivot, new Vector3(w * 0.45f, sy, -0.0245f), new Vector3(w * 0.62f, 0.07f, 0.002f), "WarnYellow");
+            BoardText(pivot, "StickerText", new Vector3(w * 0.45f, sy, -0.026f), new Vector2(w * 0.58f, 0.06f), "2-FACTOR LOCKER\nAUTHORISED STAFF ONLY", 0.25f, true);
         }
-        else c.Box("Lock", pivot, new Vector3(w - 0.08f, h * 0.7f, -0.025f), new Vector3(0.04f, 0.04f, 0.01f), "Metal");
+        else c.Box("Lock", pivot, new Vector3(hx, hy + 0.11f, -0.027f), new Vector3(0.03f, 0.03f, 0.01f), "Chrome");
         c.Motion(t, pivot, Openable.Motion.Hinge, Vector3.up, angle: 100f);
     }
 
@@ -341,6 +400,56 @@ public static class RoomInvestigationBuilder
         f.localRotation = Quaternion.Euler(-12f, 0, 0);
         c.Box("Photo", f, new Vector3(0, 0, -0.6f), new Vector3(0.82f, 0.78f, 0.2f), photo);
         c.Box("Stand", t, new Vector3(0, 0.05f, 0.04f), new Vector3(0.03f, 0.1f, 0.06f), "Frame");
+    }
+
+    /// <summary>
+    /// A new node flush on a wall (2026-12-17): casts from inside the room toward <paramref name="approx"/> and sits
+    /// 2 cm in front of the surface it hits, facing <paramref name="intoRoom"/> (local -Z = front).
+    /// </summary>
+    static Transform OnWall(Ctx c, string id, Vector3 approx, Vector3 intoRoom, float reach = 2.8f)
+    {
+        Physics.SyncTransforms();
+        var from = approx + intoRoom * 2f;
+        var pos = approx + intoRoom * 0.02f;
+        foreach (var h in Physics.RaycastAll(from, -intoRoom, 3f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+        {
+            if (h.transform.IsChildOf(c.root)) continue;
+            pos = h.point + intoRoom * 0.02f;
+            break;
+        }
+        float rotY = Quaternion.LookRotation(-intoRoom).eulerAngles.y;
+        return c.New(id, pos, rotY, reach);
+    }
+
+    /// <summary>The investigation board: a framed corkboard and a hidden card template that EvidenceBoard clones.</summary>
+    static void Board(Transform t, Ctx c)
+    {
+        c.Box("Frame", t, new Vector3(0, 0, 0.0f), new Vector3(1.24f, 0.86f, 0.03f), "Frame");
+        c.Box("Cork", t, new Vector3(0, 0, -0.017f), new Vector3(1.18f, 0.8f, 0.006f), "Cork");
+        c.Box("HeaderStrip", t, new Vector3(0, 0.34f, -0.021f), new Vector3(0.62f, 0.07f, 0.002f), "Paper");
+        BoardText(t, "Header", new Vector3(0, 0.34f, -0.0235f), new Vector2(0.6f, 0.065f), "INVESTIGATION BOARD", 0.45f, true);
+        var tpl = c.Empty("CardTemplate", t, Vector3.zero);
+        c.Box("Sheet", tpl, Vector3.zero, new Vector3(0.23f, 0.15f, 0.003f), "Paper");
+        c.Box("Pin", tpl, new Vector3(0, 0.058f, -0.006f), new Vector3(0.018f, 0.018f, 0.01f), "FolderRed");
+        BoardText(tpl, "Label", new Vector3(0, -0.006f, -0.0022f), new Vector2(0.2f, 0.11f), "Evidence", 0.22f, false);
+        tpl.gameObject.SetActive(false);
+        t.gameObject.AddComponent<EvidenceBoard>();
+    }
+
+    static void BoardText(Transform parent, string name, Vector3 local, Vector2 size, string text, float maxSize, bool bold)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = local;
+        var tmp = go.AddComponent<TMPro.TextMeshPro>();
+        tmp.text = text;
+        tmp.enableAutoSizing = true;
+        tmp.fontSizeMin = 0.05f;   // TextMeshPro world units: 0.1 is about 1 cm
+        tmp.fontSizeMax = maxSize;
+        tmp.fontStyle = bold ? TMPro.FontStyles.Bold : TMPro.FontStyles.Normal;
+        tmp.color = new Color(0.12f, 0.12f, 0.14f);
+        tmp.alignment = TMPro.TextAlignmentOptions.Center;
+        tmp.rectTransform.sizeDelta = size;
     }
 
     static void WallPaper(Transform t, Ctx c, float w, float h, string mat, string accent)
@@ -817,6 +926,11 @@ public static class RoomInvestigationBuilder
                 case "ScreenDark": return Hex("#0E1726");
                 case "UiRed": return Hex("#EF4444");
                 case "UiAmber": return Hex("#F59E0B");
+                // 2026-12-17: steel lockers
+                case "LockerPaint": return Hex("#A7B1BA");
+                case "Chrome": return Hex("#DCE1E7");
+                case "Gap": return Hex("#15181D");
+                case "WarnYellow": return Hex("#F2C230");
                 default: return Color.gray;
             }
         }

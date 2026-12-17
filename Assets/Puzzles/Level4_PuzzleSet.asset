@@ -42,16 +42,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: evidence_stamp
     kind: 2
     displayName: evidence stamp
@@ -63,11 +74,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 0
       id: stamp
@@ -77,6 +93,12 @@ MonoBehaviour:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: custody_form
     kind: 2
     displayName: custody form
@@ -88,11 +110,16 @@ MonoBehaviour:
     lockSpec:
       type: 5
       itemId: stamp
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: The form needs the lab's RECEIVED stamp before anything else.
       consumeItem: 1
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 0
       id: stamped_form
@@ -107,6 +134,12 @@ MonoBehaviour:
     - Paperwork first.
     - Pick up the stamp on the workbench, then stamp the custody form on the light
       table.
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 1
+    hostElement: 
   - id: evidence_locker
     kind: 1
     displayName: evidence locker
@@ -118,11 +151,17 @@ MonoBehaviour:
     lockSpec:
       type: 5
       itemId: stamped_form
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 'The locker only opens for logged evidence: it wants the stamped
+        custody form.'
       consumeItem: 1
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 0
       id: usb_drive
@@ -140,23 +179,113 @@ MonoBehaviour:
     - 
     - Lockers only open with the right paperwork.
     - Hand the stamped custody form to the middle evidence locker.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 1
+    hostElement: 
   - id: sandbox_laptop
     kind: 4
     displayName: analysis laptop
-    prompt: Plug the USB into the analysis laptop
-    flavourText: 'The offline analysis laptop opens the drive safely. One file stands
-      out: <b>Grades_Final.docm</b>.'
+    prompt: Plug something into the analysis laptop
+    flavourText: The offline analysis laptop opens the drive safely. Three files.
+      Check each one's properties before trusting any of them.
     zone: 
     requires: []
     requiresHint: 
     lockSpec:
       type: 5
       itemId: usb_drive
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: Only the seized drive goes into the offline analysis laptop.
       consumeItem: 1
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
+    rewards:
+    - type: 1
+      id: usb_mounted
+      title: 
+      body: 
+    hints:
+    - 
+    - Evidence is opened on a safe, separate machine.
+    - Use the analysis laptop on the workbench with the USB from the locker.
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 1
+    hostElement: 
+  - id: usb_analysis
+    kind: 4
+    displayName: files on the seized USB
+    prompt: Check the files' properties
+    flavourText: 
+    zone: 
+    requires:
+    - type: 2
+      id: sandbox_laptop
+    requiresHint: 
+    lockSpec:
+      type: 6
+      itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: Nobody knows who left this drive. Flag every property that is
+        a <b>warning sign</b>.
+      screenApp: File properties
+      rows:
+      - id: docm_type
+        text: 'Grades_Final.docm   Type: Word document with macros'
+        detail: 
+        flag: 1
+        why: Macros can run code the moment someone clicks Enable Content.
+      - id: docm_from
+        text: 'Grades_Final.docm   Sent by: nobody (found on a desk)'
+        detail: 
+        flag: 1
+        why: No professor sent it.
+      - id: docm_size
+        text: 'Grades_Final.docm   Size: 48 KB'
+        detail: 
+        flag: 0
+        why: 
+      - id: exe_source
+        text: 'PhotoFix_FREE.exe   Downloaded from: an unofficial site'
+        detail: 
+        flag: 1
+        why: Unofficial downloads can hide extra code.
+      - id: exe_perm
+        text: 'PhotoFix_FREE.exe   Wants access to: your contact list'
+        detail: 
+        flag: 1
+        why: A photo editor has no reason to read contacts.
+      - id: exe_works
+        text: 'PhotoFix_FREE.exe   Edits photos: yes, quite well'
+        detail: 
+        flag: 0
+        why: 
+      - id: txt_text
+        text: 'READ_ME.txt   Says: "Your files will be locked until you pay."'
+        detail: 
+        flag: 1
+        why: 'A ransom note: the files can''t be used.'
+      - id: txt_time
+        text: 'READ_ME.txt   Created: Tuesday 2:14 AM'
+        detail: 
+        flag: 0
+        why: 
     rewards:
     - type: 2
       id: usb_files
@@ -171,8 +300,15 @@ MonoBehaviour:
         "Your files will be locked until you pay."'
     hints:
     - 
-    - Evidence is opened on a safe, separate machine.
-    - Use the analysis laptop on the workbench with the USB from the locker.
+    - Not every property is a problem.
+    - Flag the macros, the missing sender, the unofficial download, the contacts
+      permission and the ransom note.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: sandbox_laptop
   - id: lab_phone
     kind: 4
     displayName: lab desk phone
@@ -184,11 +320,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: voicemail
@@ -200,6 +341,12 @@ MonoBehaviour:
     - 
     - A red light means a message is waiting.
     - Play the voicemail on the lab desk phone (light table).
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: staff_directory
     kind: 3
     displayName: staff directory
@@ -211,11 +358,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: staff_directory
@@ -232,23 +384,77 @@ MonoBehaviour:
     - 
     - Who is the dean, really?
     - Read the staff directory by the door.
+    isKey: 0
+    noSkip: 0
+    examine: 1
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: archive_cabinet
     kind: 1
     displayName: records cabinet
     prompt: 
-    flavourText: 'Open cases. On top: the student council''s shared drive, where
-      files were deleted last night.'
+    flavourText: 'Open cases. On top: the student council''s folder. Four log printouts,
+      out of order. Sort them to see what happened.'
     zone: 
     requires: []
     requiresHint: 
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
+    rewards:
+    - type: 3
+      id: council_folder
+      title: Student council case
+      body: Four log printouts about the council's shared drive. Put them in time
+        order.
+    hints:
+    - 
+    - Open cases are filed in the lab.
+    - Open the records cabinet.
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
+  - id: council_timeline
+    kind: 3
+    displayName: council drive logs
+    prompt: Sort the council drive logs
+    flavourText: 
+    zone: 
+    requires:
+    - type: 2
+      id: archive_cabinet
+    requiresHint: 
+    lockSpec:
+      type: 4
+      itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence:
+      - Aug 12  -  Jenny resigns from the student council
+      - 'Sep 1  -  Quarterly access review skipped: drive access list unchanged'
+      - Nov 16, 2:14 AM  -  Jenny's account signs in to the council drive
+      - Nov 16, 2:15 AM  -  37 files deleted from the council drive
+      instruction: Put the printouts in the order they happened. The dates tell you.
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: council_case
@@ -263,14 +469,52 @@ MonoBehaviour:
         (still active)</b>.'
     hints:
     - 
-    - Open cases are filed in the lab.
-    - Open the records cabinet.
+    - Dates first.
+    - August, then September, then the two November entries by time.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: archive_cabinet
+  - id: case_board
+    kind: 0
+    displayName: investigation board
+    prompt: 
+    flavourText: Every record you find is pinned here.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+      screenApp: 
+      rows: []
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   secrets: []
   gates:
   - questionId: slot1
     requires:
     - type: 2
-      id: archive_cabinet
+      id: council_timeline
     arrival: 1
     arrivalNote: Something new just arrived. Check it.
   - questionId: slot2
@@ -296,25 +540,25 @@ MonoBehaviour:
   - questionId: slot5
     requires:
     - type: 2
-      id: sandbox_laptop
+      id: usb_analysis
     arrival: 1
-    arrivalNote: The analysis laptop finished. A new case is waiting.
+    arrivalNote: The file check is done. A new case is waiting.
   - questionId: slot6
     requires:
     - type: 2
-      id: sandbox_laptop
+      id: usb_analysis
     - type: 2
       id: staff_directory
     - type: 2
-      id: archive_cabinet
+      id: council_timeline
     arrival: 1
     arrivalNote: One more case is waiting.
   objectives:
   - id: records
-    text: Check the open case in the records cabinet.
+    text: Sort the council case logs in the records cabinet.
     completeWhen:
     - type: 2
-      id: archive_cabinet
+      id: council_timeline
     focusElements:
     - archive_cabinet
   - id: custody
@@ -333,10 +577,10 @@ MonoBehaviour:
     focusElements:
     - evidence_locker
   - id: usb
-    text: Analyse the USB drive safely.
+    text: 'Analyse the USB drive safely: check its files'' properties.'
     completeWhen:
     - type: 2
-      id: sandbox_laptop
+      id: usb_analysis
     focusElements:
     - sandbox_laptop
   - id: voicemail
@@ -353,22 +597,31 @@ MonoBehaviour:
   - questionId: B18
     evidenceKey: council_case
     why: Jenny left three months ago, but the access list still shows her as active.
+    fact: 'Jenny left <b>three months ago</b>. Access list: Carlo, Bea, Ana, <b>Jenny
+      (still active)</b>. Files deleted at 2:14 AM.'
   - questionId: C17
     evidenceKey: staff_directory
     why: 'The directory: password resets go to the school account only, and the dean''s
       line is ext. 2104. Verify, however urgent the caller sounds.'
+    fact: 'Dean Reyes: ext. <b>2104</b>, reyes@uphsl-binan.example. Password resets
+      go to the <b>school account only</b>.'
   - questionId: B11
     evidenceKey: usb_files
     why: Nobody sent this grades file, and it asks you to enable macros before you
       can see anything.
+    fact: '<b>Grades_Final.docm</b>: has macros, says "Click Enable Content to view
+      your grades". Nobody sent it.'
   - questionId: B12
     evidenceKey: usb_files
     why: 'PhotoFix works as a photo app but secretly copies contacts: useful on the
       outside, harmful inside.'
+    fact: '<b>PhotoFix_FREE.exe</b>: a working photo app from an unofficial site
+      that also copies the contact list.'
   - questionId: B06
     evidenceKey: usb_files
     why: 'The note says the files stay locked until someone pays: nobody can use
       them.'
+    fact: '<b>READ_ME.txt</b>: "Your files will be locked until you pay."'
   caseReport:
     incident: Bait and impersonation
     format: Forensic findings
@@ -457,3 +710,7 @@ MonoBehaviour:
     nudgeSeconds: 80
     allowSkip: 1
     skipAfterSeconds: 45
+  consequence:
+    title: Evidence contaminated
+    body: 'A CONTAMINATED stamp on the case file: trusting {message} let the attacker''s
+      file touch the evidence.'

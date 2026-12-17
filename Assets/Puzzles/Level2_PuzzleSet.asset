@@ -31,16 +31,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: bookshelf
     kind: 0
     displayName: shelf
@@ -52,16 +63,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: waste_bin
     kind: 0
     displayName: bin
@@ -74,16 +96,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: cat_photo
     kind: 3
     displayName: photo on Dana's desk
@@ -95,16 +128,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - What does Dana love?
     - Look at the photo on Dana's desk.
+    isKey: 0
+    noSkip: 0
+    examine: 1
+    backText: '"Mochi, day one at home!"'
+    chooseItem: 0
+    hostElement: 
   - id: wall_calendar
     kind: 3
     displayName: wall calendar
@@ -116,16 +160,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - Important dates end up on calendars.
     - Read the wall calendar behind Dana's desk.
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: dana_computer
     kind: 4
     displayName: Dana's computer
@@ -138,11 +193,16 @@ MonoBehaviour:
     lockSpec:
       type: 3
       itemId: 
+      lockoutAfter: 3
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: dana_password
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 1
       id: computer_unlocked
@@ -162,6 +222,103 @@ MonoBehaviour:
     - People often use a pet's name and a year.
     - 'The cat''s name is on the photo on the desk; the year is on the wall calendar.
       Type them together: name then year.'
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
+  - id: dana_activity
+    kind: 4
+    displayName: Dana's sign-in log
+    prompt: Check Dana's sign-in activity
+    flavourText: 
+    zone: 
+    requires:
+    - type: 2
+      id: dana_computer
+    requiresHint: Unlock Dana's computer first.
+    lockSpec:
+      type: 6
+      itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: Dana works only on this office PC and has been home sick since
+        yesterday afternoon. Flag every sign-in that was <b>not</b> Dana.
+      screenApp: Account activity
+      rows:
+      - id: mon_in
+        text: Mon 08:02   Signed in    OFFICE-PC-07 (this computer)
+        detail: Dana's usual device
+        flag: 0
+        why: 
+      - id: mon_out
+        text: Mon 17:31   Signed out   OFFICE-PC-07
+        detail: 
+        flag: 0
+        why: 
+      - id: tue_in
+        text: Tue 08:05   Signed in    OFFICE-PC-07
+        detail: Dana went home sick at 13:00
+        flag: 0
+        why: 
+      - id: tue_night
+        text: Tue 22:47   Signed in    Unknown Windows laptop
+        detail: 
+        flag: 1
+        why: Dana was at home, sick, and never uses a laptop for work.
+      - id: wed_f1
+        text: Wed 09:18   Sign-in FAILED   Unknown Android phone
+        detail: 
+        flag: 1
+        why: Not Dana's PC, and Dana is off today.
+      - id: wed_f2
+        text: Wed 09:19   Sign-in FAILED   Unknown Android phone
+        detail: 
+        flag: 1
+        why: Someone is guessing the password.
+      - id: wed_f3
+        text: Wed 09:20   Sign-in FAILED   Unknown Android phone
+        detail: 
+        flag: 1
+        why: No lockout stopped the guessing.
+      - id: wed_you
+        text: Wed 09:41   Signed in    OFFICE-PC-07
+        detail: That's you, at Dana's desk
+        flag: 0
+        why: 
+    rewards:
+    - type: 1
+      id: activity_checked
+      title: 
+      body: 
+    - type: 2
+      id: sign_in_log
+      title: Dana's sign-in log
+      body: '<b>Tue 22:47</b>   Signed in from an <b>unknown Windows laptop</b> while
+        Dana was home sick.
+
+        <b>Wed 09:18-09:20</b>   3 failed sign-ins from
+        an unknown Android phone.
+
+        No lockout after wrong passwords. The
+        account has <b>administrator</b> rights.'
+    hints:
+    - 
+    - Who signs in from where?
+    - Dana only uses OFFICE-PC-07. Flag the sign-ins from other devices, including
+      the late-night one.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: dana_computer
   - id: filing_cabinet
     kind: 1
     displayName: filing cabinet
@@ -173,11 +330,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: ticket_log
@@ -204,6 +366,12 @@ MonoBehaviour:
     - 
     - IT keeps today's tickets close by.
     - Open the middle filing cabinet on the east wall.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: printer_cabinet
     kind: 3
     displayName: printer tray
@@ -215,11 +383,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: it_bulletin
@@ -236,6 +409,12 @@ MonoBehaviour:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: comms_desk
     kind: 3
     displayName: your to-do list
@@ -248,11 +427,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: todo
@@ -262,6 +446,44 @@ MonoBehaviour:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 1
+    backText: 
+    chooseItem: 0
+    hostElement: 
+  - id: case_board
+    kind: 0
+    displayName: investigation board
+    prompt: 
+    flavourText: Every record you find is pinned here.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+      screenApp: 
+      rows: []
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   secrets:
   - id: dana_password
     displayName: Dana's password
@@ -278,6 +500,9 @@ MonoBehaviour:
       elementId: wall_calendar
       label: 
       text: Mochi was adopted in <b>2019</b>.
+    expiresSeconds: 0
+    smsSender: 
+    smsText: 
   gates:
   - questionId: slot1
     requires:
@@ -304,6 +529,8 @@ MonoBehaviour:
   - questionId: slot4
     requires:
     - type: 1
+      id: activity_checked
+    - type: 1
       id: computer_unlocked
     - type: 1
       id: ticket_log_read
@@ -322,6 +549,13 @@ MonoBehaviour:
     focusElements:
     - cat_photo
     - wall_calendar
+    - dana_computer
+  - id: activity
+    text: Check Dana's sign-in activity on the computer.
+    completeWhen:
+    - type: 1
+      id: activity_checked
+    focusElements:
     - dana_computer
   - id: desk_papers
     text: Read the printer tray and your to-do list.
@@ -345,26 +579,37 @@ MonoBehaviour:
     evidenceKey: todo
     why: You finished your GCash ID verification in the app last year, so "incomplete
       verification" is false.
+    fact: 'Your to-do list: GCash ID verification <b>done in the app last year</b>.'
   - questionId: B03
     evidenceKey: dana_pw
     why: 'Mochi2019 was guessed from Dana''s desk in minutes: a strong password is
       long, random and not about you.'
+    fact: Dana's password was <b>Mochi2019</b>, worked out from a desk photo and
+      a wall calendar.
   - questionId: B16
     evidenceKey: it_bulletin
     why: 'IT keeps admin accounts for installing software only: malware that gets
       in on a normal account can do far less.'
+    fact: 'IT bulletin: daily work on a <b>normal staff account</b>; admin accounts
+      only for installing approved software.'
   - questionId: B14
     evidenceKey: it_bulletin
     why: The office moved to codes from an app on your own phone, which can't be
       redirected like an SMS.
+    fact: 'IT bulletin: sign-in needs the password <b>and</b> a code from the NovaAuth
+      app on your own phone.'
   - questionId: B01
     evidenceKey: ticket_log
     why: 'Mika''s ticket: a "Registrar" caller used a threat to get a password. That
       is social engineering, not a school process.'
+    fact: '09:05 ticket: a caller "from the Registrar" said Mika''s enrollment would
+      be cancelled unless she gave her <b>portal password</b>.'
   - questionId: B04
     evidenceKey: ticket_log
     why: The ticket shows a schedule button whose text and real address were different.
       Check where a link goes first.
+    fact: '09:31 ticket: the button showed portal.yourschool.edu.example but led
+      to <b>schedule-yourschool.example</b>.'
   caseReport:
     incident: Account takeover attempt
     format: Root cause and fix
@@ -422,3 +667,7 @@ MonoBehaviour:
     nudgeSeconds: 70
     allowSkip: 1
     skipAfterSeconds: 40
+  consequence:
+    title: New sign-in on Dana's account
+    body: 'Dana''s sign-in log has a new line: a session from an unknown device,
+      minutes after you trusted {message}.'

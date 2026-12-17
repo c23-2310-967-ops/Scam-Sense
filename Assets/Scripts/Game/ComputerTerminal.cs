@@ -337,6 +337,9 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
         }
         questionView.Close();
         atHome = false;
+        // 2026-12-17: a follow-up re-check reopens the message while the desktop may still be up; hide it, or the
+        // desktop covers the message and its verdict buttons.
+        if (home != null) home.gameObject.SetActive(false);
         app = ComputerApps.For(msg);
         ShowPane(msg);
         decisionBar.gameObject.SetActive(true);

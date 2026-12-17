@@ -26,6 +26,28 @@ public static class LockEvaluator
         return true;
     }
 
+    /// <summary>Select lock: exactly the flagged rows were chosen (order doesn't matter, duplicates ignored).</summary>
+    public static bool CheckSelection(System.Collections.Generic.IList<SelectRow> rows, System.Collections.Generic.IEnumerable<string> chosen)
+    {
+        if (rows == null || chosen == null) return false;
+        var want = new System.Collections.Generic.HashSet<string>();
+        foreach (var r in rows) if (r != null && r.flag && !string.IsNullOrEmpty(r.id)) want.Add(r.id);
+        var got = new System.Collections.Generic.HashSet<string>();
+        foreach (var c in chosen) if (!string.IsNullOrEmpty(c)) got.Add(c);
+        return want.Count > 0 && want.SetEquals(got);
+    }
+
+    /// <summary>Select lock feedback: how many chosen rows are right, how many flagged rows exist (never which).</summary>
+    public static (int right, int wrong, int total) ScoreSelection(System.Collections.Generic.IList<SelectRow> rows, System.Collections.Generic.IEnumerable<string> chosen)
+    {
+        var flagged = new System.Collections.Generic.HashSet<string>();
+        if (rows != null) foreach (var r in rows) if (r != null && r.flag) flagged.Add(r.id);
+        int right = 0, wrong = 0;
+        var seen = new System.Collections.Generic.HashSet<string>();
+        if (chosen != null) foreach (var c in chosen) if (!string.IsNullOrEmpty(c) && seen.Add(c)) { if (flagged.Contains(c)) right++; else wrong++; }
+        return (right, wrong, flagged.Count);
+    }
+
     /// <summary>"1st", "2nd", "3rd", "4th"... for fragment labels (index is 0-based).</summary>
     public static string Ordinal(int index)
     {

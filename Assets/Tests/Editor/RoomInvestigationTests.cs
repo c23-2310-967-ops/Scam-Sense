@@ -185,7 +185,8 @@ public class RoomInvestigationTests
         var nodes = all.SelectMany(r => r.GetComponentsInChildren<PuzzleNode>(true)).ToList();
         var ids = new HashSet<string>(nodes.Select(n => n.nodeId));
         Assert.AreEqual(nodes.Count, ids.Count, "one node per element id");
-        foreach (var e in set.elements) Assert.IsTrue(ids.Contains(e.id), $"no furniture for element '{e.id}'");
+        // A hosted step (2026-12-17) happens on its host's device and has no furniture of its own.
+        foreach (var e in set.elements) Assert.IsTrue(ids.Contains(string.IsNullOrEmpty(e.hostElement) ? e.id : e.hostElement), $"no furniture for element '{e.id}'");
         foreach (var n in nodes)
         {
             Assert.IsNotNull(set.Element(n.nodeId), $"{n.name}: node id '{n.nodeId}' has no element in the set");

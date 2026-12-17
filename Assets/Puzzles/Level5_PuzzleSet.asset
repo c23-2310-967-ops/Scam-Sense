@@ -35,16 +35,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: lost_found
     kind: 0
     displayName: lost-and-found box
@@ -56,16 +67,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: supply_cabinet
     kind: 1
     displayName: supply cabinet
@@ -77,11 +99,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 0
       id: id_card
@@ -91,6 +118,12 @@ MonoBehaviour:
     - 
     - Supplies can be tools.
     - Open the supply cabinet by the entrance.
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: notice_board
     kind: 3
     displayName: student notice board
@@ -103,11 +136,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: scholarship_post
@@ -121,6 +159,12 @@ MonoBehaviour:
     - 
     - Notice boards hold more than notices.
     - Read the student notice board by the entrance.
+    isKey: 0
+    noSkip: 0
+    examine: 1
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: qr_poster
     kind: 3
     displayName: canteen QR poster
@@ -133,11 +177,16 @@ MonoBehaviour:
     lockSpec:
       type: 5
       itemId: id_card
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 1
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: qr_sticker
@@ -152,6 +201,12 @@ MonoBehaviour:
     - Something about that QR code feels raised.
     - Use the spare ID card from the supply cabinet to lift the QR code on the canteen
       poster.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 1
+    hostElement: 
   - id: records_cabinet
     kind: 1
     displayName: records cabinet
@@ -163,11 +218,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: helpdesk_notes
@@ -183,6 +243,127 @@ MonoBehaviour:
     - 
     - IT keeps notes on every report.
     - Open the records cabinet.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
+  - id: scam_link
+    kind: 3
+    displayName: the reports on the board
+    prompt: Connect the reports on the board
+    flavourText: 
+    zone: 
+    requires:
+    - type: 2
+      id: case_board
+    - type: 2
+      id: notice_board
+    - type: 2
+      id: qr_poster
+    - type: 2
+      id: records_cabinet
+    requiresHint: 'Find the three reports first: the scholarship post, the QR sticker
+      and the help-desk notes.'
+    lockSpec:
+      type: 6
+      itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: Three reports, one pattern. Flag every record where someone <b>pretends
+        to be an official channel</b> to get money or access.
+      screenApp: Investigation board
+      rows:
+      - id: post
+        text: 'Scholarship post: school logo, form shared in a student group'
+        detail: 
+        flag: 1
+        why: A borrowed logo on an unofficial channel.
+      - id: portal
+        text: 'Scholarship Office: official forms only on the student portal'
+        detail: 
+        flag: 0
+        why: 
+      - id: sticker
+        text: A QR sticker over the canteen's printed payment code
+        detail: 
+        flag: 1
+        why: A fake payment page in the canteen's name.
+      - id: paylite
+        text: 'The canteen''s real payment page: paylite.example'
+        detail: 
+        flag: 0
+        why: 
+      - id: refund
+        text: A "refund team" caller asks you to install QuickHelp Remote
+        detail: 
+        flag: 1
+        why: Pretends to be support to see and control your screen.
+      - id: rewards
+        text: '"GCash rewards" pages that ask for your MPIN'
+        detail: 
+        flag: 1
+        why: No real e-wallet asks for your MPIN on a promo page.
+      - id: helpdesk
+        text: The help desk logs every report students make
+        detail: 
+        flag: 0
+        why: 
+    rewards:
+    - type: 3
+      id: pattern
+      title: The pattern
+      body: 'All three reports use the same trick: <b>a fake official channel</b>
+        (a logo, a payment code, a support line) to get your money or your access.'
+    hints:
+    - 
+    - What do the three reports have in common?
+    - 'Flag the records where a scammer borrows an official name: the post, the sticker,
+      the refund caller and the rewards pages.'
+    isKey: 1
+    noSkip: 1
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: case_board
+  - id: case_board
+    kind: 0
+    displayName: investigation board
+    prompt: 
+    flavourText: Every record you find is pinned here.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+      screenApp: 
+      rows: []
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: drop_box
     kind: 1
     displayName: incident drop box
@@ -197,16 +378,23 @@ MonoBehaviour:
       id: qr_poster
     - type: 2
       id: records_cabinet
-    requiresHint: 'The drop box takes a complete report: the scholarship post, the
-      QR sticker and the help-desk notes.'
+    - type: 2
+      id: scam_link
+    requiresHint: 'The drop box takes a complete report: find the three reports,
+      then connect them on the investigation board.'
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: incident_report
@@ -218,6 +406,12 @@ MonoBehaviour:
     - A report needs all of its evidence.
     - Collect the notice-board post, the QR sticker and the help-desk notes, then
       use the incident drop box.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   secrets: []
   gates:
   - questionId: slot1
@@ -289,6 +483,13 @@ MonoBehaviour:
       id: qr_poster
     focusElements:
     - qr_poster
+  - id: connect
+    text: Connect the three reports on the investigation board.
+    completeWhen:
+    - type: 2
+      id: scam_link
+    focusElements:
+    - case_board
   - id: dropbox
     text: File the three reports in the incident drop box.
     completeWhen:
@@ -301,14 +502,20 @@ MonoBehaviour:
     evidenceKey: scholarship_post
     why: Official forms are only on the student portal, and no scholarship office
       needs your ATM PIN.
+    fact: 'Scholarship Office notice: official forms are posted <b>only on the student
+      portal</b>.'
   - questionId: B37
     evidenceKey: helpdesk_notes
     why: 'The help desk already logged this caller: a remote app lets him watch and
       control your screen while you open GCash.'
+    fact: 'Help-desk notes: a "refund team" caller had a student install <b>QuickHelp
+      Remote</b>, then open GCash.'
   - questionId: B39
     evidenceKey: helpdesk_notes
     why: Rented accounts are frozen for receiving stolen money, and they are verified
       under the owner's name.
+    fact: 'Help-desk notes: accounts "rented" for PHP 1,000 a week are now <b>frozen
+      for receiving stolen money</b>.'
   caseReport:
     incident: Coordinated campus campaign
     format: Incident response plan
@@ -370,3 +577,6 @@ MonoBehaviour:
     nudgeSeconds: 90
     allowSkip: 1
     skipAfterSeconds: 50
+  consequence:
+    title: A second victim
+    body: Another student reports losing money to the same trick you trusted in {message}.

@@ -35,16 +35,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: awareness_poster
     kind: 0
     displayName: awareness poster
@@ -56,16 +67,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: coffee_cabinet
     kind: 0
     displayName: coffee cabinet
@@ -77,16 +99,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: wall_clock
     kind: 0
     displayName: wall clock
@@ -98,16 +131,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: network_cabinet
     kind: 0
     displayName: network cabinet
@@ -119,16 +163,27 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards: []
     hints:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: archive_box
     kind: 1
     displayName: archive box
@@ -140,11 +195,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 0
       id: staff_badge
@@ -154,12 +214,18 @@ MonoBehaviour:
     - 
     - New staff badges get left in boxes.
     - Open the archive boxes in the south-west corner.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: badge_reader
     kind: 4
     displayName: badge reader
     prompt: Scan your staff badge
-    flavourText: 'Beep. Badge accepted. Your phone buzzes: <b>"OPS-WS3: Your locker
-      code is {secret:locker_pin}. Staff will NEVER ask you for this code."</b>'
+    flavourText: Beep. Badge accepted. Your phone buzzes with a one-time code. It
+      only works for a minute.
     zone: 
     requires:
     - type: 0
@@ -169,11 +235,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: otp_sms
@@ -188,6 +259,12 @@ MonoBehaviour:
     - 
     - Badges are scanned, not typed.
     - Scan your staff badge at the reader next to the two-factor locker.
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: mfa_locker
     kind: 1
     displayName: two-factor locker
@@ -201,11 +278,16 @@ MonoBehaviour:
     lockSpec:
       type: 2
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: locker_pin
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: call_log
@@ -221,8 +303,14 @@ MonoBehaviour:
     hints:
     - 
     - 'Two checks: something you have and something you know.'
-    - Type the code from the text you got when you scanned your badge (check your
-      Notebook).
+    - Type the code shown on your phone. If it expired, scan your badge again for
+      a new one.
+    isKey: 1
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: shelf_box
     kind: 3
     displayName: box on the top shelf
@@ -235,11 +323,16 @@ MonoBehaviour:
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: bank_letter
@@ -253,23 +346,34 @@ MonoBehaviour:
     - 
     - Important letters get filed up high.
     - Slide out the box on the top shelf.
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   - id: family_photo
     kind: 3
     displayName: family photo
     prompt: 
-    flavourText: 'A photo on your desk: your family at Mom''s birthday. A sticky
-      note from your cousin Migs is stuck to the frame.'
+    flavourText: Your family at Mom's birthday. Cousin Migs is pulling a face at
+      the back.
     zone: 
     requires: []
     requiresHint: 
     lockSpec:
       type: 0
       itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
       consumeItem: 0
       secretId: 
       caseSensitive: 0
       sequence: []
       instruction: 
+      screenApp: 
+      rows: []
     rewards:
     - type: 2
       id: migs_note
@@ -282,6 +386,44 @@ MonoBehaviour:
     - 
     - 
     - 
+    isKey: 0
+    noSkip: 0
+    examine: 1
+    backText: 'Something is stuck to the back of the frame: a note from Migs.'
+    chooseItem: 0
+    hostElement: 
+  - id: case_board
+    kind: 0
+    displayName: investigation board
+    prompt: 
+    flavourText: Every record you find is pinned here.
+    zone: 
+    requires: []
+    requiresHint: 
+    lockSpec:
+      type: 0
+      itemId: 
+      lockoutAfter: 0
+      lockoutSeconds: 20
+      wrongItemText: 
+      consumeItem: 0
+      secretId: 
+      caseSensitive: 0
+      sequence: []
+      instruction: 
+      screenApp: 
+      rows: []
+    rewards: []
+    hints:
+    - 
+    - 
+    - 
+    isKey: 0
+    noSkip: 0
+    examine: 0
+    backText: 
+    chooseItem: 0
+    hostElement: 
   secrets:
   - id: locker_pin
     displayName: Locker code
@@ -294,6 +436,12 @@ MonoBehaviour:
       elementId: badge_reader
       label: 
       text: 'Code texted to your phone: <b>{secret:locker_pin}</b>'
+    expiresSeconds: 60
+    smsSender: OPS-WS3
+    smsText: 'Your locker code is <b>{secret:locker_pin}</b>.
+
+      Staff will <b>NEVER</b>
+      ask you for this code.'
   gates:
   - questionId: slot1
     requires:
@@ -366,29 +514,41 @@ MonoBehaviour:
     evidenceKey: bank_letter
     why: Your bank's real page is verified and has been around since 2010. A week-old
       "Support Team" page with 120 followers is not it.
+    fact: 'PinoyBank''s real page: <b>verified</b>, over 2 million followers, since
+      2010. Hotline on the back of your card.'
   - questionId: B38
     evidenceKey: bank_letter
     why: 'Names, the last 4 digits and a padlock can all be copied. The letter says
       how to check: the hotline on the back of your card.'
+    fact: 'The letter: card ending 4821, and the way to check is <b>the hotline on
+      the back of your card</b>.'
   - questionId: C02
     evidenceKey: migs_note
     why: The scammer went after the code Migs's e-wallet had just sent, not his photos
       or his schedule.
+    fact: 'Migs: the impostor kept asking for <b>the code his e-wallet had just sent
+      him</b>.'
   - questionId: B31
     evidenceKey: migs_note
     why: 'Migs lost his signal, then his MPIN changed: whoever had his number got
       his SMS codes.'
+    fact: 'Migs: his phone showed <b>No SIM</b> for hours, then his MPIN was changed.'
   - questionId: CC2
     evidenceKey: otp_sms
     why: 'The code you just got says staff will never ask for it. No real bank will
       either: hang up and call the number on your card.'
+    fact: 'The text you just received: <b>"Staff will NEVER ask you for this code."</b>'
   - questionId: B07
     evidenceKey: otp_sms
     why: The locker wanted your badge (something you have) and the texted code (something
       you know). One alone was not enough.
+    fact: The locker needed your <b>badge</b> (something you have) <b>and</b> the
+      texted code (something you know).
   - questionId: C08
     evidenceKey: otp_sms
     why: The texted code proved it was really you at the locker. That is authentication.
+    fact: The code went only to <b>your</b> phone, right after <b>your</b> badge
+      was scanned.
   caseReport:
     incident: Phone fraud ring
     format: Caller profile
@@ -454,3 +614,7 @@ MonoBehaviour:
     nudgeSeconds: 80
     allowSkip: 1
     skipAfterSeconds: 45
+  consequence:
+    title: Ops wall alert
+    body: 'The ops wall turns amber: the attacker used what you trusted in {message}
+      to try the company network.'

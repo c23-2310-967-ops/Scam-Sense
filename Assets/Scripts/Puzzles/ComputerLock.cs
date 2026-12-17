@@ -34,6 +34,7 @@ public class ComputerLock : MonoBehaviour, IHighlightable
     TMP_Text lockTitle, lockSub;
     Image bar;
     bool wasLocked, booting;
+    QuizManager quiz;
 
     public string ElementId => Node != null ? Node.nodeId : "";
     PuzzleNode Node => node != null ? node : (node = GetComponent<PuzzleNode>());
@@ -76,7 +77,8 @@ public class ComputerLock : MonoBehaviour, IHighlightable
             if (lockScreen != null && isActiveAndEnabled) StartCoroutine(Boot());
         }
 
-        if (!IsLocked || InteractionGate.UIOpen || PauseMenu.IsPaused) { InteractionPrompt.Clear(this); return; }
+        if (!IsLocked) { UpdateHostedTask(dir); return; }
+        if (InteractionGate.UIOpen || PauseMenu.IsPaused) { InteractionPrompt.Clear(this); return; }
         if (cam == null) { cam = Camera.main; if (cam != null) player = cam.transform.root; }
         if (cam == null) return;
 
@@ -99,6 +101,31 @@ public class ComputerLock : MonoBehaviour, IHighlightable
         }
     }
 
+
+    /// <summary>
+    /// Unlocked: a step that happens on this computer (2026-12-17, e.g. checking Dana's sign-in log) runs on E before
+    /// the desktop opens - unless a message is waiting on this computer, which always comes first.
+    /// </summary>
+    void UpdateHostedTask(PuzzleDirector dir)
+    {
+        if (dir == null || InteractionGate.UIOpen || PauseMenu.IsPaused || !dir.HostedTask(Node.nodeId, out var task)) { InteractionPrompt.Clear(this); return; }
+        if (quiz == null) quiz = FindFirstObjectByType<QuizManager>();
+        var pending = quiz != null ? quiz.PendingMessage : null;
+        if (pending != null && terminal != null && terminal.Serves(pending) && quiz.OpensOnComputer(pending)) { InteractionPrompt.Clear(this); return; }
+        if (quiz != null && quiz.OpenMessage != null) { InteractionPrompt.Clear(this); return; }
+        if (cam == null) { cam = Camera.main; if (cam != null) player = cam.transform.root; }
+        if (cam == null) return;
+        bool looked = LookRaycast.TryGetFirstHit(cam, player, interactDistance, out RaycastHit hit) && hit.transform.IsChildOf(transform);
+        if (!looked) { InteractionPrompt.Clear(this); return; }
+        string label = !string.IsNullOrEmpty(task.prompt) ? task.prompt : $"Check {task.displayName}";
+        InteractionPrompt.Set(this, InteractionPrompt.KeyName(useKey), label, priority: 5, secondary: "Then the desktop opens as usual");
+        var kb = Keyboard.current;
+        if (kb != null && kb[useKey].wasPressedThisFrame && !InteractionGate.InteractBlocked)
+        {
+            InteractionGate.ConsumeInteract();   // the computer itself ignores this press
+            dir.UseHosted(Node, task);
+        }
+    }
     void OnDisable() => InteractionPrompt.Clear(this);
 
     // ---------- Lock screen and start-up ----------

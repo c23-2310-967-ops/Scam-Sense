@@ -49,7 +49,7 @@ public class PuzzleNode : MonoBehaviour, IInteractable, IHighlightable
 
     public float InteractDistance => interactDistance;
     // A computer behind a ComputerLock is handled by the lock (and, once unlocked, by the computer itself).
-    public bool CanFocus => isActiveAndEnabled && !Busy && Element != null && GetComponent<ComputerLock>() == null && GetComponent<InvestigationStation>() == null;
+    public bool CanFocus => isActiveAndEnabled && !Busy && Element != null && GetComponent<ComputerLock>() == null && GetComponent<InvestigationStation>() == null && GetComponent<EvidenceBoard>() == null;
     public string PromptText => Director != null ? Director.PromptFor(this) : "";
     public string PromptSecondary => Director != null ? Director.SecondaryFor(this) : null;
     public void Interact() { if (Director != null && !Busy) Director.Use(this); }

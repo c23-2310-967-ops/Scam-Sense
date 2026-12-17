@@ -66,7 +66,7 @@ public class PuzzleHintDirector : MonoBehaviour
             Tip($"{(string.IsNullOrEmpty(nudge) ? director.Engine.Text(o.text) : nudge)}   Press {UIKit.Key("H")} for a clue.", 9f);
             Glint(focus);
         }
-        if (tier >= 3 && tuning.allowSkip && !skipOffered && sinceExplicit >= tuning.skipAfterSeconds && focus != null)
+        if (tier >= 3 && tuning.allowSkip && !skipOffered && sinceExplicit >= tuning.skipAfterSeconds && focus != null && !focus.noSkip)
         {
             skipOffered = true;
             Tip($"Still stuck? Press {UIKit.Key("H")} again to skip this step.", 9f);
@@ -74,7 +74,7 @@ public class PuzzleHintDirector : MonoBehaviour
 
         var kb = Keyboard.current;
         if (kb == null || !kb[hintKey].wasPressedThisFrame) return;
-        if (skipOffered && focus != null)
+        if (skipOffered && focus != null && !focus.noSkip)
         {
             director.SkipStep(focus.id);
             return;
@@ -107,7 +107,8 @@ public class PuzzleHintDirector : MonoBehaviour
     /// <summary>A short, soft pulse of light at the element's furniture.</summary>
     void Glint(PuzzleElement e)
     {
-        var node = e != null ? director.NodeOf(e.id) : null;
+        // A hosted step (2026-12-17) glints the furniture it runs on.
+        var node = e != null ? director.NodeOf(string.IsNullOrEmpty(e.hostElement) ? e.id : e.hostElement) : null;
         if (node == null || !node.isActiveAndEnabled) return;
         StartCoroutine(Pulse(Centre(node.HighlightRoot)));
     }
