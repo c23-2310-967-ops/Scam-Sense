@@ -38,7 +38,7 @@ public class PlayerInteractor : MonoBehaviour
 
         // Doors
         var door = hit.distance <= interactDistance ? hit.collider.GetComponentInParent<Door>() : null;
-        if (door != null)
+        if (door != null && door.GetComponent<RoomExitDoor>() == null)   // the locked exit is used like any IInteractable below
         {
             if (door.IsMoving) { InteractionPrompt.Clear(this); return; }   // let the swing finish first
             InteractionPrompt.Set(this, key, door.IsOpen ? "Close door" : "Open door", priority: 1);

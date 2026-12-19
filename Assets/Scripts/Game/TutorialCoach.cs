@@ -115,8 +115,8 @@ public class TutorialCoach : MonoBehaviour
                 break;
             case Step.Interact:
                 Show(UIKit.PopupTone.Info, "CONTROLS 2 OF 3", "Use things",
-                    $"Things you can use <b>glow blue</b>. Look at one and press {K("E")}.\n" +
-                    $"<color={UIKit.HexSecondary}>On a chair? Press {K("E")} " + TouchMode.Pick($"or {K("Space")} ", "") + "to stand up.</color>",
+                    $"Things you can use <b>glow blue</b>. Look at one and " + TouchMode.Pick($"press {K("E")}", "tap the prompt that appears") + ".\n" +
+                    TouchMode.Pick($"<color={UIKit.HexSecondary}>On a chair? Press {K("E")} or {K("Space")} to stand up.</color>", $"<color={UIKit.HexSecondary}>On a chair? Tap {K("Space")} to stand up.</color>"),
                     "NEXT  (Enter)", () => Go(Step.Menus));
                 break;
             case Step.Menus:
@@ -314,8 +314,8 @@ public class TutorialCoach : MonoBehaviour
     void RefreshWaiting(bool force)
     {
         bool arrived = quiz.PendingMessage != null;
-        string bodyText = arrived ? $"<b>Text?</b> Press {K("E")} to open it on your phone.\n<b>Email or web page?</b> Look at a computer screen and press {K("E")}."
-                                  : $"Explore the room. When a new message pops up, press {K("E")} to open it.";
+        string bodyText = arrived ? TouchMode.Pick($"<b>Text?</b> Press {K("E")} to open it on your phone.\n<b>Email or web page?</b> Look at a computer screen and press {K("E")}.", "<b>Text?</b> Tap the message alert to open it.\n<b>Email or web page?</b> Look at a computer screen and tap the prompt.")
+                                  : TouchMode.Pick($"Explore the room. When a new message pops up, press {K("E")} to open it.", "Explore the room. When a new message pops up, tap it to open it.");
         if (!force && bodyText == shownBody) return;
         Show(UIKit.PopupTone.Info, "GET READY", arrived ? "Your first question has arrived" : "Your first question is on its way", bodyText, null, null);
     }

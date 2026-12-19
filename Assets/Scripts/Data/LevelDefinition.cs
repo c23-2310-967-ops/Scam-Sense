@@ -146,6 +146,16 @@ public class LevelDefinition : ScriptableObject
     [Tooltip("Scene loaded by Continue. Must be in the Build Profile scene list. Leave empty until the scene exists.")]
     public string nextSceneName = "";
 
+    [Header("Exit Key (opens the door to the next room; unused in the last room)")]
+    [Tooltip("Name of the key this case rewards, e.g. Office Key. Empty = Room Key. Which room it opens is Next Level Id.")]
+    public string exitKeyName = "";
+    [Tooltip("Colour of the tag on the key.")]
+    public Color exitKeyColor = new Color(0.22f, 0.74f, 0.97f);
+    [Tooltip("Where the key appears, as the player reads it: it is ... (e.g. on the desk upstairs).")]
+    public string exitKeyPlace = "it is in this room";
+    [Tooltip("What the player calls the way out, e.g. front door.")]
+    public string exitDoorName = "exit door";
+
     [Header("Results")]
     [Tooltip("Short lessons shown on the results screen.")]
     public string[] lessons;

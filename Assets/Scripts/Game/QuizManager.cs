@@ -362,10 +362,18 @@ public class QuizManager : MonoBehaviour
         computerQuestion = Current.HasChoices && ForComputer(Current) && ComputerFree(Current) ? Current : null;
         if (hud != null) hud.ShowNotification(Current, NeedsComputer(Current) ? (string.IsNullOrEmpty(Current.stationId) ? (Current.HasChoices ? "Check it on a computer" : "Read it at a computer") : $"Flagged on workstation {Current.stationId}")
                                                      : NeedsCaseTerminal(Current) ? "Submit at the final case terminal"
-                                                     : $"Press {UIKit.Key(InteractionPrompt.KeyName(interactKey))} to {(OpensOnPhone(Current) ? IsCall(Current) ? "answer" : "look" : "read")}", OpensOnPhone(Current));   // key cap, like every other key hint
+                                                     : $"{TouchMode.Pick($"Press {UIKit.Key(InteractionPrompt.KeyName(interactKey))}", "Tap here")} to {(OpensOnPhone(Current) ? IsCall(Current) ? "answer" : "look" : "read")}", OpensOnPhone(Current));   // key cap, like every other key hint
         if (hud != null)
         {
             string key = UIKit.Key(InteractionPrompt.KeyName(interactKey));
+            if (TouchMode.On)
+                hud.SetNextStep(NeedsCaseTerminal(Current) ? "Check the evidence, then tap the prompt at the final case terminal."
+                              : NeedsComputer(Current) ? (string.IsNullOrEmpty(Current.stationId)
+                                    ? $"New {ComputerApps.Item(ComputerApps.For(Current))}! Look at a computer screen and tap the prompt."
+                                    : $"Go to workstation <b>{Current.stationId}</b>, look at the screen and tap the prompt.")
+                              : IsCall(Current) ? "Your phone is ringing! Tap the call alert to answer it."
+                              : "Something new arrived! Tap the alert to open it.");
+            else
             hud.SetNextStep(NeedsCaseTerminal(Current) ? $"Check the evidence, then press {key} at the final case terminal."
                           : NeedsComputer(Current) ? (string.IsNullOrEmpty(Current.stationId)
                                 ? $"New {ComputerApps.Item(ComputerApps.For(Current))}! Look at a computer screen and press {key}."

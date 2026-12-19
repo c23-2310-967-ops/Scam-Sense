@@ -68,7 +68,7 @@ public class ResultsUI : MonoBehaviour
         bool good = r.hasNextRoom ? r.nextRoomUnlocked : r.metRequirement;
         string icon = good ? $"<color={UIKit.HexSafe}>✓</color>  " : $"<color={UIKit.HexDanger}>×</color>  ";
         string next = !r.hasNextRoom && good ? "Replay any room to beat your best score."
-                    : r.nextRoomUnlocked && r.nextSceneAvailable ? "Next: press <b>NEXT ROOM</b>."
+                    : r.nextRoomUnlocked && r.nextSceneAvailable ? $"Next: press <b>{NextLabel(r)}</b>."
                     : r.nextRoomUnlocked ? "The next room is coming soon."
                     : $"Next: press <b>REPLAY LEVEL</b> and reach <b>{r.requiredScore}</b> points.";
         unlockText.text = icon + r.unlockMessage + $"\n<size=85%><color={UIKit.HexSecondary}>{next}</color></size>";
@@ -87,7 +87,7 @@ public class ResultsUI : MonoBehaviour
         continueButton.gameObject.SetActive(r.hasNextRoom);
         UIKit.SetInteractable(continueButton, r.nextRoomUnlocked && r.nextSceneAvailable);
         UIKit.SetLabel(continueButton, !r.nextRoomUnlocked ? "NEXT ROOM: LOCKED"
-                                     : !r.nextSceneAvailable ? "NEXT ROOM: COMING SOON" : "NEXT ROOM");
+                                     : !r.nextSceneAvailable ? "NEXT ROOM: COMING SOON" : NextLabel(r));
         UIKit.SetInteractable(replayButton, true);
         UIKit.SetInteractable(menuButton, true);
 
@@ -110,6 +110,9 @@ public class ResultsUI : MonoBehaviour
 
     string ScoreLabel(int score, int max) =>
         $"<size=76><b>{score}</b></size><size=36><color={UIKit.HexSecondary}> / {max} points</color></size>";
+
+    /// <summary>The button that goes on: to the key in the room, to the exit door (replays), or straight to the next room.</summary>
+    static string NextLabel(GameManager.LevelResult r) => !r.hasExitDoor ? "NEXT ROOM" : r.keyEarned ? "GET YOUR KEY" : "GO TO THE DOOR";
 
     public void Hide() => root.gameObject.SetActive(false);
 

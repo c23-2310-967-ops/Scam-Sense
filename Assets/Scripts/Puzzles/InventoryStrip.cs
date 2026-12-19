@@ -17,6 +17,23 @@ public class InventoryStrip : MonoBehaviour
     CanvasGroup group;
     int lastCount = -1;
 
+    static InventoryStrip current;
+    static string roomKey;   // the key to the next room (RoomExitDoor); null = not owned
+
+    /// <summary>Shows the key to the next room in the strip (null = none); a new one makes the strip pulse.</summary>
+    public static void SetRoomKey(string keyName, bool isNew)
+    {
+        roomKey = keyName;
+        if (current == null) return;
+        current.Refresh();
+        if (isNew && current.isActiveAndEnabled) current.StartCoroutine(current.Pulse());
+    }
+
+    void Awake() => current = this;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() { current = null; roomKey = null; }
+
     public void Bind(PuzzleDirector d)
     {
         if (director != null) director.State.Changed -= Refresh;
@@ -29,6 +46,7 @@ public class InventoryStrip : MonoBehaviour
     void OnDestroy()
     {
         if (director != null && director.State != null) director.State.Changed -= Refresh;
+        if (current == this) current = null;
     }
 
     void LateUpdate()
@@ -41,6 +59,7 @@ public class InventoryStrip : MonoBehaviour
         if (text == null || director == null) return;
         var s = director.State;
         var sb = new StringBuilder();
+        if (!string.IsNullOrEmpty(roomKey)) sb.Append($"<color={UIKit.HexWarning}>KEY</color>  <b>{roomKey}</b>     ");
         if (s.Items.Count > 0)
         {
             sb.Append($"<color={UIKit.HexSecondary}>ITEMS</color>  ");

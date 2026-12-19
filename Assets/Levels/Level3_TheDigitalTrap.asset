@@ -521,6 +521,10 @@ MonoBehaviour:
   minScoreToUnlockNext: 430
   nextLevelId: level_4
   nextSceneName: Room4_DigitalForensicsLab
+  exitKeyName: Forensics Lab Key
+  exitKeyColor: {r: 0.35, g: 0.85, b: 0.45, a: 1}
+  exitKeyPlace: it is inside the two-factor locker
+  exitDoorName: exit door
   lessons:
   - 'An OTP approves payments: never share it.'
   - Two-factor login protects you only while you keep the code to yourself.

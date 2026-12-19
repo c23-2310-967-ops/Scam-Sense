@@ -17,7 +17,7 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 /// Development-only check of the phone version. Plays the whole game by itself with simulated finger touches and saves
 /// a screenshot of every screen plus a log (tour.txt) of what worked. Compiled out of release builds.
 /// Run by Tools > Scam Sense > Android > Build Touch Test (a separate "Scam Sense Tour" program, so real saves are
-/// never touched): ScamSenseTour.exe -touch -tour C:\folder [-tourlevel 2]
+/// never touched): ScamSenseTour.exe -touch -tour C:\folder [-tourlevel 2] [-tourkeep]
 /// </summary>
 public class TouchTour : MonoBehaviour
 {
@@ -35,7 +35,7 @@ public class TouchTour : MonoBehaviour
         if (i < 0 || i + 1 >= args.Length || Application.productName != TestProduct) return;
         folder = args[i + 1];
         Directory.CreateDirectory(folder);
-        PlayerPrefs.DeleteAll();   // this is the test program's own storage, never the real game's
+        if (!args.Contains("-tourkeep")) PlayerPrefs.DeleteAll();   // a fresh player, unless testing a restart; this is the test program's own storage, never the real game's
         var go = new GameObject("TouchTour");
         DontDestroyOnLoad(go);
         go.AddComponent<TouchTour>();
@@ -186,7 +186,8 @@ public class TouchTour : MonoBehaviour
             {
                 yield return new WaitForSecondsRealtime(2.5f);
                 yield return Shot(p + "results");
-                Log($"{p} FINISHED in {Time.realtimeSinceStartup - start:0} s, {answered} answers, next room button: {Find("NEXT ROOM") != null}");
+                Log($"{p} FINISHED in {Time.realtimeSinceStartup - start:0} s, {answered} answers, onward button: {new[] { "NEXT ROOM", "GET YOUR KEY", "GO TO THE DOOR" }.FirstOrDefault(x => Find(x) != null) ?? "none"}");
+                yield return KeyAndDoor(p);
                 yield break;
             }
 
@@ -202,6 +203,17 @@ public class TouchTour : MonoBehaviour
                 station.Use();
                 yield return new WaitForSecondsRealtime(1.2f);
                 yield return Shot(p + "station");
+                continue;
+            }
+
+            // Rooms 2-5 file the report at the investigation board: stand up, walk over and tap its prompt.
+            var board = EvidenceBoard.Current;
+            if (board != null && board.ReportPending && !InteractionGate.UIOpen && Go.Select(Find).All(x => x == null))
+            {
+                yield return StandUp(p);
+                Log(p + "filing the report at the investigation board");
+                yield return StandAndTap(p, board.GetComponentInChildren<Collider>().bounds.center, "board");
+                if (!CaseReportUI.IsOpen && board.ReportPending) { Log(p + "BOARD TAP DID NOT OPEN THE REPORT; using it directly"); board.Use(); yield return new WaitForSecondsRealtime(1f); }
                 continue;
             }
 
@@ -249,11 +261,12 @@ public class TouchTour : MonoBehaviour
                 continue;
             }
 
-            if (quiz.PendingMessage == null && Find("Exit computer") != null) { yield return TapLabel("Exit computer"); continue; }
+            if ((quiz.PendingMessage == null || !quiz.OpensOnComputer(quiz.PendingMessage)) && Find("Exit computer") != null) { yield return TapLabel("Exit computer"); continue; }
             if (InteractionGate.UIOpen) continue;
             if (!checkedControls)
             {
                 checkedControls = true;
+                yield return LockedDoor(p);
                 yield return CheckControls(p);
                 continue;
             }
@@ -270,11 +283,164 @@ public class TouchTour : MonoBehaviour
             {
                 var o = puzzles.Engine.CurrentObjective();
                 var focus = o != null ? puzzles.Engine.NextFocus(o) : null;
-                if (focus != null) { puzzles.SkipStep(focus.id); yield return new WaitForSecondsRealtime(0.6f); }
+                // A step done on an opened device (the sign-in log on a computer, the board's links) has no furniture of its own.
+                PuzzleElement hosted = null;
+                if (o != null && focus == null) foreach (var id in o.focusElements) if (puzzles.HostedTask(id, out hosted)) break;
+                if (hosted != null)
+                {
+                    Log(p + "skipping the hosted step " + hosted.id);
+                    if (hosted.noSkip) puzzles.Engine.Skip(hosted.id); else puzzles.SkipStep(hosted.id);
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    continue;
+                }
+                if (focus != null) { puzzles.SkipStep(focus.id); yield return new WaitForSecondsRealtime(0.6f); continue; }
+                if (seen.Add("stuck" + (o != null ? o.id : "none"))) Log(p + "nothing to skip; objective " + (o != null ? o.id : "none"));
+            }
+            // Still nothing: tap whatever prompt is showing (the prompt is the touch screen's USE).
+            var pill = GameObject.Find("Prompt Pill");
+            if (pill != null && pill.activeInHierarchy && seen.Add("pill" + Time.frameCount / 600))
+            {
+                Log(p + "tapping the prompt: " + string.Join(" ", pill.GetComponentsInChildren<TMP_Text>().Select(x => x.text)));
+                if (Point((RectTransform)pill.transform, out var at) && EventSystem.current != null)
+                {
+                    var hits = new List<RaycastResult>();
+                    EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = at }, hits);
+                    Log(p + "under the finger at " + at + ": " + string.Join(" > ", hits.Select(h => h.gameObject.name)));
+                }
+                yield return TapNamed("Prompt Pill");
+                yield return new WaitForSecondsRealtime(1f);
+                Log(p + "after the tap: seated " + SittableChair.PlayerSeated + ", window open " + InteractionGate.UIOpen);
             }
         }
         yield return Shot(p + "TIMEOUT");
         Log(p + " TIMED OUT; visible buttons: " + string.Join(" | ", ButtonLabels()));
+    }
+
+    // ---------- The key and the exit door ----------
+
+    /// <summary>Before the case is solved: the door refuses, and the key is not in the room.</summary>
+    IEnumerator LockedDoor(string p)
+    {
+        var exit = FindFirstObjectByType<RoomExitDoor>();
+        if (exit == null) { Log(p + "no exit door (right for the last room only)"); yield break; }
+        var motor = FindFirstObjectByType<PlayerMotor>();
+        Vector3 home = motor.transform.position;
+        Quaternion facing = motor.transform.rotation;
+        Log($"{p}KEY CHECK key hidden before the case is solved: {!exit.pickup.model.gameObject.activeInHierarchy && !exit.pickup.CanFocus}");
+        yield return StandAndTap(p, exit.GetComponent<Collider>().bounds.center, "locked_door");
+        yield return Shot(p + "door_locked");
+        Log($"{p}KEY CHECK door stays locked without the key: {exit.Current == RoomExitDoor.State.Locked && !exit.GetComponent<Door>().IsOpen}");
+        Place(motor, home, facing);
+        yield return new WaitForSecondsRealtime(0.4f);
+    }
+
+    /// <summary>After the results: take the key (first time) or go straight to the door (replay), open it and walk out.</summary>
+    IEnumerator KeyAndDoor(string p)
+    {
+        var exit = FindFirstObjectByType<RoomExitDoor>();
+        string button = Find("GET YOUR KEY") != null ? "GET YOUR KEY" : Find("GO TO THE DOOR") != null ? "GO TO THE DOOR" : null;
+        if (exit == null || button == null) { Log($"{p}no key to take here (exit door {exit != null})"); yield break; }
+        yield return TapLabel(button);
+        yield return new WaitForSecondsRealtime(3f);
+        yield return StandUp(p);
+        yield return Shot(p + "key_waiting");
+        Log($"{p}KEY CHECK {button}: door state {exit.Current}, window open {InteractionGate.UIOpen}");
+        if (button == "GET YOUR KEY")
+        {
+            yield return StandAndTap(p, exit.GetComponent<Collider>().bounds.center, "door_before_key");
+            Log($"{p}KEY CHECK door still locked until the key is picked up: {exit.Current == RoomExitDoor.State.KeyWaiting}");
+            yield return StandAndTap(p, exit.pickup.transform.position, "key", 0.3f);
+            yield return Shot(p + "key_in_view");
+            yield return new WaitForSecondsRealtime(2.2f);
+            yield return Shot(p + "key_taken");
+            Log($"{p}KEY CHECK key taken: {exit.pickup.IsTaken}; a second one is refused: {!exit.pickup.Reward("again", Color.white, null)}");
+        }
+        else Log($"{p}KEY CHECK no second key on a replay: {!exit.pickup.IsWaiting && !exit.pickup.IsTaken}");
+        string from = SceneManager.GetActiveScene().name;
+        yield return StandAndTap(p, exit.GetComponent<Collider>().bounds.center, "door", 0.6f);
+        yield return Shot(p + "door_key_in_lock");
+        yield return new WaitForSecondsRealtime(1.3f);
+        yield return Shot(p + "door_swinging");
+        yield return new WaitForSecondsRealtime(2.5f);
+        yield return Shot(p + "door_open");
+        Log($"{p}KEY CHECK door opened with the key: {exit.Current == RoomExitDoor.State.Open}");
+        // Walk out on the stick, like a player: no teleport.
+        var player = FindFirstObjectByType<PlayerMotor>().transform;
+        Aim(player.position + Vector3.up + exit.threshold.forward * 4f);
+        Vector2 stick = new Vector2(Screen.width * 0.12f, Screen.height * 0.24f);
+        for (int i = 0; i < 6 && !SceneLoader.Busy; i++) yield return Drag(stick, stick + Vector2.up * Screen.height * 0.16f, 0.8f);
+        Log($"{p}KEY CHECK walking out starts the next room: {SceneLoader.Busy}");
+        for (float t = 0f; t < 25f && (SceneLoader.Busy || SceneManager.GetActiveScene().name == from); t += 0.5f) yield return new WaitForSecondsRealtime(0.5f);
+        yield return new WaitForSecondsRealtime(2f);
+        yield return Shot(p + "next_room");
+        Log($"{p}KEY CHECK arrived in {SceneManager.GetActiveScene().name}");
+    }
+
+    IEnumerator StandUp(string p)
+    {
+        if (!SittableChair.PlayerSeated) yield break;
+        for (float t = 0f; t < 6f && GameObject.Find("STAND Touch") == null; t += 0.3f) yield return new WaitForSecondsRealtime(0.3f);   // the touch buttons return just after a window closes
+        yield return TapNamed("STAND Touch");
+        yield return new WaitForSecondsRealtime(1.5f);
+        Log(p + "stood up: " + !SittableChair.PlayerSeated);
+    }
+
+    static void Place(PlayerMotor motor, Vector3 at, Quaternion rot)
+    {
+        var cc = motor.GetComponent<CharacterController>();
+        cc.enabled = false;
+        motor.transform.SetPositionAndRotation(at, rot);
+        cc.enabled = true;
+    }
+
+    static void Aim(Vector3 target)
+    {
+        var motor = FindFirstObjectByType<PlayerMotor>();
+        var look = FindFirstObjectByType<MouseLook>();
+        Vector3 flat = Vector3.ProjectOnPlane(target - motor.transform.position, Vector3.up);
+        motor.transform.rotation = Quaternion.LookRotation(flat);
+        Vector3 to = target - look.transform.position;
+        float pitch = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+        typeof(MouseLook).GetField("pitch", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.SetValue(look, pitch);
+        look.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+    }
+
+    /// <summary>Stands on free floor within reach of <paramref name="target"/> with a clear view of it, then taps its prompt.</summary>
+    IEnumerator StandAndTap(string p, Vector3 target, string what, float after = 1f)
+    {
+        var motor = FindFirstObjectByType<PlayerMotor>();
+        var cc = motor.GetComponent<CharacterController>();
+        cc.enabled = false;
+        bool found = false;
+        Vector3 spot = default;
+        foreach (float r in new[] { 1.3f, 1.6f, 1.0f, 1.9f })
+        {
+            for (int a = 0; a < 24 && !found; a++)
+            {
+                Vector3 at = target + Quaternion.Euler(0, a * 15f, 0) * Vector3.forward * r;
+                if (!Physics.Raycast(new Vector3(at.x, target.y + 0.4f, at.z), Vector3.down, out var floor, 3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                if (target.y - floor.point.y < 0.6f) continue;   // on top of furniture
+                Vector3 foot = floor.point + Vector3.up * (cc.radius + 0.08f), head = floor.point + Vector3.up * (cc.height - cc.radius);
+                if (Physics.CheckCapsule(foot, head, cc.radius, ~0, QueryTriggerInteraction.Ignore)) continue;
+                Vector3 eye = floor.point + Vector3.up * 1.6f;
+                if (Physics.Linecast(eye, Vector3.MoveTowards(target, eye, 0.25f), ~0, QueryTriggerInteraction.Ignore)) continue;
+                spot = floor.point + Vector3.up * (cc.height / 2f - cc.center.y + cc.skinWidth);
+                found = true;
+            }
+            if (found) break;
+        }
+        cc.enabled = true;
+        if (!found) { Log($"{p}KEY CHECK FAILED: nowhere to stand near the {what}"); yield break; }
+        Place(motor, spot, motor.transform.rotation);
+        yield return new WaitForSecondsRealtime(0.3f);
+        Aim(target);
+        yield return new WaitForSecondsRealtime(0.6f);
+        var pill = GameObject.Find("Prompt Pill");
+        yield return Shot(p + "prompt_" + what);
+        if (pill == null || !pill.activeInHierarchy) { Log($"{p}KEY CHECK FAILED: no prompt at the {what}"); yield break; }
+        Log($"{p}prompt at the {what}: " + string.Join(" ", pill.GetComponentsInChildren<TMP_Text>().Select(x => x.text)));
+        yield return TapNamed("Prompt Pill");
+        yield return new WaitForSecondsRealtime(after);
     }
 
     IEnumerator OpenMessage(string p, QuizManager quiz)
@@ -283,9 +449,13 @@ public class TouchTour : MonoBehaviour
         yield return Shot(p + "arrived_" + m.id);
         if (!quiz.OpensOnComputer(m))
         {
-            yield return TapNamed("USE Touch");
+            // Tap the alert itself (there is no USE button).
+            yield return new WaitForSecondsRealtime(0.8f);
+            bool phoneAlert = GameObject.Find("PhoneBanner") != null;
+            yield return TapNamed(phoneAlert ? "PhoneBanner" : "EmailToast");
             yield return new WaitForSecondsRealtime(1.5f);
-            if (quiz.PendingMessage == m) { Log(p + "USE did not open " + m.id + "; opening directly"); quiz.OpenPending(FindFirstObjectByType<MessagePopupUI>()); }
+            if (quiz.PendingMessage == m) { Log(p + "tapping the alert did not open " + m.id + "; opening directly"); quiz.OpenPending(FindFirstObjectByType<MessagePopupUI>()); }
+            else Log(p + "tapping the alert opened " + m.id);
             yield break;
         }
         var t = FindObjectsByType<ComputerTerminal>(FindObjectsSortMode.None).FirstOrDefault(c => c.Serves(m));
@@ -301,7 +471,9 @@ public class TouchTour : MonoBehaviour
             yield return new WaitForSecondsRealtime(1f);
             yield break;
         }
-        t.Enter();   // walking to it is the player's job
+        // Stand in front of the screen and tap its prompt, as a player does (there is no USE button).
+        yield return TapPromptAt(p, t.ScreenCanvas.transform, "computer");
+        if (!t.AtScreen) { Log(p + "prompt tap did not open the computer; entering directly"); t.Enter(); }
         yield return new WaitForSecondsRealtime(1f);
         yield return Shot(p + "computer");
         var tile = On(t).FirstOrDefault(b => b.name.EndsWith(" App") && Label(b).Contains("1 NEW"));
@@ -315,6 +487,32 @@ public class TouchTour : MonoBehaviour
         if (row != null) yield return TapButton(row, "new message row");
         yield return new WaitForSecondsRealtime(0.8f);
         if (quiz.PendingMessage == m) { Log(p + "row tap did not open " + m.id + "; opening directly. Visible: " + string.Join(" | ", ButtonLabels())); quiz.OpenPending(t); }
+    }
+
+    /// <summary>Puts the player in front of <paramref name="screen"/>, looking at it, then taps the interaction prompt that appears.</summary>
+    IEnumerator TapPromptAt(string p, Transform screen, string what)
+    {
+        var motor = FindFirstObjectByType<PlayerMotor>();
+        var look = FindFirstObjectByType<MouseLook>();
+        if (motor == null || look == null) { Log(p + "no player to aim"); yield break; }
+        Vector3 facing = Vector3.ProjectOnPlane(screen.forward, Vector3.up).normalized;   // a world canvas is read looking along its forward
+        var cc = motor.GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+        Vector3 camOffset = look.transform.position - motor.transform.position;
+        Vector3 camAt = screen.position - facing * 1.3f;
+        motor.transform.SetPositionAndRotation(new Vector3(camAt.x, motor.transform.position.y, camAt.z), Quaternion.LookRotation(facing));
+        if (cc != null) cc.enabled = true;
+        Vector3 toScreen = screen.position - look.transform.position;
+        float pitch = -Mathf.Atan2(toScreen.y, new Vector2(toScreen.x, toScreen.z).magnitude) * Mathf.Rad2Deg;
+        typeof(MouseLook).GetField("pitch", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.SetValue(look, pitch);
+        look.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        yield return new WaitForSecondsRealtime(0.6f);
+        var pill = GameObject.Find("Prompt Pill");
+        yield return Shot(p + "prompt_" + what);
+        if (pill == null || !pill.activeInHierarchy) { Log(p + "no prompt showed at the " + what); yield break; }
+        Log(p + "prompt at the " + what + ": " + string.Join(" ", pill.GetComponentsInChildren<TMP_Text>().Select(x => x.text)));
+        yield return TapNamed("Prompt Pill");
+        yield return new WaitForSecondsRealtime(1.2f);
     }
 
     static List<Button> On(ComputerTerminal t) => Usable().Where(b => b.GetComponentInParent<Canvas>().rootCanvas == t.ScreenCanvas).ToList();
@@ -340,11 +538,9 @@ public class TouchTour : MonoBehaviour
         Log($"{p}dragging turned the player {Mathf.DeltaAngle(yaw, player.eulerAngles.y):0} degrees");
         yield return Drag(new Vector2(Screen.width * 0.75f, Screen.height * 0.6f), new Vector2(Screen.width * 0.6f, Screen.height * 0.58f), 0.5f);
 
-        float ground = player.position.y;
-        yield return TapNamed("JUMP Touch");
-        yield return new WaitForSecondsRealtime(0.2f);
-        Log($"{p}jump height {player.position.y - ground:0.00}");
-        yield return new WaitForSecondsRealtime(1f);
+        // No USE or JUMP buttons any more (2026-12-18): interactions are tapped on their prompt.
+        Log($"{p}USE / JUMP buttons gone: {GameObject.Find("USE Touch") == null && GameObject.Find("JUMP Touch") == null}");
+        yield return new WaitForSecondsRealtime(0.5f);
 
         yield return TapLabel("MENU");
         yield return new WaitForSecondsRealtime(0.5f);

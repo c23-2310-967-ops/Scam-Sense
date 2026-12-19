@@ -27,8 +27,8 @@ public class TouchModeTests
         Object.DestroyImmediate(go);
     }
 
-    [TestCase("Press E to open it", "Press USE to open it")]
-    [TestCase("Search your room (E): look", "Search your room (tap USE): look")]
+    [TestCase("Press E to open it", "Tap the prompt to open it")]
+    [TestCase("Search your room (E): look", "Search your room (tap the prompt): look")]
     [TestCase("N opens your Notebook.", "Tap NOTEBOOK to read your notes.")]
     [TestCase("saved on this PC", "saved on this device")]
     [TestCase("Click the link", "Tap the link")]

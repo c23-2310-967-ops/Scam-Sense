@@ -6,8 +6,9 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// The phone controls: a walking stick under the left thumb, drag anywhere else to look, and USE / JUMP / HINT
-/// buttons under the right thumb. Shown only while the player can walk around; every open window (phone, computer,
+/// The phone controls: a walking stick under the left thumb, drag anywhere else to look, and a HINT button under the
+/// right thumb (plus STAND while seated). There is no USE button: the interaction prompt that appears in the middle
+/// of the screen ("TAP  Open drawer") is itself the button (InteractionPrompt), and message alerts are tapped directly. Shown only while the player can walk around; every open window (phone, computer,
 /// question, pause menu, cutscene) hides them, so nothing covers what the player is reading.
 /// Added by MobileRuntime in touch mode only.
 /// </summary>
@@ -38,9 +39,7 @@ public class TouchControls : MonoBehaviour
 
     RectTransform root;
     TouchPad movePad, lookPad;
-    Image useFill;
-    TMP_Text jumpLabel;
-    GameObject hintButton;
+    GameObject hintButton, standButton;
     InputManager player;
     Vector2 look;
     int lookFrame = -1;
@@ -65,11 +64,8 @@ public class TouchControls : MonoBehaviour
         if (show != root.gameObject.activeSelf) root.gameObject.SetActive(show);
         if (!show) return;
 
-        // USE lights up when it would do something.
-        useFill.color = Color.Lerp(useFill.color, InteractionPrompt.ActiveIsActionable ? new Color(0.08f, 0.55f, 0.78f, 0.92f)
-                                                                                       : new Color(0.07f, 0.1f, 0.17f, 0.6f), Time.unscaledDeltaTime * 12f);
-        string jump = SittableChair.PlayerSeated ? "STAND" : "JUMP";
-        if (jumpLabel.text != jump) jumpLabel.text = jump;
+        // Standing up needs its own button (the chair's prompt can be hidden by the computer's).
+        if (standButton.activeSelf != SittableChair.PlayerSeated) standButton.SetActive(SittableChair.PlayerSeated);
         var puzzles = PuzzleDirector.Current;
         hintButton.SetActive(puzzles != null && puzzles.Set != null);
     }
@@ -111,9 +107,10 @@ public class TouchControls : MonoBehaviour
         movePad.radius = 105f;
 
         // Buttons under the right thumb.
-        useFill = RoundButton("USE", 188f, new Vector2(-56f, 56f), 38f, () => TouchMode.Tap(Key.E), out _);
-        RoundButton("JUMP", 124f, new Vector2(-270f, 44f), 25f, () => TouchMode.Tap(Key.Space), out jumpLabel);
-        hintButton = RoundButton("HINT", 112f, new Vector2(-94f, 268f), 25f, () => TouchMode.Tap(Key.H), out _).gameObject;
+        // (No USE or JUMP: interactions are tapped on their prompt, and the rooms need no jumping.)
+        hintButton = RoundButton("HINT", 112f, new Vector2(-70f, 70f), 25f, () => TouchMode.Tap(Key.H), out _).gameObject;
+        standButton = RoundButton("STAND", 132f, new Vector2(-220f, 60f), 25f, () => TouchMode.Tap(Key.Space), out _).gameObject;
+        standButton.SetActive(false);
     }
 
     Image RoundButton(string label, float size, Vector2 position, float fontSize, System.Action press, out TMP_Text text)

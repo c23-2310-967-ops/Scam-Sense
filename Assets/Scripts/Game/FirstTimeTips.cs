@@ -37,25 +37,26 @@ public static class FirstTimeTips
         if (m == null) return null;
         seen = seen ?? (_ => false);
         string e = UIKit.Key("E");
+        string pressE = TouchMode.Pick($"press {e}", "tap the prompt");   // touch screens: the prompt itself is the button
 
         if (onCaseTerminal && !seen(CaseTerminal))
         {
-            text = $"<b>Final case:</b> check the evidence first (look at documents and boards, press {e}), then submit at the final case terminal.";
+            text = $"<b>Final case:</b> check the evidence first (look at documents and boards, {pressE}), then submit at the final case terminal.";
             return CaseTerminal;
         }
         if (onComputer && !string.IsNullOrEmpty(m.stationId) && !seen(Workstation))
         {
-            text = $"This room has numbered <b>workstations</b>. Go to the one the message names, look at its screen and press {e}.";
+            text = $"This room has numbered <b>workstations</b>. Go to the one the message names, look at its screen and {pressE}.";
             return Workstation;
         }
         if (onComputer && !seen(Computer))
         {
-            text = $"Emails, chats and web pages to check are on a <b>computer</b>. Walk to a screen, look at it and press {e}.";
+            text = $"Emails, chats and web pages to check are on a <b>computer</b>. Walk to a screen, look at it and {pressE}.";
             return Computer;
         }
         if (!onComputer && !onCaseTerminal && MessageChannels.OnPhone(m.channel) && !seen(Phone))
         {
-            text = $"Texts and chats arrive on your <b>phone</b>. Press {e} to read them.";
+            text = $"Texts and chats arrive on your <b>phone</b>. {TouchMode.Pick($"Press {e} to read them.", "Tap the message alert to read them.")}";
             return Phone;
         }
         if (m.HasChoices && !seen(Choice))

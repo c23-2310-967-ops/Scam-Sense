@@ -557,6 +557,10 @@ MonoBehaviour:
   minScoreToUnlockNext: 730
   nextLevelId: level_5
   nextSceneName: Room5_MacLab
+  exitKeyName: Campus Lab Key
+  exitKeyColor: {r: 0.9, g: 0.35, b: 0.85, a: 1}
+  exitKeyPlace: it is inside the evidence locker
+  exitDoorName: security door
   lessons:
   - A padlock means encrypted, not trustworthy.
   - Don't enable content on unexpected files.

@@ -30,6 +30,9 @@ public class InteractionPrompt : MonoBehaviour
     private TMP_Text keyText, actionText, secondaryText;
     private RectTransform keyBox;
     private CanvasGroup group;
+    private Image pillImage;
+    private UnityEngine.InputSystem.Key shownKey = UnityEngine.InputSystem.Key.E;
+    private bool tappable;
 
     /// <summary>Show "[key] action" (optionally with a second hint line). Call every frame while relevant.</summary>
     public static void Set(object owner, string key, string action, int priority = 0, string secondary = null)
@@ -97,6 +100,11 @@ public class InteractionPrompt : MonoBehaviour
         if (!show) return;
 
         keyBox.gameObject.SetActive(!string.IsNullOrEmpty(best.key));
+        // Touch screens: the prompt is the button. Tapping it presses its key (E for nearly everything).
+        tappable = TouchMode.On && !string.IsNullOrEmpty(best.key);
+        group.blocksRaycasts = tappable;
+        pillImage.raycastTarget = tappable;
+        if (tappable && !System.Enum.TryParse(best.key, out shownKey)) shownKey = UnityEngine.InputSystem.Key.E;
         string key = TouchMode.On ? TouchMode.KeyLabel(best.key) : best.key;
         if (keyText.text != key) keyText.text = key;
         if (actionText.text != best.action) actionText.text = best.action;
@@ -109,13 +117,15 @@ public class InteractionPrompt : MonoBehaviour
     void Build()
     {
         var root = UIKit.CreateCanvas(transform, "Prompt Canvas", 15);
-        root.GetComponent<GraphicRaycaster>().enabled = false;   // display only
+        root.GetComponent<GraphicRaycaster>().enabled = TouchMode.On;   // display only on a PC; tapped on touch screens
 
-        pill = UIKit.Rect("Pill", root);
+        pill = UIKit.Rect("Prompt Pill", root);
         UIKit.Place(pill, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0, -70), new Vector2(0, 0));
-        UIKit.PanelImage(pill, new Color(UIKit.Background.r, UIKit.Background.g, UIKit.Background.b, 0.92f)).raycastTarget = false;
+        pillImage = UIKit.PanelImage(pill, new Color(UIKit.Background.r, UIKit.Background.g, UIKit.Background.b, 0.92f));
+        pillImage.raycastTarget = false;
         var v = UIKit.Vertical(pill, 0, 6, TextAnchor.MiddleCenter);
-        v.padding = new RectOffset(18, 26, 12, 12);
+        v.padding = TouchMode.On ? new RectOffset(26, 34, 20, 20) : new RectOffset(18, 26, 12, 12);   // a finger-sized target on touch screens
+        if (TouchMode.On) pill.gameObject.AddComponent<TouchButton>().pressed = () => { if (tappable) TouchMode.Tap(shownKey); };
         var fit = pill.gameObject.AddComponent<ContentSizeFitter>();
         fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
         fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;

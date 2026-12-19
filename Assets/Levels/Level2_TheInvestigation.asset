@@ -485,6 +485,10 @@ MonoBehaviour:
   minScoreToUnlockNext: 345
   nextLevelId: level_3
   nextSceneName: Room3_DigitalTrap
+  exitKeyName: Cyber Room Key
+  exitKeyColor: {r: 0.98, g: 0.62, b: 0.18, a: 1}
+  exitKeyPlace: it is on the shelf under the investigation board
+  exitDoorName: office door
   lessons:
   - Use strong, separate passwords and a normal account for daily work.
   - Check where a link really goes before you click it.

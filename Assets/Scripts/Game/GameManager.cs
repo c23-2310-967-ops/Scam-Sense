@@ -22,6 +22,11 @@ public class GameManager : MonoBehaviour
         public bool metRequirement;
         public bool hasNextRoom;
         public bool nextRoomUnlocked;
+        /// <summary>The next room is behind a locked door in this room: the results send the player to its key or the door.</summary>
+        public bool hasExitDoor;
+        /// <summary>This run earned the key to the next room (it was not owned before).</summary>
+        public bool keyEarned;
+        public string keyName;
         public bool nextSceneAvailable;
         public string performanceMessage;
         public string unlockMessage;
@@ -89,7 +94,7 @@ public class GameManager : MonoBehaviour
         if (quiz != null) quiz.Completed += OnLevelCompleted;
         if (results != null)
         {
-            results.ContinueClicked += ContinueToNextRoom;
+            results.ContinueClicked += LeaveResults;
             results.ReplayClicked += ReplayLevel;
             results.MenuClicked += ReturnToMainMenu;
         }
@@ -100,7 +105,7 @@ public class GameManager : MonoBehaviour
         if (quiz != null) quiz.Completed -= OnLevelCompleted;
         if (results != null)
         {
-            results.ContinueClicked -= ContinueToNextRoom;
+            results.ContinueClicked -= LeaveResults;
             results.ReplayClicked -= ReplayLevel;
             results.MenuClicked -= ReturnToMainMenu;
         }
@@ -129,6 +134,9 @@ public class GameManager : MonoBehaviour
             return;
         }
         ProgressController.EnterRoom(level);   // a room you are standing in is always unlocked
+        exitDoor = RoomKeys.HasKey(level) && CanLoad(level.nextSceneName) ? FindFirstObjectByType<RoomExitDoor>() : null;
+        if (exitDoor != null) exitDoor.Setup(level, ContinueToNextRoom);
+        else InventoryStrip.SetRoomKey(null, false);
         scoring.Configure(level);   // this level's points, reading time and penalties
         scoring.ResetRun();
 
@@ -196,6 +204,8 @@ public class GameManager : MonoBehaviour
     }
 
     CareerSystem.Snapshot careerBefore;
+    RoomExitDoor exitDoor;   // the locked way to the next room (null in the last room)
+    bool keyIsNew;           // this run earned the key (not owned before)
 
     /// <summary>7) Career: the one place case XP is awarded (improvement over this case's best run only).</summary>
     void RecordCareer(LevelResult r)
@@ -263,6 +273,10 @@ public class GameManager : MonoBehaviour
             missedRisks = scoring.MissedRisks,
             falseAlarms = scoring.FalseAlarms
         };
+        keyIsNew = saved.nextUnlocked && !saved.nextWasUnlocked;
+        r.hasExitDoor = exitDoor != null;
+        r.keyEarned = keyIsNew;
+        r.keyName = RoomKeys.NameOf(level);
         // 7) Career XP is recorded after the Case Report (RecordCareer).
         var evidenceTracker = FindFirstObjectByType<EvidenceTracker>();
         r.evidenceFound = scoring.EvidenceFound + (evidenceTracker != null ? evidenceTracker.Count : 0);   // key clues + records opened
@@ -294,6 +308,8 @@ public class GameManager : MonoBehaviour
         {
             // Unlocking depends on the score only; stars are a separate reward.
             string msg = $"<b>Room unlocked!</b> You scored {r.score} points, meeting the required score of {r.requiredScore}.";
+            if (r.hasExitDoor)
+                return msg + (r.keyEarned ? $" You earned the <b>{r.keyName}</b>." : $" You already have the <b>{r.keyName}</b>.");
             return msg + (r.nextSceneAvailable
                 ? " Continue to the next case."
                 : " The next case isn't in this build yet - your unlock has been saved.");
@@ -312,6 +328,19 @@ public class GameManager : MonoBehaviour
     public void ReplayLevel() => Load(SceneManager.GetActiveScene().name);
 
     public void ReturnToMainMenu() => Load(mainMenuScene);
+
+    /// <summary>
+    /// Leaving the results after a solved case: back into the room, where the key waits (or, on a replay, straight to
+    /// the exit door). The unlock is already saved, so quitting here loses nothing.
+    /// </summary>
+    void LeaveResults()
+    {
+        if (level == null || !ProgressController.IsUnlocked(level.nextLevelId)) return;
+        if (exitDoor == null || results == null) { ContinueToNextRoom(); return; }
+        results.Hide();
+        InteractionGate.Release(this);
+        exitDoor.CaseFinished(keyIsNew);
+    }
 
     public void ContinueToNextRoom()
     {

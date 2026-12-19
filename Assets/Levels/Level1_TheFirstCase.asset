@@ -328,6 +328,10 @@ MonoBehaviour:
   minScoreToUnlockNext: 150
   nextLevelId: level_2
   nextSceneName: Room2_InvestigationOffice
+  exitKeyName: Office Key
+  exitKeyColor: {r: 0.22, g: 0.74, b: 0.97, a: 1}
+  exitKeyPlace: it is upstairs, on the computer desk
+  exitDoorName: front door
   lessons:
   - Check a message against what you really did.
   - A link, a deadline and a request for your details are warning signs.

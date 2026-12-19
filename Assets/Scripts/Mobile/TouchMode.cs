@@ -104,12 +104,12 @@ public static class TouchMode
     {
         switch (key)
         {
-            case "E": return "USE";
+            case "E": return "TAP";
             case "H": return "HINT";
             case "N": return "NOTEBOOK";
             case "Tab": return "Task list";
             case "Esc": return "MENU";
-            case "Space": return "JUMP";
+            case "Space": return "STAND";
             case "Enter": return "NEXT";
             case "W A S D": return "Left stick";
             case "Mouse": return "Drag the screen";
@@ -124,9 +124,10 @@ public static class TouchMode
     {
         if (!On || string.IsNullOrEmpty(s)) return s;
         if (wordCache.TryGetValue(s, out var done)) return done;
-        string t = Regex.Replace(s, @"\b([Pp])ress \[?E\]?(?![\w'])", "$1ress USE");
+        string t = Regex.Replace(s, @"\bPress \[?E\]?(?![\w'])", "Tap the prompt");
+        t = Regex.Replace(t, @"\bpress \[?E\]?(?![\w'])", "tap the prompt");
         t = t.Replace("Space: stand up", "STAND button: stand up").Replace("Click or tap", "Tap").Replace("NEXT  (Enter)", "NEXT");
-        t = t.Replace("(E)", "(tap USE)").Replace("N opens your Notebook.", "Tap NOTEBOOK to read your notes.").Replace("this PC", "this device");
+        t = t.Replace("(E)", "(tap the prompt)").Replace("N opens your Notebook.", "Tap NOTEBOOK to read your notes.").Replace("this PC", "this device");
         t = Regex.Replace(t, @"\bCLICK\b", "TAP");
         t = Regex.Replace(t, @"\bClick\b", "Tap");
         t = Regex.Replace(t, @"\bclick\b", "tap");
