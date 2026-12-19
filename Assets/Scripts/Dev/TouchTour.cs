@@ -71,6 +71,7 @@ public class TouchTour : MonoBehaviour
         bool only2 = !args.Contains("-touronward");
         var menu = FindFirstObjectByType<MainMenuUI>();
         var scenes = menu.Catalog.levels.Select(l => l.sceneName).ToList();
+        if (args.Contains("-tourkeys")) { yield return KeysTour(scenes); yield break; }
         if (level == 0) yield return TourMenu();
 
         for (int n = 0; n < scenes.Count; n++)
@@ -385,6 +386,62 @@ public class TouchTour : MonoBehaviour
         Log(p + "stood up: " + !SittableChair.PlayerSeated);
     }
 
+    Keyboard pcKeys;
+
+    IEnumerator Press(Key k, float seconds)
+    {
+        InputSystem.QueueStateEvent(pcKeys, new KeyboardState(k));
+        yield return new WaitForSecondsRealtime(seconds);
+        InputSystem.QueueStateEvent(pcKeys, new KeyboardState());
+        yield return null;
+    }
+
+    /// <summary>PC controls: in Rooms 1-4, E on the locked door, E on the key, E to unlock, W to walk out.</summary>
+    IEnumerator KeysTour(List<string> scenes)
+    {
+        pcKeys = InputSystem.AddDevice<Keyboard>("TourKeys");
+        Log("PC controls, touch mode " + TouchMode.On);
+        for (int n = 0; n < 4; n++)
+        {
+            string p = "K" + (n + 1) + "_";
+            SceneLoader.LoadScene(scenes[n]);
+            yield return new WaitForSecondsRealtime(1f);
+            while (SceneLoader.Busy) yield return new WaitForSecondsRealtime(0.3f);
+            float calm = 0f;
+            for (float w = 0f; w < 90f && calm < 2f; w += 0.5f)
+            {
+                yield return new WaitForSecondsRealtime(0.5f);
+                var go = Go.Select(Find).FirstOrDefault(x => x != null);
+                if (CutsceneDirector.IsPlaying) { calm = 0f; yield return Press(Key.Space, 2.5f); }
+                else if (go != null) { calm = 0f; go.onClick.Invoke(); }
+                else calm = InteractionGate.UIOpen ? 0f : calm + 0.5f;
+            }
+            var quiz = FindFirstObjectByType<QuizManager>();   // the case is skipped here, so no question may arrive and take E
+            quiz.StopAllCoroutines();
+            quiz.enabled = false;
+            var exit = FindFirstObjectByType<RoomExitDoor>();
+            Vector3 door = exit.GetComponent<Collider>().bounds.center;
+            yield return StandAndTap(p, door, "locked_door");
+            Log($"{p}KEY CHECK E on the door without the key keeps it locked: {exit.Current == RoomExitDoor.State.Locked}");
+            LocalDataManager.Unlock("level_" + (n + 2));   // the case itself is played by the touch tour
+            exit.CaseFinished(true);
+            yield return new WaitForSecondsRealtime(3f);
+            yield return StandAndTap(p, exit.pickup.transform.position, "key", 3f);
+            Log($"{p}KEY CHECK E takes the key: {exit.pickup.IsTaken}");
+            yield return StandAndTap(p, door, "door", 5f);
+            Log($"{p}KEY CHECK E unlocks and opens the door: {exit.Current == RoomExitDoor.State.Open}");
+            yield return Shot(p + "door_open");
+            Aim(FindFirstObjectByType<PlayerMotor>().transform.position + Vector3.up + exit.threshold.forward * 4f);
+            for (int i = 0; i < 6 && !SceneLoader.Busy; i++) yield return Press(Key.W, 0.8f);
+            Log($"{p}KEY CHECK walking out with W starts the next room: {SceneLoader.Busy}");
+            while (SceneLoader.Busy) yield return new WaitForSecondsRealtime(0.3f);
+            Log($"{p}KEY CHECK arrived in {SceneManager.GetActiveScene().name}");
+        }
+        Log($"DONE  errors={errors}");
+        yield return new WaitForSecondsRealtime(1f);
+        Application.Quit();
+    }
+
     static void Place(PlayerMotor motor, Vector3 at, Quaternion rot)
     {
         var cc = motor.GetComponent<CharacterController>();
@@ -439,7 +496,7 @@ public class TouchTour : MonoBehaviour
         yield return Shot(p + "prompt_" + what);
         if (pill == null || !pill.activeInHierarchy) { Log($"{p}KEY CHECK FAILED: no prompt at the {what}"); yield break; }
         Log($"{p}prompt at the {what}: " + string.Join(" ", pill.GetComponentsInChildren<TMP_Text>().Select(x => x.text)));
-        yield return TapNamed("Prompt Pill");
+        if (pcKeys != null) yield return Press(Key.E, 0.1f); else yield return TapNamed("Prompt Pill");
         yield return new WaitForSecondsRealtime(after);
     }
 
