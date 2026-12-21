@@ -17,7 +17,7 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 /// Development-only check of the phone version. Plays the whole game by itself with simulated finger touches and saves
 /// a screenshot of every screen plus a log (tour.txt) of what worked. Compiled out of release builds.
 /// Run by Tools > Scam Sense > Android > Build Touch Test (a separate "Scam Sense Tour" program, so real saves are
-/// never touched): ScamSenseTour.exe -touch -tour C:\folder [-tourlevel 2] [-tourkeep]
+/// never touched): ScamSenseTour.exe -touch -tour C:\folder [-tourlevel 2] [-tourkeep] [-tourkeys | -tourfurniture]
 /// </summary>
 public class TouchTour : MonoBehaviour
 {
@@ -72,6 +72,7 @@ public class TouchTour : MonoBehaviour
         var menu = FindFirstObjectByType<MainMenuUI>();
         var scenes = menu.Catalog.levels.Select(l => l.sceneName).ToList();
         if (args.Contains("-tourkeys")) { yield return KeysTour(scenes); yield break; }
+        if (args.Contains("-tourfurniture")) { yield return FurnitureTour(scenes, level); yield break; }
         if (level == 0) yield return TourMenu();
 
         for (int n = 0; n < scenes.Count; n++)
@@ -442,6 +443,138 @@ public class TouchTour : MonoBehaviour
         Application.Quit();
     }
 
+    // ---------- Furniture motion (-tourfurniture [-tourlevel N]) ----------
+
+    /// <summary>
+    /// Every moving furniture part in each room (or room N), in the real build: it isn't static-batched (which would
+    /// freeze it on screen), it opens, it ignores presses while it moves, it closes back exactly to its rest pose,
+    /// it survives quick repeated use and a locked rattle, and doors and small-prop nudges return to rest too.
+    /// Calls the furniture directly (no puzzle rules), so the rooms' progress is untouched.
+    /// </summary>
+    IEnumerator FurnitureTour(List<string> scenes, int only)
+    {
+        int bad = 0;
+        void Check(string p, string what, bool ok) { if (!ok) bad++; Log($"{p}FURNITURE {(ok ? "ok  " : "FAIL")} {what}"); }
+        pcKeys = InputSystem.AddDevice<Keyboard>("TourKeys");   // only to hold Space through an opening film
+
+        for (int n = 0; n < scenes.Count; n++)
+        {
+            if (only > 0 && n != only - 1) continue;
+            string p = "F" + (n + 1) + "_";
+            SceneLoader.LoadScene(scenes[n]);
+            yield return new WaitForSecondsRealtime(1f);
+            while (SceneLoader.Busy) yield return new WaitForSecondsRealtime(0.3f);
+            float calm = 0f;
+            for (float w = 0f; w < 90f && calm < 2f; w += 0.5f)
+            {
+                yield return new WaitForSecondsRealtime(0.5f);
+                var go = Go.Select(Find).FirstOrDefault(x => x != null);
+                if (CutsceneDirector.IsPlaying) { calm = 0f; yield return Press(Key.Space, 2.5f); }
+                else if (go != null) { calm = 0f; go.onClick.Invoke(); }
+                else calm = InteractionGate.UIOpen ? 0f : calm + 0.5f;
+            }
+            var quiz = FindFirstObjectByType<QuizManager>();   // no message may arrive and open a window over the furniture
+            if (quiz != null) { quiz.StopAllCoroutines(); quiz.enabled = false; }
+
+            foreach (var o in FindObjectsByType<Openable>(FindObjectsSortMode.None).OrderBy(x => x.name))
+            {
+                var part = o.part != null ? o.part : o.transform;
+                var moving = new List<Transform> { part };
+                moving.AddRange(o.extraParts.Where(e => e != null));
+                var batched = moving.SelectMany(t => t.GetComponentsInChildren<Renderer>()).Where(r => r.isPartOfStaticBatch).Select(r => r.name).ToList();
+                string id = o.name + " (" + o.motion + ")";
+                Check(p, $"{id}: not static-batched {string.Join(",", batched)}", batched.Count == 0);
+                if (o.IsOpen) { o.SetOpenInstant(false); yield return null; }
+
+                var rest = moving.Select(t => (t.position, t.rotation)).ToList();
+                var bounds = part.GetComponentInChildren<Renderer>()?.bounds ?? new Bounds(part.position, Vector3.one * 0.3f);
+                if (StandNear(bounds.center + Vector3.up * 0.7f)) { yield return new WaitForSecondsRealtime(0.3f); Aim(bounds.center); }
+                yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(p + o.name + "_closed");
+
+                float started = Time.realtimeSinceStartup;
+                bool opened = o.Open();
+                bool refused = !o.Open() && !o.Close();
+                yield return new WaitForSecondsRealtime(o.OpenSeconds * 0.45f);
+                yield return Shot(p + o.name + "_opening");
+                while (o.Busy && Time.realtimeSinceStartup - started < 5f) yield return null;
+                float took = Time.realtimeSinceStartup - started;
+                float moved = Vector3.Distance(rest[0].position, part.position) + Quaternion.Angle(rest[0].rotation, part.rotation) * 0.01f;
+                var nowBounds = part.GetComponentInChildren<Renderer>()?.bounds ?? bounds;
+                yield return Shot(p + o.name + "_open");
+                Check(p, $"{id}: opens in {took:0.00}s (size {o.Size:0.00} m), moved {moved:0.000}, drawn bounds moved {Vector3.Distance(bounds.center, nowBounds.center):0.000}",
+                      opened && o.CurrentState == Openable.State.Open && moved > 0.01f);
+                Check(p, $"{id}: ignores presses while moving", refused);
+                bool followed = true;
+                for (int i = 1; i < moving.Count; i++)
+                    followed &= Mathf.Abs(Vector3.Distance(moving[i].position, part.position) - Vector3.Distance(rest[i].position, rest[0].position)) < 0.002f;
+                Check(p, $"{id}: {moving.Count - 1} extra part(s) move with it", followed);
+
+                started = Time.realtimeSinceStartup;
+                o.Close();
+                while (o.Busy && Time.realtimeSinceStartup - started < 5f) yield return null;
+                Check(p, $"{id}: closes in {Time.realtimeSinceStartup - started:0.00}s exactly to rest ({Drift(moving, rest)})", o.CurrentState == Openable.State.Closed && Drift(moving, rest) < 1e-3f);
+                yield return Shot(p + o.name + "_closed_again");
+
+                for (int i = 0; i < 3; i++)   // quick repeated use: open and close as soon as each motion allows
+                {
+                    while (!o.Open()) yield return null;
+                    for (int f = 0; f < 3; f++) { o.Close(); yield return null; }   // pressed again mid-motion: ignored
+                    while (!o.Close()) yield return null;
+                }
+                while (o.Busy) yield return null;
+                o.Rattle();
+                yield return new WaitForSecondsRealtime(0.5f);
+                Check(p, $"{id}: rest after 3 quick open/close cycles and a locked rattle ({Drift(moving, rest)})", o.CurrentState == Openable.State.Closed && Drift(moving, rest) < 1e-3f);
+            }
+
+            foreach (var d in FindObjectsByType<Door>(FindObjectsSortMode.None).Where(d => d.GetComponent<RoomExitDoor>() == null))
+            {
+                var rest = new List<(Vector3, Quaternion)> { (d.transform.position, d.transform.rotation) };
+                var list = new List<Transform> { d.transform };
+                if (StandNear(d.GetComponentInChildren<Renderer>().bounds.center)) { yield return new WaitForSecondsRealtime(0.3f); Aim(d.GetComponentInChildren<Renderer>().bounds.center); }
+                float started = Time.realtimeSinceStartup;
+                d.Toggle();
+                d.Toggle();   // ignored while it swings
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Shot(p + "door_" + d.transform.parent?.name + "_swinging");
+                while (d.IsMoving) yield return null;
+                Check(p, $"door {d.transform.parent?.name}: opens in {Time.realtimeSinceStartup - started:0.00}s", d.IsOpen);
+                started = Time.realtimeSinceStartup;
+                d.Toggle();
+                while (d.IsMoving) yield return null;
+                Check(p, $"door {d.transform.parent?.name}: closes in {Time.realtimeSinceStartup - started:0.00}s exactly to rest ({Drift(list, rest)})", !d.IsOpen && Drift(list, rest) < 1e-3f);
+            }
+
+            var nudge = typeof(PuzzleNode).GetMethod("Nudge", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            int nudged = 0;
+            foreach (var node in FindObjectsByType<PuzzleNode>(FindObjectsSortMode.None).Where(x => x.Openable == null && x.screen == null))
+            {
+                var t = node.HighlightRoot;
+                var rest = new List<(Vector3, Quaternion)> { (t.position, t.rotation) };
+                var list = new List<Transform> { t };
+                nudge?.Invoke(node, null);
+                yield return new WaitForSecondsRealtime(0.12f);
+                bool moved = Drift(list, rest) > 1e-4f;
+                if (moved) { nudged++; yield return Shot(p + "nudge_" + node.nodeId); }
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(p, $"nudge {node.nodeId}: {(moved ? "moved" : "skipped (large, static or no renderer)")}, back at rest ({Drift(list, rest)})", Drift(list, rest) < 1e-4f);
+            }
+            Log($"{p}FURNITURE {nudged} small prop(s) nudge when searched");
+        }
+        Log($"DONE  furniture failures={bad} errors={errors}");
+        yield return new WaitForSecondsRealtime(1f);
+        Application.Quit();
+    }
+
+    static float Drift(List<Transform> parts, List<(Vector3 position, Quaternion rotation)> rest)
+    {
+        float worst = 0f;
+        for (int i = 0; i < parts.Count; i++)
+            worst = Mathf.Max(worst, Vector3.Distance(parts[i].position, rest[i].position) + Quaternion.Angle(parts[i].rotation, rest[i].rotation) * 0.001f);
+        return worst;
+    }
+
     static void Place(PlayerMotor motor, Vector3 at, Quaternion rot)
     {
         var cc = motor.GetComponent<CharacterController>();
@@ -465,6 +598,21 @@ public class TouchTour : MonoBehaviour
     /// <summary>Stands on free floor within reach of <paramref name="target"/> with a clear view of it, then taps its prompt.</summary>
     IEnumerator StandAndTap(string p, Vector3 target, string what, float after = 1f)
     {
+        if (!StandNear(target)) { Log($"{p}KEY CHECK FAILED: nowhere to stand near the {what}"); yield break; }
+        yield return new WaitForSecondsRealtime(0.3f);
+        Aim(target);
+        yield return new WaitForSecondsRealtime(0.6f);
+        var pill = GameObject.Find("Prompt Pill");
+        yield return Shot(p + "prompt_" + what);
+        if (pill == null || !pill.activeInHierarchy) { Log($"{p}KEY CHECK FAILED: no prompt at the {what}"); yield break; }
+        Log($"{p}prompt at the {what}: " + string.Join(" ", pill.GetComponentsInChildren<TMP_Text>().Select(x => x.text)));
+        if (pcKeys != null) yield return Press(Key.E, 0.1f); else yield return TapNamed("Prompt Pill");
+        yield return new WaitForSecondsRealtime(after);
+    }
+
+    /// <summary>Puts the player on free floor within reach of <paramref name="target"/> with a clear view of it.</summary>
+    static bool StandNear(Vector3 target)
+    {
         var motor = FindFirstObjectByType<PlayerMotor>();
         var cc = motor.GetComponent<CharacterController>();
         cc.enabled = false;
@@ -487,17 +635,9 @@ public class TouchTour : MonoBehaviour
             if (found) break;
         }
         cc.enabled = true;
-        if (!found) { Log($"{p}KEY CHECK FAILED: nowhere to stand near the {what}"); yield break; }
+        if (!found) return false;
         Place(motor, spot, motor.transform.rotation);
-        yield return new WaitForSecondsRealtime(0.3f);
-        Aim(target);
-        yield return new WaitForSecondsRealtime(0.6f);
-        var pill = GameObject.Find("Prompt Pill");
-        yield return Shot(p + "prompt_" + what);
-        if (pill == null || !pill.activeInHierarchy) { Log($"{p}KEY CHECK FAILED: no prompt at the {what}"); yield break; }
-        Log($"{p}prompt at the {what}: " + string.Join(" ", pill.GetComponentsInChildren<TMP_Text>().Select(x => x.text)));
-        if (pcKeys != null) yield return Press(Key.E, 0.1f); else yield return TapNamed("Prompt Pill");
-        yield return new WaitForSecondsRealtime(after);
+        return true;
     }
 
     IEnumerator OpenMessage(string p, QuizManager quiz)

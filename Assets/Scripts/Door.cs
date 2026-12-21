@@ -4,9 +4,10 @@ using UnityEngine;
 /// Put this on the moving part of the door (the "door" object).
 /// The door needs a Collider so the player's ray can hit it.
 ///
-/// The door swings around its hinge with an eased motion (it starts gently, slows into place and settles with a
-/// tiny overshoot when opening), plays a soft creak and a latch sound when it closes, and ignores new presses while it
-/// is moving (<see cref="IsMoving"/>), so it can't be spammed. The open angle and speed settings are unchanged.
+/// The door swings around its hinge with the shared <see cref="FurnitureMotion"/> curves: a short unlatch, then an
+/// eased swing that settles with a tiny overshoot when opening; when closing it meets the frame with a latch sound and
+/// rebounds very slightly. A swing takes at least about a second, because a door is heavy. It plays a soft creak, and
+/// it ignores new presses while it is moving (<see cref="IsMoving"/>), so it can't be spammed.
 /// </summary>
 public class Door : MonoBehaviour
 {
@@ -32,7 +33,8 @@ public class Door : MonoBehaviour
 
     float currentAngle;
     float startAngle, targetAngle, t, swingTime;
-    bool moving;
+    bool moving, latched;
+    const float MinSwingSeconds = 0.95f;
     AudioSource audioSource;
 
     void Awake()
@@ -54,17 +56,24 @@ public class Door : MonoBehaviour
     void Update()
     {
         if (!moving) return;
-        t = Mathf.Min(1f, t + Time.deltaTime / swingTime);
-        float k = IsOpen ? EaseOutBack(t) : EaseInOut(t);
-        float next = Mathf.LerpUnclamped(startAngle, targetAngle, k);
+        t = Mathf.Min(1f, t + FurnitureMotion.Step(swingTime));
+        // Shared furniture curves: a short unlatch then a swing that settles with a tiny overshoot when opening; a push
+        // shut that meets the frame and rebounds a little (toward open, never through the frame) when closing.
+        float k = IsOpen ? FurnitureMotion.Open(t, 0.6f) : FurnitureMotion.Close(t);
+        float next = SignedOpenAngle() * k;
         Rotate(next - currentAngle);
         currentAngle = next;
+        if (!IsOpen && !latched && FurnitureMotion.HasClosed(t))
+        {
+            latched = true;
+            Play(closeSound, FurnitureSounds.Kind.LidThump);   // the latch clicks shut as it meets the frame
+        }
         if (t >= 1f)
         {
             Rotate(targetAngle - currentAngle);   // land exactly on the target
             currentAngle = targetAngle;
             moving = false;
-            if (!IsOpen) Play(closeSound, FurnitureSounds.Kind.LidThump);   // the latch clicks shut
+            if (!IsOpen && !latched) Play(closeSound, FurnitureSounds.Kind.LidThump);
         }
     }
 
@@ -74,8 +83,11 @@ public class Door : MonoBehaviour
         IsOpen = !IsOpen;
         startAngle = currentAngle;
         targetAngle = IsOpen ? SignedOpenAngle() : 0f;
-        swingTime = Mathf.Max(0.35f, Mathf.Abs(targetAngle - startAngle) / Mathf.Max(1f, speed) * 1.4f);
+        // A full-size door is heavy: never quicker than MinSwingSeconds (opening), closing a little quicker.
+        float time = Mathf.Max(MinSwingSeconds, Mathf.Abs(targetAngle - startAngle) / Mathf.Max(1f, speed) * 1.4f);
+        swingTime = IsOpen ? time : time * 0.9f;
         t = 0f;
+        latched = false;
         moving = true;
         if (IsOpen) Play(openSound, FurnitureSounds.Kind.HingeCreak);
         else if (closeSound == null) FurnitureSounds.Play(FurnitureSounds.Kind.HingeCreak, transform.position, 0.5f);
@@ -90,14 +102,6 @@ public class Door : MonoBehaviour
             return;
         }
         FurnitureSounds.Play(fallback, transform.position, 0.6f);
-    }
-
-    static float EaseInOut(float x) => x < 0.5f ? 4f * x * x * x : 1f - Mathf.Pow(-2f * x + 2f, 3f) / 2f;
-
-    static float EaseOutBack(float x)
-    {
-        const float s = 0.6f, c3 = s + 1f;
-        return 1f + c3 * Mathf.Pow(x - 1f, 3f) + s * Mathf.Pow(x - 1f, 2f);
     }
 
     float SignedOpenAngle() => invertDirection ? -openAngle : openAngle;

@@ -1580,6 +1580,8 @@ MonoBehaviour:
   duration: 0.7
   closeDuration: 0
   startDelay: 0
+  sizeTimed: 1
+  anticipate: 1
   openSound: {fileID: 0}
   closeSound: {fileID: 0}
   lockedSound: {fileID: 0}
@@ -68748,6 +68750,8 @@ MonoBehaviour:
   duration: 0.75
   closeDuration: 0
   startDelay: 0
+  sizeTimed: 1
+  anticipate: 1
   openSound: {fileID: 0}
   closeSound: {fileID: 0}
   lockedSound: {fileID: 0}
@@ -74436,6 +74440,8 @@ MonoBehaviour:
   duration: 0.6
   closeDuration: 0
   startDelay: 0
+  sizeTimed: 1
+  anticipate: 1
   openSound: {fileID: 0}
   closeSound: {fileID: 0}
   lockedSound: {fileID: 0}
@@ -75830,12 +75836,14 @@ MonoBehaviour:
   motion: 3
   axis: {x: 1, y: 0, z: 0}
   axisInWorld: 0
-  pivot: {x: 0, y: 0, z: 0}
-  distance: 0.12
-  angle: 15
+  pivot: {x: 0, y: -0.5, z: 0.5}
+  distance: 0.04
+  angle: 28
   duration: 0.6
   closeDuration: 0
   startDelay: 0
+  sizeTimed: 1
+  anticipate: 1
   openSound: {fileID: 0}
   closeSound: {fileID: 0}
   lockedSound: {fileID: 0}
@@ -102267,6 +102275,8 @@ MonoBehaviour:
   duration: 0.6
   closeDuration: 0
   startDelay: 0
+  sizeTimed: 1
+  anticipate: 1
   openSound: {fileID: 0}
   closeSound: {fileID: 0}
   lockedSound: {fileID: 0}

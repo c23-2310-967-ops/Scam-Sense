@@ -115,6 +115,8 @@ public static class RoomInvestigationBuilder
             case 4: Room4(c); break;
             case 5: Room5(c); break;
         }
+        int unbatched = UnbatchMovingParts(scene);
+        if (unbatched > 0) Debug.Log($"Level {level}: {unbatched} moving furniture part(s) taken out of static batching.");
         Physics.SyncTransforms();
         CheckPlacements(c);
 
@@ -125,6 +127,35 @@ public static class RoomInvestigationBuilder
         EditorSceneManager.SaveScene(scene);
         return $"Level {level} ({scene.name}): {c.nodes} interactive objects ({c.wrapped} existing, {c.created} new)" +
                (c.problems.Count == 0 ? ", no problems." : $", {c.problems.Count} problem(s):\n   " + string.Join("\n   ", c.problems));
+    }
+
+    /// <summary>
+    /// Moving furniture must not be static-batched: Unity merges a batched mesh into one fixed mesh when the scene
+    /// loads, so the part (a drawer, a lid, a locker handle) would stay where it is on screen while only its collider
+    /// moves. Set-dressing passes mark whole groups static, so this clears the flag again on every Openable part, its
+    /// children and its extra parts (other static flags are kept). Returns how many objects changed.
+    /// </summary>
+    public static int UnbatchMovingParts(UnityEngine.SceneManagement.Scene scene)
+    {
+        int changed = 0;
+        void Clear(Transform root)
+        {
+            if (root == null) return;
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                var flags = GameObjectUtility.GetStaticEditorFlags(t.gameObject);
+                if ((flags & StaticEditorFlags.BatchingStatic) == 0) continue;
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, flags & ~StaticEditorFlags.BatchingStatic);
+                changed++;
+            }
+        }
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var o in root.GetComponentsInChildren<Openable>(true))
+            {
+                Clear(o.part != null ? o.part : o.transform);
+                if (o.extraParts != null) foreach (var e in o.extraParts) Clear(e);
+            }
+        return changed;
     }
 
     static RoomPuzzleSet EnsureSet(int level)
@@ -514,7 +545,9 @@ public static class RoomInvestigationBuilder
         c.Box("Box", t, new Vector3(0, 0.2f, 0), new Vector3(0.6f, 0.4f, 0.45f), "Cardboard");
         var lid = c.Box("Lid", t, new Vector3(0, 0.42f, 0), new Vector3(0.62f, 0.04f, 0.47f), "Cardboard");
         c.Box("Label", t, new Vector3(0, 0.25f, -0.226f), new Vector3(0.3f, 0.1f, 0.002f), "Paper");
-        c.Motion(t, lid, Openable.Motion.Lift, Vector3.right, distance: 0.12f, angle: 15f);
+        // The lid tips up on its back edge (the label side is the front) and lifts a little, like a lid being taken off.
+        c.Motion(t, lid, Openable.Motion.Lift, Vector3.right, distance: 0.04f, angle: 28f);
+        t.GetComponent<Openable>().pivot = new Vector3(0f, -0.5f, 0.5f);
     }
 
     static void DropBox(Transform t, Ctx c)

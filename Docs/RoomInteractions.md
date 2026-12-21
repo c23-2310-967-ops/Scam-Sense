@@ -37,3 +37,20 @@ All interactions use the existing system:
 **Re-run the setup:** `Tools > Scam Sense > Environment > Set Up Interactive Objects (All Rooms)` reapplies the setup above. Dress All Rooms also reapplies it after rebuilding the props.
 
 **Chairs:** a chair's "standing next to it" shortcut now steps aside when you aim at a readable object, so E on a document beside a chair reads it. Aiming at the chair itself still sits.
+
+## Furniture motion (2026-12-21)
+Every drawer, lid, cabinet or locker door (`Openable`) and every room door (`Door`) moves with the shared curves in
+`FurnitureMotion`:
+- **Opening:** a short unlatch first, then an eased move that settles with a very small overshoot.
+- **Closing:** the part meets the frame with a thump and rebounds very slightly.
+- **Timing:** opening time follows the part's size, from about 0.45 s for a small lid to about 0.95 s for a locker door.
+  Room doors take at least 0.95 s.
+- **Locked:** a locked piece rattles on its own hinge or runners, and its handle and label move with it.
+- **Repeats:** presses are ignored while a piece moves, and every piece returns exactly to its rest pose.
+
+Small props that don't open (phones, photos, forms, stamps) lift slightly and settle back when searched.
+
+**Moving parts must not be Batching Static.** A static-batched part stays frozen on screen while only its collider
+moves. The investigation build clears the flag (`RoomInvestigationBuilder.UnbatchMovingParts`), and
+`FurnitureMotionTests` fails if one comes back. To check the motion in a real build, run the tour player with
+`ScamSenseTour.exe -touch -tour <dir> -tourfurniture [-tourlevel N]`.

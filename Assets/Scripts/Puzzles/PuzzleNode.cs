@@ -43,7 +43,11 @@ public class PuzzleNode : MonoBehaviour, IInteractable, IHighlightable
     }
 
     void OnEnable() { director = null; PuzzleDirector.Register(this); }
-    void OnDisable() => PuzzleDirector.Unregister(this);
+    void OnDisable()
+    {
+        PuzzleDirector.Unregister(this);
+        EndNudge();   // a nudge cut short (the room unloads, the object is hidden) still leaves it at rest
+    }
 
     // ---------- IInteractable ----------
 
@@ -52,7 +56,85 @@ public class PuzzleNode : MonoBehaviour, IInteractable, IHighlightable
     public bool CanFocus => isActiveAndEnabled && !Busy && Element != null && GetComponent<ComputerLock>() == null && GetComponent<InvestigationStation>() == null && GetComponent<EvidenceBoard>() == null;
     public string PromptText => Director != null ? Director.PromptFor(this) : "";
     public string PromptSecondary => Director != null ? Director.SecondaryFor(this) : null;
-    public void Interact() { if (Director != null && !Busy) Director.Use(this); }
+    public void Interact()
+    {
+        if (Director == null || Busy) return;
+        var e = Element;
+        Director.Use(this);
+        if (e != null && e.kind != PuzzleElementKind.Pickup && e.kind != PuzzleElementKind.Device && Openable == null) Nudge();
+    }
+
+    // ---------- the "handled" nudge for small props that don't open ----------
+
+    const float NudgeMaxSize = 1.0f, NudgeSeconds = 0.34f, NudgeLift = 0.008f, NudgeTilt = 2f;
+    int nudgeAllowed;   // 0 = not checked yet, 1 = yes, -1 = no
+    bool nudging;
+
+    /// <summary>
+    /// A small prop with no moving part (a phone, a stamp, a photo, a form) gives a tiny physical reaction when it is
+    /// searched: it lifts a few millimetres, tips slightly toward the player and settles back exactly where it was.
+    /// Large furniture, screens and anything Unity has static-batched (which can't move on screen) are left alone.
+    /// </summary>
+    void Nudge()
+    {
+        if (nudging || !isActiveAndEnabled || screen != null) return;
+        if (nudgeAllowed == 0) nudgeAllowed = CanNudge(HighlightRoot) ? 1 : -1;
+        if (nudgeAllowed < 0) return;
+        StartCoroutine(NudgeRoutine(HighlightRoot));
+    }
+
+    static bool CanNudge(Transform root)
+    {
+        var renderers = root.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return false;
+        var b = renderers[0].bounds;
+        foreach (var r in renderers)
+        {
+            if (r.isPartOfStaticBatch) return false;
+            b.Encapsulate(r.bounds);
+        }
+        return Mathf.Max(b.size.x, b.size.y, b.size.z) <= NudgeMaxSize;
+    }
+
+    Transform nudged;
+    Vector3 restPos;
+    Quaternion restRot;
+
+    void EndNudge()
+    {
+        if (nudging && nudged != null) { nudged.localPosition = restPos; nudged.localRotation = restRot; }
+        nudging = false;
+        nudged = null;
+    }
+
+    IEnumerator NudgeRoutine(Transform t)
+    {
+        nudging = true;
+        nudged = t;
+        restPos = t.localPosition;
+        restRot = t.localRotation;
+        var renderers = t.GetComponentsInChildren<Renderer>();
+        var b = renderers[0].bounds;
+        foreach (var r in renderers) b.Encapsulate(r.bounds);
+        Vector3 pivot = new Vector3(b.center.x, b.min.y, b.center.z);   // it tips on its bottom edge
+        var cam = Camera.main;
+        Vector3 right = cam != null ? Vector3.ProjectOnPlane(cam.transform.right, Vector3.up).normalized : t.right;
+        if (right.sqrMagnitude < 0.01f) right = t.right;
+        FurnitureSounds.Play(FurnitureSounds.Kind.Pickup, t.position, 0.3f);
+
+        for (float u = 0f; u < 1f; u += FurnitureMotion.Step(NudgeSeconds))
+        {
+            // One lift, then a smaller follow-through bump; never below its rest pose, so it never sinks into the desk.
+            float h = u < 0.62f ? Mathf.Sin(Mathf.PI * u / 0.62f) : 0.28f * Mathf.Sin(Mathf.PI * (u - 0.62f) / 0.38f);
+            t.localPosition = restPos;
+            t.localRotation = restRot;
+            t.RotateAround(pivot, right, -NudgeTilt * h);   // the top tips toward the player, away from any wall behind it
+            t.position += Vector3.up * (NudgeLift * h);
+            yield return null;
+        }
+        EndNudge();
+    }
+
 
     /// <summary>Shows the opened (or taken) state: animated during play, instantly when a saved room is restored.</summary>
     public void ShowOpened(bool animate)

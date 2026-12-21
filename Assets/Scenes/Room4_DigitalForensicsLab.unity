@@ -5735,6 +5735,8 @@ MonoBehaviour:
   duration: 0.6
   closeDuration: 0
   startDelay: 0
+  sizeTimed: 1
+  anticipate: 1
   openSound: {fileID: 0}
   closeSound: {fileID: 0}
   lockedSound: {fileID: 0}
@@ -11360,7 +11362,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 4
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &323847821
 Transform:
@@ -30376,6 +30378,8 @@ MonoBehaviour:
   duration: 0.75
   closeDuration: 0
   startDelay: 0
+  sizeTimed: 1
+  anticipate: 1
   openSound: {fileID: 0}
   closeSound: {fileID: 0}
   lockedSound: {fileID: 0}
@@ -32605,7 +32609,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 4
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &908451363
 Transform:
@@ -51238,7 +51242,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 4
+  m_StaticEditorFlags: 0
   m_IsActive: 1
 --- !u!4 &1370365460
 Transform:
