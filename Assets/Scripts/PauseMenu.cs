@@ -74,7 +74,7 @@ public class PauseMenu : MonoBehaviour
     void Update()
     {
         if (leaving || Keyboard.current == null) return;
-        menuButtonRoot.SetActive(showMenuButton && !IsPaused);
+        menuButtonRoot.SetActive(showMenuButton && !IsPaused && !MistakeScene.CoversMenu);
 
         bool pressed = Keyboard.current[pauseKey].wasPressedThisFrame ||
                        (altPauseKey != Key.None && Keyboard.current[altPauseKey].wasPressedThisFrame);

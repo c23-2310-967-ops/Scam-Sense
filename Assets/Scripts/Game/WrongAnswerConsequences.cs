@@ -1,7 +1,7 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,16 +9,17 @@ using UnityEngine.UI;
 /// <summary>
 /// What happens after a wrong answer, on top of the normal feedback. QuizManager calls it with the real result
 /// from ScoringSystem (it never decides correctness itself):
-///   trusted a scam            -> "Investigation Error" with a simulated security incident ("security risk missed")
+///   trusted a scam            -> a simulated security incident ("security risk missed")
 ///   flagged a genuine message -> investigation accuracy warning: the details that support legitimacy, verify first
 ///   wrong final case          -> the evidence that was overlooked (records not opened at the evidence stations)
-/// Every card explains why the answer was wrong and names the clue that was overlooked. For investigated messages
-/// it offers a follow-up: the message opens again, a checklist asks the player to re-check the key details, and
+/// Every report names the clues, points them out in the message, and explains why the answer was wrong. For investigated
+/// messages it offers a follow-up: the message opens again, a checklist asks the player to re-check the key details, and
 /// only then can the verdict be given again (once) for recovery points.
 ///
+/// This class decides what is said (MistakeReport) and what the buttons do; MistakeScene shows it as a scene.
 /// Per-message settings live in ScamMessage.consequence (empty = generated from the message's own data).
 /// Created by QuizManager at runtime (no Inspector setup). Everything shown is fictional: nothing real is
-/// opened, sent or changed. Effects are short (a red frame and edge pulse under a second, a quiet alert).
+/// opened, sent or changed.
 /// </summary>
 public class WrongAnswerConsequences : MonoBehaviour
 {
@@ -26,10 +27,14 @@ public class WrongAnswerConsequences : MonoBehaviour
 
     const int SortingOrder = 36;          // above the investigation UI (35), below the document reader, results and pause menu
     const int TrackerSortingOrder = 34;   // checklist sits under the investigation UI, so finding cards open over it
-    const int MaxRecheckDetails = 3;
+    const int MaxRecheckDetails = 3, MaxClues = 3;
 
-    /// <summary>The warning / recovery card is on screen.</summary>
-    public bool IsShowing => root != null && cardGroup.gameObject.activeSelf;
+    /// <summary>The report of a wrong answer (or of a second try) is waiting for the player.</summary>
+    public bool IsShowing => open;
+    /// <summary>Any of it is on screen, also while it is still leaving.</summary>
+    public bool OnScreen => open || (scene != null && scene.Visible);
+    /// <summary>How it is shown (tests and captures).</summary>
+    public MistakeScene Scene => scene;
     /// <summary>A follow-up re-check is running.</summary>
     public bool RecheckActive => recheckMsg != null;
     /// <summary>The re-check checklist is complete: the verdict may be given again.</summary>
@@ -38,24 +43,13 @@ public class WrongAnswerConsequences : MonoBehaviour
     ScoringSystem scoring;
     LevelAudio levelAudio;
     LevelHUD hud;
-
-    // Card
-    RectTransform root, card, alertBox, edges;
-    CanvasGroup cardGroup;
-    PopupIcon headerIcon;
-    Image strip, alertBg;
-    Outline alertOutline;
-    TMP_Text kicker, title, alertCaption, alertHeadline, alertBody, whyHeader, whyText, clueHeader, clueText, statusText, followUpNote;
-    Button primaryButton, secondaryButton;
+    QuizManager quiz;
+    MistakeScene scene;
+    bool open;
     Action primaryAction, secondaryAction;
     readonly HashSet<string> reacted = new HashSet<string>();   // answer events already reacted to (no double reactions)
-    readonly List<GameObject> frames = new List<GameObject>();
-    readonly List<Image> frameImages = new List<Image>();
-    Image[] edgeImages;
-    Coroutine effects;
-    CanvasGroup hiddenFeedback;   // the presenter's feedback card, hidden while this card is open
+    CanvasGroup hiddenFeedback;   // the presenter's own feedback, hidden while the report is open
 
-    // Follow-up re-check
     RectTransform trackerRoot, tracker;
     IInvestigationDock recheckDock;
     TMP_Text trackerObjective, trackerList, trackerHint, trackerReward;
@@ -73,10 +67,9 @@ public class WrongAnswerConsequences : MonoBehaviour
         scoring = GetComponent<ScoringSystem>();
         levelAudio = GetComponent<LevelAudio>();
         hud = GetComponent<LevelHUD>();
+        quiz = GetComponent<QuizManager>();
         Build();
-        cardGroup.gameObject.SetActive(false);
         tracker.gameObject.SetActive(false);
-        edges.gameObject.SetActive(false);
     }
 
     void OnDestroy() => InteractionGate.RemoveEscapeHandler(this);
@@ -148,83 +141,109 @@ public class WrongAnswerConsequences : MonoBehaviour
         if (r.message == null || r.isCorrect || !reacted.Add(r.message.id + "#answer")) return false;
         var m = r.message;
         var reaction = ReactionFor(m);
-        // Nothing to add (no simulated incident, no second chance): the presenter's own feedback card already says it all.
-        if (reaction == Reaction.FeedbackOnly && !canFollowUp && presenter != null)
+        var report = new MistakeReport
         {
-            UpdateHudStatus();
-            return false;
-        }
-        string noun = MessageChannels.Noun(m.channel);
-        bool scam = m.correctVerdict == MessageVerdict.Scam;
+            // Red for a real mistake (trusted a scam, or a wrong answer); amber for an over-cautious or incomplete verdict.
+            tone = reaction == Reaction.SecurityIncident || reaction == Reaction.FeedbackOnly ? UIKit.PopupTone.Error : UIKit.PopupTone.Warning,
+            headline = "INCORRECT",
+            points = Points(r),
+            // With the letters the player saw (choices are shuffled per attempt).
+            chosen = r.IsChoice ? Shown(m, r.chosenChoice) : UIKit.VerdictWord(r.chosen),
+            correct = r.IsChoice ? Shown(m, m.correctChoice) : UIKit.VerdictWord(m.correctVerdict),
+            reason = Reason(m),
+        };
+        if (reaction == Reaction.MissedClue) report.clues.Add(new MistakeReport.Clue { label = "LOOK AGAIN AT", text = MissedEvidence(m) });
+        else report.clues.AddRange(Clues(m, eval));
 
-        // Red × for a real mistake (trusted a scam, or a wrong answer); amber ! for an over-cautious or incomplete verdict.
-        var popupTone = reaction == Reaction.SecurityIncident || reaction == Reaction.FeedbackOnly ? UIKit.PopupTone.Error : UIKit.PopupTone.Warning;
-        headerIcon.SetTone(popupTone);
-        Color tone = UIKit.ToneColor(popupTone);
-        strip.color = tone;
-        kicker.text = "NOT QUITE  ·  LET'S LEARN FROM IT";
-        kicker.color = tone;
-        title.text = reaction == Reaction.SecurityIncident ? $"Oops! This {noun} was a scam"
-                   : reaction == Reaction.AccuracyWarning ? $"This {noun} was real, not a scam"
-                   : reaction == Reaction.MissedClue ? "Some key evidence was missed"
-                   : r.IsChoice ? "Not the best answer"
-                   : "Not quite right";
-
-        // Simulated consequence (none for FeedbackOnly)
-        alertBox.gameObject.SetActive(reaction != Reaction.FeedbackOnly);
-        if (reaction != Reaction.FeedbackOnly)
+        // Behind MORE: the full explanation, the room evidence that proves it (rooms with citations) and what it could lead to.
+        AddPage(report, reaction == Reaction.SecurityIncident ? "WHY IT'S A SCAM" : reaction == Reaction.AccuracyWarning ? "WHY IT'S REAL" : "WHY IT WAS WRONG",
+                MessagePopupUI.OutcomeLine(r) + (r.IsChoice ? MessagePopupUI.ShownLetters(r.Takeaway, i => Letter(m, i)) : r.Takeaway));
+        var (heading, proof) = EvidenceCitations.ResolveParts(m);
+        AddPage(report, heading, proof);
+        if (reaction == Reaction.SecurityIncident || reaction == Reaction.AccuracyWarning)
         {
-            var (caption, headline, body) = AlertFor(m, reaction);
-            alertCaption.text = caption;
-            alertHeadline.text = headline;
-            alertBody.text = body;
-            alertBg.color = new Color(tone.r * 0.18f, tone.g * 0.18f, tone.b * 0.18f, 0.96f);
-            alertOutline.effectColor = tone;
-            alertCaption.color = tone;
+            var (title, text) = ImpactOf(m, reaction);
+            AddPage(report, title, text);
         }
 
-        whyHeader.text = "Your answer";
-        whyText.text = r.IsChoice
-            ? $"You chose <b>{m.ChoiceText(r.chosenChoice)}</b>. The best answer is <color={UIKit.HexSafe}><b>{m.ChoiceText(m.correctChoice)}</b></color>."
-            : $"You chose <b>{UIKit.VerdictWord(r.chosen)}</b>, but this {noun} is " +
-              $"<color={(scam ? UIKit.HexDanger : UIKit.HexSafe)}><b>{UIKit.VerdictWord(m.correctVerdict)}</b></color>.";
-        whyText.text += EvidenceCitations.Resolve(m);   // the room evidence that proves it (rooms with citations)
-
-        if (r.IsChoice)
-        {
-            clueHeader.text = "Remember";
-            clueText.text = r.Takeaway;
-        }
-        else if (reaction == Reaction.AccuracyWarning)
-        {
-            clueHeader.text = "Why it's real";
-            clueText.text = LegitimacyDetails(m, eval) + $"\n\n{r.Takeaway}";
-        }
-        else if (reaction == Reaction.MissedClue)
-        {
-            clueHeader.text = "Look again at";
-            clueText.text = MissedEvidence(m);
-        }
-        else
-        {
-            clueHeader.text = "The clue you missed";
-            clueText.text = OverlookedClue(m, eval) + $"\n\n{r.Takeaway}";
-        }
-
-        string status = StatusLabel(reaction);
-        statusText.text = $"Case status  <color={StatusHex(reaction)}><b>{status}</b></color>   ·   {ScoringSystem.PointsSummary(r)}   ·   " +
-                          $"Accuracy <b>{scoring.CorrectCount}/{scoring.Results.Count}</b>";
-
-        followUpNote.gameObject.SetActive(canFollowUp);
-        if (canFollowUp)
-            followUpNote.text = $"<color={UIKit.HexAccent}><b>SECOND CHANCE</b></color>   Check this {noun} again and answer once more " +
-                                $"to win back <b>{scoring.RecoveryPointsFor(false)} points</b>.";
-
-        SetButtons(canFollowUp ? "REVIEW EVIDENCE" : "CONTINUE INVESTIGATION", canFollowUp ? onFollowUp : onContinue,
-                   canFollowUp ? "CONTINUE WITHOUT REVIEW" : null, canFollowUp ? onContinue : null);
         UpdateHudStatus();
-        Open(presenter as IWarningTarget, warning: true, tone);
+        Open(presenter, report, impact: true,
+             canFollowUp ? $"TRY AGAIN  +{scoring.RecoveryPointsFor(false)}" : "CONTINUE", canFollowUp ? onFollowUp : onContinue,
+             canFollowUp ? "SKIP" : null, canFollowUp ? onContinue : null);
         return true;
+    }
+
+    static void AddPage(MistakeReport report, string title, string text)
+    {
+        if (!string.IsNullOrWhiteSpace(text)) report.more.Add(new MistakeReport.Page { title = title, text = text });
+    }
+
+    /// <summary>What this answer did to the score, in two words.</summary>
+    static string Points(ScoringSystem.AnswerResult r) => r.penalty > 0 ? $"-{r.penalty} points" : $"+{r.points} points";
+
+    char Letter(ScamMessage m, int original)
+    {
+        if (quiz != null)
+        {
+            var order = quiz.ChoiceOrder(m);
+            for (int i = 0; i < order.Count; i++) if (order[i] == original) return MessagePopupUI.ChoiceLetter(i);
+        }
+        return MessagePopupUI.ChoiceLetter(original);
+    }
+
+    string Shown(ScamMessage m, int original) => $"{Letter(m, original)}. {m.ChoiceText(original)}";
+
+    /// <summary>
+    /// What the player should have noticed: up to three key clues, the missed ones first, each with why it matters and its
+    /// exact words in the message. A clue written for this message (consequence.overlookedClue) replaces the first text.
+    /// </summary>
+    public static List<MistakeReport.Clue> Clues(ScamMessage m, InvestigationSession.Result eval)
+    {
+        var list = new List<MistakeReport.Clue>();
+        bool real = !m.HasChoices && m.correctVerdict != MessageVerdict.Scam;
+        string missed = real ? "WHAT MAKES IT REAL" : eval != null ? "THE CLUE YOU MISSED" : "THE CLUE TO NOTICE", found = real ? missed : "A CLUE YOU FOUND";
+        for (int pass = 0; pass < 2 && m.evidence != null; pass++)
+            foreach (var c in m.evidence)
+            {
+                bool wasFound = eval != null && eval.found.Contains(c);
+                if (!c.supportsVerdict || wasFound != (pass == 1) || list.Count >= MaxClues) continue;
+                var clue = new MistakeReport.Clue { label = wasFound ? found : missed, title = c.title, text = c.whyItMatters };
+                if (m.inspectables != null)
+                    foreach (var part in m.inspectables)
+                        if (part.clueId == c.id) clue.words.Add(string.IsNullOrEmpty(part.match) ? InvestigationSession.FieldText(m, part.field, part.part) : part.match);
+                list.Add(clue);
+            }
+        string written = m.consequence != null ? m.consequence.overlookedClue : null;
+        if (list.Count == 0) list.Add(new MistakeReport.Clue { label = missed, text = string.IsNullOrEmpty(written) ? OtherClue(m, real) : written });
+        else if (!string.IsNullOrEmpty(written)) list[0].text = written;
+        return list;
+    }
+
+    /// <summary>Messages without key clues: the Details clues, or what to compare.</summary>
+    static string OtherClue(ScamMessage m, bool real)
+    {
+        if (m.clues != null && m.clues.Length > 0) return m.clues[0];
+        if (real) return "It matches something you actually did and asks for nothing risky.";
+        if (!string.IsNullOrEmpty(m.linkNote)) return m.linkNote;
+        if (!string.IsNullOrEmpty(m.senderDetail)) return $"Who really sent it: {Literal(m.senderDetail)}";
+        return "Compare the message with your case notes: did you expect it, and does it ask for something risky?";
+    }
+
+    /// <summary>
+    /// The question's one-line takeaway. It is written for a right answer, so praise at the start ("Correct!") is left
+    /// out; a line that names choices by letter is skipped (choices are shuffled).
+    /// </summary>
+    public static string Lesson(ScamMessage m)
+    {
+        string s = Regex.Replace(m.feedback ?? "", @"^(Correct|Exactly|Right|Smart|Good call|Good habit|Best move|Professional move|(Strong|Safe|Responsible) choice)!\s*", "").Trim();
+        return Regex.IsMatch(s, @"\b[B-D]\b") ? "" : s;
+    }
+
+    /// <summary>Why, in one breath: the takeaway, or the start of the explanation for a question without a usable one.</summary>
+    public static string Reason(ScamMessage m)
+    {
+        string s = Lesson(m);
+        return s.Length > 0 ? s : Regex.Match(m.explanation ?? "", @"^.*?[.!?](?=\s|$)", RegexOptions.Singleline).Value;
     }
 
     // ---------- Follow-up re-check ----------
@@ -232,7 +251,7 @@ public class WrongAnswerConsequences : MonoBehaviour
     /// <summary>The message has been shown again for the follow-up: lock the verdict until the checklist is done.</summary>
     public void BeginRecheck(ScamMessage msg, IMessagePresenter presenter, MessageInvestigation inv, Action onSkip)
     {
-        CloseCard();
+        CloseReport(null);
         recheckMsg = msg;
         recheckPresenter = presenter as IRecheckPresenter;
         recheckDock = presenter as IInvestigationDock;
@@ -370,38 +389,24 @@ public class WrongAnswerConsequences : MonoBehaviour
         if (r.message == null || !reacted.Add(r.message.id + "#recheck")) return false;
         var m = r.message;
         string noun = MessageChannels.Noun(m.channel);
-        bool scam = m.correctVerdict == MessageVerdict.Scam;
-        Color tone = r.isCorrect ? UIKit.Safe : UIKit.Warning;
-        headerIcon.SetTone(r.isCorrect ? UIKit.PopupTone.Success : UIKit.PopupTone.Warning);
-        strip.color = tone;
-        kicker.color = tone;
-        kicker.text = r.isCorrect ? "SECOND CHANCE  ·  WELL DONE" : "SECOND CHANCE  ·  KEEP LEARNING";
-        title.text = r.isCorrect ? "You got it this time!" : "Still not right, and that's okay";
-
-        alertBox.gameObject.SetActive(r.isCorrect);
-        if (r.isCorrect)
+        bool scam = m.correctVerdict == MessageVerdict.Scam, solved = r.isCorrect;
+        var report = new MistakeReport
         {
-            alertCaption.text = scam ? "THREAT STOPPED  ·  PRACTICE" : "FIXED  ·  PRACTICE";
-            alertCaption.color = tone;
-            alertHeadline.text = scam ? $"This {noun} is now reported as a scam" : $"This {noun} is now marked as real";
-            alertBody.text = scam ? "In real life: change your password on the official site, turn on two-step sign-in, and tell your IT team."
-                                  : "In real life: not sure if a message is real? Check it in the official app or with someone you know, then act.";
-            alertBg.color = new Color(tone.r * 0.16f, tone.g * 0.16f, tone.b * 0.16f, 0.96f);
-            alertOutline.effectColor = tone;
-        }
-
-        whyHeader.text = r.isCorrect ? "The clues that prove it" : "Here's why";
-        whyText.text = r.isCorrect ? KeyClueList(m, eval) : $"This {noun} is <b>{UIKit.VerdictWord(m.correctVerdict)}</b>. {m.explanation}";
-        clueHeader.text = "Remember";
-        clueText.text = scam
-            ? "Before you act, check: who really sent it, where the link really goes, and what it asks you to do."
-            : "Real messages match something you did, ask for nothing risky, and point you to the official app or site.";
-        statusText.text = $"Case status  <color={(r.isCorrect ? UIKit.HexSafe : UIKit.HexWarning)}><b>{(r.isCorrect ? "RISK RESOLVED" : "NEEDS REVIEW")}</b></color>   ·   " +
-                          $"{ScoringSystem.PointsSummary(r)}   ·   Total score <b>{scoring.TotalScore}</b>";
-        followUpNote.gameObject.SetActive(false);
-        SetButtons("CONTINUE INVESTIGATION", onContinue, null, null);
+            tone = solved ? UIKit.PopupTone.Success : UIKit.PopupTone.Warning,
+            solved = solved,
+            headline = solved ? "CASE RECOVERED" : "INCORRECT",
+            points = Points(r),
+            chosen = solved ? "" : UIKit.VerdictWord(r.chosen),
+            correct = UIKit.VerdictWord(m.correctVerdict),
+            reason = Reason(m),
+        };
+        report.clues.AddRange(Clues(m, eval));
+        AddPage(report, scam ? "WHY IT'S A SCAM" : "WHY IT'S REAL", m.explanation);
+        if (solved) AddPage(report, scam ? "THREAT STOPPED  ·  JUST PRACTICE" : "FIXED  ·  JUST PRACTICE", scam
+            ? $"This {noun} is now reported as a scam. In real life: change your password on the official site, turn on two-step sign-in, and tell your IT team."
+            : $"This {noun} is now marked as real. In real life: not sure? Check it in the official app or with someone you know, then act.");
         UpdateHudStatus();
-        Open(presenter as IWarningTarget, warning: !r.isCorrect, tone);
+        Open(presenter, report, impact: false, "CONTINUE", onContinue, null, null);
         return true;
     }
 
@@ -428,37 +433,40 @@ public class WrongAnswerConsequences : MonoBehaviour
         hud.SetCaseStatus($"Case status   {state}   <color={UIKit.HexSecondary}>·   accuracy {scoring.CorrectCount}/{scoring.Results.Count}</color>");
     }
 
-    // ---------- Closing ----------
+    // ---------- Opening and closing ----------
+
+    void Open(IMessagePresenter presenter, MistakeReport report, bool impact, string primary, Action onPrimary, string secondary, Action onSecondary)
+    {
+        open = true;
+        primaryAction = onPrimary;
+        secondaryAction = onSecondary;
+        var stage = presenter as IMistakeStage;
+        if (stage != null) stage.ShowEvidence();
+        InteractionGate.PushEscapeHandler(this, OnEscape);
+        HidePresenterFeedback(stage != null ? stage.FeedbackCard : null);
+        scene.Debrief.SetButtons(primary, secondary);
+        scene.Play(report, stage, impact);
+    }
 
     /// <summary>Hides everything (the message is finished or the level ended).</summary>
     public void Close()
     {
-        CloseCard();
+        CloseReport(null);
         EndRecheck();
     }
 
-    void CloseCard()
+    /// <summary>What is left of it fades over whatever <paramref name="then"/> brings; the game goes on at once.</summary>
+    void CloseReport(Action then, bool quick = false)
     {
-        if (root == null) return;
-        if (effects != null) { StopCoroutine(effects); effects = null; }
-        ClearFrames();
-        edges.gameObject.SetActive(false);
-        card.localScale = Vector3.one;   // closed mid-entrance: next open starts clean
-        card.anchoredPosition = Vector2.zero;
-        cardGroup.gameObject.SetActive(false);
-        ShowPresenterFeedback();
+        if (!open) return;
+        open = false;
+        primaryAction = secondaryAction = null;   // first, so a double click can't run one twice
         InteractionGate.RemoveEscapeHandler(this);
-        primaryAction = secondaryAction = null;
-    }
-
-    void SetButtons(string primary, Action onPrimary, string secondary, Action onSecondary)
-    {
-        primaryAction = onPrimary;
-        secondaryAction = onSecondary;
-        UIKit.SetLabel(primaryButton, primary);
-        UIKit.SetInteractable(primaryButton, true);
-        secondaryButton.gameObject.SetActive(secondary != null);
-        if (secondary != null) { UIKit.SetLabel(secondaryButton, secondary); UIKit.SetInteractable(secondaryButton, true); }
+        scene.Leave(() =>
+        {
+            ShowPresenterFeedback();
+            then?.Invoke();
+        }, quick);
     }
 
     void Click(bool primary)
@@ -466,15 +474,15 @@ public class WrongAnswerConsequences : MonoBehaviour
         var a = primary ? primaryAction : secondaryAction;
         if (a == null) return;
         if (levelAudio != null) levelAudio.PlayClick();
-        CloseCard();   // clears the actions first, so a double click can't run one twice
-        a();
+        CloseReport(a, quick: primary && secondaryAction != null);   // a second button = the first one reviews the message
     }
 
     /// <summary>Esc = the safe choice: continue (or skip the review).</summary>
     bool OnEscape()
     {
-        if (!IsShowing || PauseMenu.IsPaused) return false;
-        Click(secondaryAction == null);
+        if (!open || PauseMenu.IsPaused) return false;
+        if (scene.Playing) scene.Finish();   // the first Esc only skips ahead
+        else Click(secondaryAction == null);
         return true;
     }
 
@@ -492,102 +500,15 @@ public class WrongAnswerConsequences : MonoBehaviour
         hiddenFeedback = null;
     }
 
-    // ---------- Effects ----------
-
-    void Open(IWarningTarget target, bool warning, Color tone)
-    {
-        if (effects != null) StopCoroutine(effects);
-        ClearFrames();
-        cardGroup.gameObject.SetActive(true);
-        cardGroup.alpha = 0f;
-        // The card's border takes the tone too, and the header icon plays its entrance (shake for ×, pulse for !, ping for ✓).
-        if (card.TryGetComponent<Outline>(out var border)) border.effectColor = new Color(tone.r, tone.g, tone.b, 0.85f);
-        headerIcon.Play();
-        InteractionGate.PushEscapeHandler(this, OnEscape);
-        HidePresenterFeedback(target != null ? target.FeedbackCard : null);
-        var t = target != null ? target.WarningTarget : null;
-        if (warning && t != null)
-        {
-            var f = Frame(t, tone);
-            frames.Add(f);
-            frameImages.AddRange(f.GetComponentsInChildren<Image>());
-        }
-        effects = StartCoroutine(Effects(warning, tone));
-    }
-
-    /// <summary>
-    /// Fade and scale the card in, then (warnings) a quiet alert and two soft pulses on the screen edges.
-    /// The shake now lives on the header icon only, so the text never moves while the player reads. Under a second.
-    /// </summary>
-    IEnumerator Effects(bool warning, Color tone)
-    {
-        edges.gameObject.SetActive(warning);
-        foreach (var img in edgeImages) img.color = new Color(tone.r, tone.g, tone.b, 0f);
-        if (warning && levelAudio != null) levelAudio.PlayWarning();
-        const float duration = 0.9f;
-        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
-        {
-            float k = Mathf.Clamp01(t / 0.2f);
-            cardGroup.alpha = k;
-            card.localScale = Vector3.one * Mathf.Lerp(0.96f, 1f, 1f - (1f - k) * (1f - k) * (1f - k));
-            if (warning)
-            {
-                float pulse = Mathf.Sin(t / duration * Mathf.PI * 2f);   // two soft pulses
-                float a = pulse * pulse * (1f - t / duration);
-                foreach (var img in edgeImages) img.color = new Color(tone.r, tone.g, tone.b, 0.32f * a);
-                foreach (var img in frameImages) if (img != null) img.color = new Color(tone.r, tone.g, tone.b, img.name == "Fill" ? 0.12f * a : 0.9f * Mathf.Max(a, 0.25f));
-            }
-            yield return null;
-        }
-        cardGroup.alpha = 1f;
-        card.localScale = Vector3.one;
-        card.anchoredPosition = Vector2.zero;
-        edges.gameObject.SetActive(false);
-        ClearFrames();
-        effects = null;
-    }
-
-    /// <summary>A thin red frame laid over a presenter's panel (ignored by its layout, removed after the pulse).</summary>
-    static GameObject Frame(RectTransform target, Color tone)
-    {
-        var f = UIKit.Rect("WarningFrame", target);
-        f.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-        UIKit.Stretch(f);
-        f.SetAsLastSibling();
-        var fill = UIKit.AddImage(UIKit.Rect("Fill", f), new Color(tone.r, tone.g, tone.b, 0f));
-        UIKit.Stretch((RectTransform)fill.transform);
-        fill.raycastTarget = false;
-        Edge(f, "Top", new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -6), Vector2.zero, tone);
-        Edge(f, "Bottom", new Vector2(0, 0), new Vector2(1, 0), Vector2.zero, new Vector2(0, 6), tone);
-        Edge(f, "Left", new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, new Vector2(6, 0), tone);
-        Edge(f, "Right", new Vector2(1, 0), new Vector2(1, 1), new Vector2(-6, 0), Vector2.zero, tone);
-        return f.gameObject;
-    }
-
-    static void Edge(RectTransform parent, string name, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax, Color tone)
-    {
-        var e = UIKit.Rect(name, parent);
-        e.anchorMin = aMin; e.anchorMax = aMax; e.offsetMin = oMin; e.offsetMax = oMax;
-        UIKit.AddImage(e, new Color(tone.r, tone.g, tone.b, 0f)).raycastTarget = false;
-    }
-
-    void ClearFrames()
-    {
-        foreach (var f in frames) if (f != null) Destroy(f);
-        frames.Clear();
-        frameImages.Clear();
-    }
-
     // ---------- Text ----------
 
-    static (string caption, string headline, string body) AlertFor(ScamMessage m, Reaction reaction)
+    /// <summary>What the mistake could lead to in real life (always fictional), or what a false alarm costs.</summary>
+    static (string title, string text) ImpactOf(ScamMessage m, Reaction reaction)
     {
-        var c = m.consequence;
-        string noun = MessageChannels.Noun(m.channel);
-        string caption, headline, body;
+        string noun = MessageChannels.Noun(m.channel), title, headline, body;
         if (reaction == Reaction.SecurityIncident)
         {
-            caption = "WHAT COULD HAPPEN  ·  PRACTICE";
+            title = "WHAT COULD HAPPEN  ·  JUST PRACTICE";
             bool link = !string.IsNullOrEmpty(m.link);
             if (m.channel == MessageChannel.Website)
             {
@@ -611,64 +532,17 @@ public class WrongAnswerConsequences : MonoBehaviour
                     ? $"Doing what this {noun} asked gave the scammer what they wanted. Money, codes or info sent to a scammer usually can't be taken back."
                     : $"You did what it asked: <i>{Literal(m.requestedAction.TrimEnd('.', ' '))}</i>. Money, codes or info sent to a scammer usually can't be taken back.";
             }
-            body += $"\n<size=85%><color={UIKit.HexSecondary}>Sender: {Literal(m.sender)}{(string.IsNullOrEmpty(m.senderDetail) ? "" : "  " + Literal(m.senderDetail))}</color></size>";
-        }
-        else if (reaction == Reaction.AccuracyWarning)
-        {
-            caption = "FALSE ALARM  ·  PRACTICE";
-            headline = $"A real {noun} was blocked";
-            body = "Calling a real message a scam has a cost too: a missed delivery, a late payment or an ignored friend. " +
-                   "Check before you judge.";
         }
         else
         {
-            caption = "EVIDENCE MISSED";
-            headline = "The answer doesn't match the evidence";
-            body = "Not all the evidence pointed the same way yet. Compare the records again before you decide.";
+            title = "FALSE ALARM  ·  JUST PRACTICE";
+            headline = $"A real {noun} was blocked";
+            body = "Calling a real message a scam has a cost too: a missed delivery, a late payment or an ignored friend. Check before you judge.";
         }
+        var c = m.consequence;
         if (c != null && !string.IsNullOrEmpty(c.alertTitle)) headline = c.alertTitle;
         if (c != null && !string.IsNullOrEmpty(c.alertBody)) body = c.alertBody;
-        body += $"\n<size=80%><color={UIKit.HexSecondary}><i>Just practice: nothing real was affected.</i></color></size>";
-        return (caption, headline, body);
-    }
-
-    static string StatusLabel(Reaction r) =>
-        r == Reaction.SecurityIncident ? "SCAM MISSED" : r == Reaction.AccuracyWarning ? "FALSE ALARM"
-        : r == Reaction.MissedClue ? "EVIDENCE MISSED" : "NEEDS REVIEW";
-
-    static string StatusHex(Reaction r) => r == Reaction.SecurityIncident ? UIKit.HexDanger : UIKit.HexWarning;
-
-    /// <summary>The configured clue, else the first key clue the player missed (or found but misjudged), else the Details clues.</summary>
-    static string OverlookedClue(ScamMessage m, InvestigationSession.Result eval)
-    {
-        if (m.consequence != null && !string.IsNullOrEmpty(m.consequence.overlookedClue)) return m.consequence.overlookedClue;
-        MessageEvidence c = null;
-        if (eval != null) c = eval.missed.Count > 0 ? eval.missed[0] : eval.found.Count > 0 ? eval.found[0] : null;
-        if (c == null && m.evidence != null) c = m.evidence.Find(e => e.supportsVerdict);
-        if (c != null) return $"<b>{c.title}</b>  -  {c.whyItMatters}";
-        if (m.clues != null && m.clues.Length > 0) return m.clues[0];
-        if (!string.IsNullOrEmpty(m.linkNote)) return m.linkNote;
-        if (!string.IsNullOrEmpty(m.senderDetail)) return $"Who really sent it: {Literal(m.senderDetail)}";
-        return "Compare the message with your case notes: did you expect it, and does it ask for something risky?";
-    }
-
-    /// <summary>Up to three details that show a genuine message is genuine.</summary>
-    static string LegitimacyDetails(ScamMessage m, InvestigationSession.Result eval)
-    {
-        if (m.consequence != null && !string.IsNullOrEmpty(m.consequence.overlookedClue)) return m.consequence.overlookedClue;
-        var list = new List<MessageEvidence>();
-        if (eval != null) { list.AddRange(eval.missed); list.AddRange(eval.found); }
-        else if (m.evidence != null) list.AddRange(m.evidence.FindAll(e => e.supportsVerdict));
-        var sb = new StringBuilder();
-        int n = 0;
-        foreach (var c in list)
-        {
-            if (n++ >= 3) break;
-            sb.Append($"<color={UIKit.HexSafe}>✓</color>  <b>{c.title}</b>  -  {c.whyItMatters}\n");
-        }
-        if (n == 0 && m.clues != null)
-            foreach (var clue in m.clues) { if (n++ >= 3) break; sb.Append($"<color={UIKit.HexSafe}>✓</color>  {clue}\n"); }
-        return n == 0 ? "It matches something you actually did and asks for nothing risky." : sb.ToString().TrimEnd();
+        return (title, $"<b>{headline}.</b> {body}");
     }
 
     /// <summary>Final case: required evidence records the player never opened (from the evidence stations).</summary>
@@ -687,89 +561,14 @@ public class WrongAnswerConsequences : MonoBehaviour
         return "You opened every record - compare the sender, the domain and the website capture side by side: do they all point to the same conclusion?";
     }
 
-    static string KeyClueList(ScamMessage m, InvestigationSession.Result eval)
-    {
-        var list = new List<MessageEvidence>();
-        if (eval != null) list.AddRange(eval.found);
-        var sb = new StringBuilder();
-        foreach (var c in list) sb.Append($"<color={UIKit.HexSafe}>✓</color>  <b>{c.title}</b>  -  {c.whyItMatters}\n");
-        if (eval != null && eval.missed.Count > 0)
-            sb.Append($"<color={UIKit.HexSecondary}>Also worth checking: {string.Join(", ", eval.missed.ConvertAll(c => c.title))}</color>\n");
-        return list.Count == 0 && sb.Length == 0 ? m.explanation : sb.ToString().TrimEnd();
-    }
-
     static string Literal(string s) => string.IsNullOrEmpty(s) ? "" : "<noparse>" + s.Replace("</noparse>", "") + "</noparse>";
 
     // ---------- Build ----------
 
     void Build()
     {
-        root = UIKit.CreateCanvas(transform, "Consequences Canvas", SortingOrder);
-
-        // Screen-edge pulse: four thin bars, only during the warning (never a full-screen tint).
-        edges = UIKit.Rect("EdgePulse", root);
-        UIKit.Stretch(edges);
-        Edge(edges, "Top", new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -22), Vector2.zero, UIKit.Danger);
-        Edge(edges, "Bottom", new Vector2(0, 0), new Vector2(1, 0), Vector2.zero, new Vector2(0, 22), UIKit.Danger);
-        Edge(edges, "Left", new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, new Vector2(22, 0), UIKit.Danger);
-        Edge(edges, "Right", new Vector2(1, 0), new Vector2(1, 1), new Vector2(-22, 0), Vector2.zero, UIKit.Danger);
-        edgeImages = edges.GetComponentsInChildren<Image>(true);
-
-        // Modal card
-        var modal = UIKit.Rect("Modal", root);
-        UIKit.Stretch(modal);
-        cardGroup = modal.gameObject.AddComponent<CanvasGroup>();
-        UIKit.Dimmer(modal, 0.55f);
-
-        card = UIKit.Rect("Card", modal);
-        UIKit.Place(card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(980, 0));
-        UIKit.PanelImage(card);
-        var v = UIKit.Vertical(card, 34, 12);
-        v.padding.left = 48;
-        v.childForceExpandHeight = false;
-        UIKit.FitHeight(card);
-        var stripRt = UIKit.Rect("Strip", card);
-        stripRt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-        stripRt.anchorMin = new Vector2(0, 0); stripRt.anchorMax = new Vector2(0, 1); stripRt.pivot = new Vector2(0, 0.5f);
-        stripRt.offsetMin = Vector2.zero; stripRt.offsetMax = new Vector2(10, 0);
-        strip = UIKit.AddImage(stripRt, UIKit.Danger);
-        strip.raycastTarget = false;
-
-        // Header: status icon (× mistake, ! warning, ✓ recovered) + kicker + title
-        var cardHead = UIKit.IconHeader(card, UIKit.PopupTone.Error, out headerIcon, 72f);
-        kicker = UIKit.Text(cardHead, "Kicker", "", 20, UIKit.Danger, bold: true);
-        kicker.characterSpacing = 5f;
-        title = UIKit.Text(cardHead, "Title", "", 36, UIKit.TextPrimary, bold: true);
-
-        alertBox = UIKit.Rect("Alert", card);
-        alertBg = UIKit.AddImage(alertBox, new Color(0.2f, 0.05f, 0.05f, 0.96f), rounded: true);
-        alertBg.raycastTarget = false;
-        alertOutline = alertBox.gameObject.AddComponent<Outline>();
-        alertOutline.effectDistance = new Vector2(2, -2);
-        var av = UIKit.Vertical(alertBox, 20, 6);
-        av.childForceExpandHeight = false;
-        alertCaption = UIKit.Text(alertBox, "Caption", "", 17, UIKit.Danger, bold: true);
-        alertCaption.characterSpacing = 3f;
-        alertHeadline = UIKit.Text(alertBox, "Headline", "", 27, UIKit.TextPrimary, bold: true);
-        alertBody = UIKit.Text(alertBox, "Body", "", 21, UIKit.TextPrimary);
-        alertBody.lineSpacing = 4f;
-
-        whyHeader = UIKit.Header(card, "Why this answer was wrong");
-        whyText = UIKit.Text(card, "Why", "", 22, UIKit.TextPrimary);
-        whyText.lineSpacing = 4f;
-        clueHeader = UIKit.Header(card, "The clue you overlooked");
-        clueText = UIKit.Text(card, "Clue", "", 22, UIKit.TextPrimary);
-        clueText.lineSpacing = 4f;
-
-        UIKit.Divider(card);
-        statusText = UIKit.Text(card, "Status", "", 20, UIKit.TextSecondary);
-        followUpNote = UIKit.Text(card, "FollowUp", "", 20, UIKit.TextPrimary);
-
-        var row = UIKit.Rect("Buttons", card);
-        UIKit.Horizontal(row, 16);
-        UIKit.Size(row, -1, 70);
-        primaryButton = UIKit.HudButton(row, "CONTINUE", () => Click(true), UIKit.HudVariant.Primary, 24);
-        secondaryButton = UIKit.HudButton(row, "CONTINUE", () => Click(false), UIKit.HudVariant.Secondary, 22);
+        scene = gameObject.AddComponent<MistakeScene>();
+        scene.Init(UIKit.CreateCanvas(transform, "Consequences Canvas", SortingOrder), Click);
 
         // Follow-up checklist (top centre, not modal: the message stays usable underneath)
         trackerRoot = UIKit.CreateCanvas(transform, "FollowUp Canvas", TrackerSortingOrder);

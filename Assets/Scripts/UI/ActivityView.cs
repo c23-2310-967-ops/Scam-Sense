@@ -163,6 +163,8 @@ public class ActivityView : MonoBehaviour
 
     /// <summary>Hides the app but keeps nothing else (used when a case report needs the room).</summary>
     public void Collapse() { if (root != null) root.gameObject.SetActive(false); }
+    /// <summary>Shows it again after <see cref="Collapse"/>.</summary>
+    public void Reopen() { if (root != null && msg != null) root.gameObject.SetActive(true); }
 
     void Clear()
     {

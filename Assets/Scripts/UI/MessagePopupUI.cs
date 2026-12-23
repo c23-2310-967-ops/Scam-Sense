@@ -11,7 +11,7 @@ using UnityEngine.UI;
 /// this attempt's shuffled order - which turns into the feedback card after answering.
 /// Builds itself at runtime. QuizManager drives it through IMessagePresenter (and IChoicePresenter).
 /// </summary>
-public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter, IPresenterTiming, IInvestigationDock, IInvestigationInline, IRecheckPresenter, IWarningTarget, ITutorialTargets
+public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter, IPresenterTiming, IInvestigationDock, IInvestigationInline, IRecheckPresenter, IMistakeStage, ITutorialTargets
 {
     // ---------- Interactive activities (simulated app + evidence board + clue gate) ----------
 
@@ -37,7 +37,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
     }
 
     /// <summary>Thickens (or restores) one text's glyph strokes through its own material instance (others are unaffected).</summary>
-    static void SetInkWeight(TMP_Text t, float dilate)
+    public static void SetInkWeight(TMP_Text t, float dilate)
     {
         var mat = t.fontMaterial;   // per-text instance
         if (mat.HasProperty(ShaderUtilities.ID_FaceDilate)) mat.SetFloat(ShaderUtilities.ID_FaceDilate, dilate);
@@ -352,7 +352,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         phone.gameObject.SetActive(onPhone);
         emailWindow.gameObject.SetActive(false);
         StyleCaseReview(msg);   // Level 1: report style; other rooms: unchanged light sheet
-        questionKicker.text = string.IsNullOrEmpty(msg.subject) ? "CASE QUESTION" : msg.subject.ToUpperInvariant();
+        questionKicker.text = caseTitle = string.IsNullOrEmpty(msg.subject) ? "CASE QUESTION" : msg.subject.ToUpperInvariant();
         // Underlined clues when the question is investigated (Level 1 tutorial); plain rich text otherwise.
         // Rooms 2-5: the scenario is framed as a call, chat, web page... and the sheet keeps the question itself.
         string sheetText = msg.body;
@@ -568,7 +568,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
 
         // Success / incorrect styling: icon, card border and strip, and the answer box all take the result's tone.
         var tone = r.isCorrect ? UIKit.PopupTone.Success : UIKit.PopupTone.Error;
-        verdictTitle.text = r.isCorrect ? $"<color={UIKit.HexSafe}>✓  CORRECT</color>" : $"<color={UIKit.HexDanger}>×  NOT QUITE</color>";
+        verdictTitle.text = r.isCorrect ? $"<color={UIKit.HexSafe}>✓  CORRECT</color>" : $"<color={UIKit.HexDanger}>×  INCORRECT</color>";
         verdictIcon.SetTone(tone);
         UIKit.TintPanel(decisionCard, tone);
         UIKit.TintCallout(answerCallout, tone);
@@ -642,8 +642,27 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
                (found >= total ? ". Great detective work!" : ". The evidence board shows the ones you missed.");
     }
 
-    /// <summary>The decision card flashes red after a wrong answer.</summary>
-    public RectTransform WarningTarget => IsOpen && decisionCard != null && decisionCard.gameObject.activeInHierarchy ? decisionCard : null;
+    // ---------- Wrong-answer event ----------
+
+    public MistakeKind Kind => Visible(phone) ? MistakeKind.Phone : MistakeKind.CaseSheet;
+
+    /// <summary>What the player judged: the phone, the case sheet or the email. It takes part in the event; the decision card is hidden by then.</summary>
+    public RectTransform Evidence =>
+        !IsOpen ? null : Visible(phone) ? phone : Visible(questionWindow) ? questionWindow : Visible(emailWindow) ? emailWindow : null;
+
+    /// <summary>Level 1: the sheet stays the question instead of the case report. The event itself explains the answer, on the sheet's own words.</summary>
+    public void ShowEvidence()
+    {
+        if (!qwReport.gameObject.activeSelf) return;
+        qwReport.gameObject.SetActive(false);
+        questionKicker.text = caseTitle;
+        questionBody.fontSize = 28;
+        qwOutline.effectColor = UIKit.Border;
+        if (activityView != null) activityView.Reopen();
+        RelayoutQuestion();
+    }
+
+    static bool Visible(RectTransform r) => r != null && r.gameObject.activeInHierarchy;
 
     public RectTransform FeedbackCard => decisionCard;
 
@@ -804,6 +823,7 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
     private Outline qwOutline;
     private TMP_Text qwBarText, qwCaseHeader, qwVerdict, qwClues, qwLesson, qwFooter;
     private RectTransform qwReport;
+    private string caseTitle = "";
 
     /// <summary>True while the tutorial room (Level 1) is played - the only room with the Case Review report style.</summary>
     bool ReportStyle => quiz != null && quiz.Level != null && quiz.Level.tutorial;
@@ -858,13 +878,13 @@ public class MessagePopupUI : MonoBehaviour, IMessagePresenter, IChoicePresenter
         if (!ReportStyle || !questionWindow.gameObject.activeInHierarchy || r.message == null) return;
         var m = r.message;
         var tone = r.isCorrect ? UIKit.PopupTone.Success : UIKit.PopupTone.Error;
-        questionKicker.text = $"CASE REPORT   ·   {(string.IsNullOrEmpty(m.subject) ? "CASE QUESTION" : m.subject.ToUpperInvariant())}";
+        questionKicker.text = $"CASE REPORT   ·   {caseTitle}";
         questionBody.fontSize = 23;   // the case stays readable; the report below gets the room
         if (activityView != null) activityView.Collapse();   // the report lists the clues instead
 
         string correct = m.HasChoices ? m.ChoiceText(m.correctChoice) : UIKit.VerdictWord(m.correctVerdict);
         string yours = r.IsChoice ? m.ChoiceText(r.chosenChoice) : UIKit.VerdictWord(r.chosen);
-        qwVerdict.text = $"<color={UIKit.ToneHex(tone)}><b>{(r.isCorrect ? "✓  CORRECT" : "×  NOT QUITE")}</b></color>\n" +
+        qwVerdict.text = $"<color={UIKit.ToneHex(tone)}><b>{(r.isCorrect ? "✓  CORRECT" : "×  INCORRECT")}</b></color>\n" +
                          $"Correct answer: <b>{correct}</b>" + (r.isCorrect ? "" : $"\n<color={UIKit.HexSecondary}>You answered: {yours}</color>");
         UIKit.TintCallout(qwVerdictBox, tone);
 

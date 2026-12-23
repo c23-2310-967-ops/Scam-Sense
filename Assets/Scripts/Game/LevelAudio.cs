@@ -109,16 +109,21 @@ public class LevelAudio : MonoBehaviour
         return s;
     }
 
+    /// <summary>Music and room tone step back while the wrong-answer event plays, then return slowly.</summary>
+    public bool Hushed { get; set; }
+
     void Update()
     {
-        bool quiet = CutsceneDirector.IsPlaying;   // cutscenes have their own sound
-        Fade(ambience, ambienceVolume, quiet);
-        Fade(music, musicVolume, quiet);
+        float level = CutsceneDirector.IsPlaying ? 0f : Hushed ? 0.22f : 1f;   // cutscenes have their own sound
+        Fade(ambience, ambienceVolume, level);
+        Fade(music, musicVolume, level);
     }
 
-    static void Fade(AudioSource s, float volume, bool quiet)
+    static void Fade(AudioSource s, float volume, float level)
     {
-        if (s != null) s.volume = Mathf.MoveTowards(s.volume, quiet ? 0f : volume, volume * Time.unscaledDeltaTime / (quiet ? 0.6f : 3f));
+        if (s == null) return;
+        float seconds = s.volume <= volume * level ? 3f : level > 0f ? 0.25f : 0.6f;
+        s.volume = Mathf.MoveTowards(s.volume, volume * level, volume * Time.unscaledDeltaTime / seconds);
     }
 
     /// <summary>A phone call: rings until it is answered or the tone ends.</summary>

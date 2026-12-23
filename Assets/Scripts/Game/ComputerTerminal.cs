@@ -17,7 +17,7 @@ using UnityEngine.UI;
 /// created automatically in front of the screen if left empty.
 /// </summary>
 [DefaultExecutionOrder(-90)]
-public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigationDock, IRecheckPresenter, IWarningTarget, IHighlightable, ITutorialTargets
+public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInvestigationDock, IRecheckPresenter, IMistakeStage, IHighlightable, ITutorialTargets
 {
     private HintControl hintCtl;
 
@@ -91,8 +91,19 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
 
     RectTransform inboxColumn, paneRoot, hintSpot;
 
-    /// <summary>The reading pane flashes red after a wrong answer.</summary>
-    public RectTransform WarningTarget => InUse ? paneRoot : null;
+    public MistakeKind Kind => MistakeKind.Computer;
+
+    /// <summary>What takes part in a wrong answer: the open message, or the case question that covers it.</summary>
+    public RectTransform Evidence =>
+        !InUse ? null : questionView != null && questionView.IsOpen ? questionView.Evidence : pane.gameObject.activeInHierarchy ? paneRoot : null;
+
+    /// <summary>ShowFeedback folds the message away to make room; the wrong-answer event needs it back.</summary>
+    public void ShowEvidence()
+    {
+        if (questionView != null && questionView.IsOpen) return;
+        feedbackBox.gameObject.SetActive(false);
+        SetDetailsView(false);
+    }
 
     public RectTransform FeedbackCard => questionView != null && questionView.IsOpen ? questionView.FeedbackBox : feedbackBox;
 
@@ -393,7 +404,7 @@ public partial class ComputerTerminal : MonoBehaviour, IMessagePresenter, IInves
         }
         else
         {
-            verdictText.text = $"<color={UIKit.HexWarning}>×  NOT QUITE</color>";
+            verdictText.text = $"<color={UIKit.HexWarning}>×  INCORRECT</color>";
             answerText.text = $"You chose {UIKit.VerdictWord(r.chosen)}. This {MessageChannels.Noun(r.message.channel)} is <color={hex}><b>{word}</b></color>.";
         }
         pointsText.text = $"{ScoringSystem.PointsSummary(r)}   ·   answered in {ScoringSystem.Clock(r.seconds)}";

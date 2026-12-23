@@ -23,6 +23,8 @@ public class ComputerQuestionView : MonoBehaviour
     public bool IsOpen => gameObject.activeSelf;
     public bool Revealing => reveal != null;
     public RectTransform FeedbackBox => feedbackBox;
+    /// <summary>The case itself: the scene and what is asked.</summary>
+    public RectTransform Evidence => left;
 
     RectTransform left, right, decision, feedbackBox, findingBox;
     QuestionSceneView scene;
@@ -69,7 +71,7 @@ public class ComputerQuestionView : MonoBehaviour
 
         var m = r.message;
         string Shown(int original) => $"{Letter(original)}. {m.ChoiceText(original)}";
-        verdict.text = r.isCorrect ? $"<color={UIKit.HexSafe}>✓  CORRECT</color>" : $"<color={UIKit.HexDanger}>×  NOT QUITE</color>";
+        verdict.text = r.isCorrect ? $"<color={UIKit.HexSafe}>✓  CORRECT</color>" : $"<color={UIKit.HexDanger}>×  INCORRECT</color>";
         points.text = progress.Length > 0 ? $"{ScoringSystem.PointsSummary(r)}   ·   answered in {ScoringSystem.Clock(r.seconds)}" : "Answered earlier";
         answer.text = r.isCorrect
             ? $"Your answer: <color={UIKit.HexSafe}><b>{Shown(m.correctChoice)}</b></color>"

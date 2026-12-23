@@ -51,8 +51,11 @@ public class RoomPostFX : MonoBehaviour
         fx.ApplyQuality();
     }
 
+    void Awake() => current = this;
+
     void Update()
     {
+        StepShock();
         if (QualitySettings.GetQualityLevel() != appliedQuality) ApplyQuality();
         if (Time.unscaledTime >= nextCameraCheck)
         {
@@ -64,6 +67,49 @@ public class RoomPostFX : MonoBehaviour
                 ApplyQuality();
             }
         }
+    }
+
+    // ---------- Shock (the wrong-answer event) ----------
+
+    static RoomPostFX current;
+    PostProcessVolume shock;
+    float shockClock, shockTime, shockStrength;
+
+    /// <summary>
+    /// A short lens effect: colour fringes and a slight bulge that ease out in <paramref name="seconds"/>. It covers the 3D
+    /// view only, never the screen UI. Does nothing in rooms or on quality levels without post-processing.
+    /// </summary>
+    public static void Shock(float strength, float seconds)
+    {
+        if (current == null || !current.volume.enabled) return;
+        current.EndShock();
+        var fringe = ScriptableObject.CreateInstance<ChromaticAberration>();
+        fringe.enabled.Override(true);
+        fringe.intensity.Override(1f);
+        fringe.fastMode.Override(true);
+        var bulge = ScriptableObject.CreateInstance<LensDistortion>();
+        bulge.enabled.Override(true);
+        bulge.intensity.Override(-26f);
+        current.shock = PostProcessManager.instance.QuickVolume(current.gameObject.layer, 20f, fringe, bulge);
+        current.shockStrength = strength;
+        current.shockTime = Mathf.Max(0.05f, seconds);
+        current.shockClock = 0f;
+        current.shock.weight = strength;
+    }
+
+    void StepShock()
+    {
+        if (shock == null) return;
+        shockClock += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+        float left = 1f - shockClock / shockTime;
+        if (left <= 0f) EndShock();
+        else shock.weight = shockStrength * left * left;
+    }
+
+    void EndShock()
+    {
+        if (shock != null) RuntimeUtilities.DestroyVolume(shock, true, true);
+        shock = null;
     }
 
     void AttachCameras(Scene scene)
@@ -116,6 +162,8 @@ public class RoomPostFX : MonoBehaviour
 
     void OnDestroy()
     {
+        EndShock();
+        if (current == this) current = null;
         if (profile != null) Destroy(profile);
     }
 }

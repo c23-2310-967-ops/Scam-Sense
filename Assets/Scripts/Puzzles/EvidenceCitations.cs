@@ -215,6 +215,14 @@ public static class EvidenceCitations
         return line;
     }
 
+    /// <summary><see cref="Resolve"/> in two parts: the heading ("ROOM EVIDENCE YOU MISSED") and the evidence itself ("" = no citation).</summary>
+    public static (string heading, string text) ResolveParts(ScamMessage m)
+    {
+        string line = Resolve(m).Trim();
+        int end = line.IndexOf("</color>", System.StringComparison.Ordinal);
+        return end < 0 ? ("", "") : (UIKit.StripRichText(line.Substring(0, end)), line.Substring(end + "</color>".Length).Trim());
+    }
+
     /// <summary>A question is shown again (follow-up re-check): its citation can be decided afresh, without recounting.</summary>
     public static void Reopen(string questionId)
     {

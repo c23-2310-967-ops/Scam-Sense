@@ -59,13 +59,22 @@ public interface ITutorialTargets
     bool TryGetTutorialRect(TutorialFocus focus, out UnityEngine.Rect screenRect);
 }
 
-/// <summary>Optional: the part of a presenter that briefly flashes red after a wrong answer.</summary>
-public interface IWarningTarget
-{
-    UnityEngine.RectTransform WarningTarget { get; }
+/// <summary>Where a question was judged. Each has its own wrong-answer event (MistakeScene).</summary>
+public enum MistakeKind { Phone, Computer, CaseSheet }
 
-    /// <summary>The presenter's own feedback card: hidden while the wrong-answer card is open, so only one shows.</summary>
+/// <summary>Optional: a presenter whose own message takes part in the wrong-answer event.</summary>
+public interface IMistakeStage
+{
+    MistakeKind Kind { get; }
+
+    /// <summary>The part of the screen that shows the message (null = nothing on screen).</summary>
+    UnityEngine.RectTransform Evidence { get; }
+
+    /// <summary>The presenter's own feedback: hidden while the event is on screen, so only one explains the answer.</summary>
     UnityEngine.RectTransform FeedbackCard { get; }
+
+    /// <summary>Called after ShowFeedback for a wrong answer: shows the message itself again, so its clues can be pointed out on it.</summary>
+    void ShowEvidence();
 }
 
 /// <summary>

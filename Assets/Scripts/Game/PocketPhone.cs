@@ -137,6 +137,27 @@ public class PocketPhone : MonoBehaviour
         StartAnim(PutAwaySequence(onPocketed));
     }
 
+    const float RattleTime = 0.62f;
+    float rattleStart = -10f, rattleStrength;
+
+    /// <summary>The held phone buzzes hard: three pulses that die down, and the hand flinches. Screen and arm move with it.</summary>
+    public void Rattle(float strength = 1f)
+    {
+        rattleStart = Time.unscaledTime;
+        rattleStrength = strength;
+    }
+
+    void ApplyRattle()
+    {
+        float s = Time.unscaledTime - rattleStart;
+        if (s < 0f || s >= RattleTime) return;
+        float left = 1f - s / RattleTime;
+        float buzz = (Mathf.Repeat(s, 0.21f) < 0.14f ? 1f : 0.12f) * left * rattleStrength;
+        float flinch = Mathf.Sin(Mathf.Clamp01(s / RattleTime) * Mathf.PI) * left * rattleStrength;   // quick down and back, slower to settle
+        rig.localPosition += new Vector3(Mathf.Sin(s * 190f) * 0.0011f * buzz, Mathf.Sin(s * 173f + 1f) * 0.0009f * buzz - 0.006f * flinch, 0.004f * flinch);
+        rig.localRotation *= Quaternion.Euler(-4.5f * flinch + Mathf.Sin(s * 161f) * 0.35f * buzz, 0f, (2.2f * flinch + Mathf.Sin(s * 205f) * 0.8f * buzz) * -Side);
+    }
+
     // ---------- Animation ----------
 
     void StartAnim(IEnumerator routine)
@@ -251,6 +272,7 @@ public class PocketPhone : MonoBehaviour
         rig.localPosition = Vector3.LerpUnclamped(a, b, p);
         Quaternion pocketRot = MirrorRot(PocketEuler), midRot = MirrorRot(MidEuler);
         rig.localRotation = Quaternion.Slerp(Quaternion.Slerp(pocketRot, midRot, pc), Quaternion.Slerp(midRot, holdRot, pc), pc);
+        ApplyRattle();
     }
 
     // ---------- Player control ----------

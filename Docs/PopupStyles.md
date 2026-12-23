@@ -6,7 +6,7 @@ Every in-game pop-up is built at runtime with `UIKit`, so there are no prefabs t
 |---|---|---|---|---|
 | `Info` | cyan | **i** | pop | Case briefing |
 | `Success` | green | **✓** | pop + expanding ring | Correct answer, recovered follow-up, case solved |
-| `Error` | red | **×** | pop + one small shake | Wrong answer, trusted scam, reset progress |
+| `Error` | red | **×** | pop + one small shake | Wrong answer on the feedback card, reset progress |
 | `Warning` | amber | **!** | pop + two soft pulses | False alarm, needs review, quit / exit confirmations |
 
 ## Pop-ups and what changed
@@ -14,11 +14,12 @@ Every in-game pop-up is built at runtime with `UIKit`, so there are no prefabs t
 | Pop-up | Script | Changes |
 |---|---|---|
 | Answer feedback card | `MessagePopupUI` | Status icon with the verdict and points; card border and strip in the result's colour; the answer in a tinted callout box; the "Why" header now says *Why it's right* or *What to look for*; the card fades and scales in. It resets to neutral for the next question. |
-| Wrong-answer panel | `WrongAnswerConsequences` | Icon header (× for a mistake, ! for a false alarm or missed evidence, ✓ for a recovered follow-up); border in the tone colour; the card scales in. The shake moved from the whole card to the icon, so the text never moves while the player reads it. |
 | Case briefing | `BriefingUI` | Info icon beside the title and subtitle; the panel animates open; on *Begin* the overlay fades out, and the level still starts immediately as before. |
 | Results | `ResultsUI` | Outcome header (✓ CASE SOLVED / ! CASE NEEDS REVIEW) beside the case title; panel border in the outcome colour; the panel animates open. Stars, score count-up, unlock box and career section are unchanged. |
 | Pause-menu confirmations | `PauseMenu` | Amber ! icon, amber strip and border, animated open. |
 | Main-menu Quit / Reset progress | `MainMenuUI` | Icon beside the question (amber ! for quit, red × for reset); the panel strip and border match; the icon animates when the panel opens. |
+
+A wrong answer is not a pop-up: the message itself reacts, and one card explains it (see `WrongAnswerConsequences.md`).
 
 ## Building blocks (reuse these for new pop-ups)
 

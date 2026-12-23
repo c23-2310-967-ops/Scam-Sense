@@ -162,7 +162,7 @@ public class TutorialCoach : MonoBehaviour
                 break;
             case Step.Feedback:
                 Show(UIKit.PopupTone.Info, "STEP 5 OF 5  ·  FEEDBACK", "Read the feedback",
-                    $"<color={UIKit.HexSafe}>✓</color> correct   <color={UIKit.HexDanger}>×</color> not quite\n" +
+                    $"<color={UIKit.HexSafe}>✓</color> correct   <color={UIKit.HexDanger}>×</color> incorrect\n" +
                     "<b>Why</b> explains the warning signs and the clues you found or missed.",
                     "GOT IT", () => { if (guided != null && guided.HasChoices) Go(Step.CaseReview); else HideCard(); });
                 break;
@@ -268,13 +268,13 @@ public class TutorialCoach : MonoBehaviour
                 else if (cardHidden && verdictTipDone) Go(Step.Off);
                 break;
             case Step.VerdictIntro:
-                if (open == null) Go(Step.Off);
+                if (open == null || feedback) Go(Step.Off);   // answered: the tip must not come back for a second try
                 break;
         }
         if (step == Step.Off) return;
 
-        // Never cover the pause menu or the wrong-answer card; never cover what the player must click.
-        bool blocked = PauseMenu.IsPaused || (consequences != null && consequences.IsShowing);
+        // Never cover the pause menu or a wrong answer (also while it leaves); never cover what the player must click.
+        bool blocked = PauseMenu.IsPaused || (consequences != null && consequences.OnScreen);
         cardRt.gameObject.SetActive(!cardHidden && !blocked);
         // Presenters animate open: settle the card's position against their final layout during the first moment of a step.
         if (step != Step.Welcome && !cardHidden && !blocked && Time.unscaledTime - stepStarted < 1f && Time.unscaledTime >= nextPlace)

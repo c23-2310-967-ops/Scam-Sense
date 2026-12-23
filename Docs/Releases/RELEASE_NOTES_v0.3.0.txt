@@ -1,0 +1,68 @@
+SCAM SENSE: THINK BEFORE YOU CLICK - RELEASE NOTES
+
+Project:        Scam Sense: Think Before You Click (BSIT Capstone)
+Version:        0.3.0
+Release Date:   (set when the build is released)
+Release Type:   Development (minor: new features)
+Platform:       Android 8.0 or newer (64-bit phones and tablets) and
+                Windows 10/11, 64-bit
+Source:         GitHub c23-2310-967-ops/Scam-Sense, branch release/v0.2.0
+                (no Git tag yet; the Windows package names its exact commit in
+                BUILD_INFO.txt)
+Built with:     Unity 6000.0.38f1
+Previous:       0.2.0, build of 2026-12-20. Saved progress and accounts carry
+                over.
+
+
+CHANGED SINCE THE 2026-12-20 BUILD
+Wrong answers
+- A wrong answer is now a short scene, and then one card explains it. The
+  message itself reacts: a text breaks up on the phone, an email comes apart
+  into tiles on the computer, a case sheet tears and is taped together.
+- The card shows the correct answer, your answer, the clue you missed and why
+  it matters. The clue lights up in the message, and a string ties it to the
+  card.
+- Tap the clue to see the next one. MORE shows the full explanation, the room
+  evidence that proves it and what could happen in real life.
+- The card is sized for a phone: larger text, larger buttons and no scrolling.
+- TRY AGAIN shows how many points you can win back.
+- With the lowest graphics quality the card appears at once, without motion.
+Rooms
+- Drawers, lids, lockers and doors unlatch, open and settle with weight, and
+  have matching sounds.
+
+
+FIXED
+- Some moving furniture parts stayed frozen on screen while they opened.
+
+
+KNOWN ISSUES
+- The new wrong-answer scene was tested at phone and tablet screen sizes on a
+  PC, not yet on a real phone.
+- This build has not been played from start to finish by a person yet.
+- Online accounts, classes, question editing and request approval have not
+  been tested end to end in a built game.
+- Changing how many questions a level has takes effect immediately. A student
+  who is in the middle of that level may have that run refused when it is
+  uploaded; make such changes between class sessions.
+- The question copy inside the game (used offline) is the one from this build;
+  later online edits are only seen by players who sign in.
+- Questions cannot include image files yet; attachments are shown as text.
+- The Android app is signed with a test key: it can be installed directly, but
+  not published on Google Play.
+- The Windows game is not code-signed, so Windows SmartScreen may warn on
+  first run.
+- The sources of a few third-party assets (phone and pen models, two desk
+  images, menu button sounds) are still being confirmed.
+
+
+INSTALLATION / RUNNING
+Android
+1. Copy ScamSense-0.3.0.apk to the phone and open it.
+2. If Android asks, allow installing apps from this source.
+3. An older version is updated; its saved progress stays.
+Windows
+1. Extract ScamSense-v0.3.0.zip to a folder.
+2. Open the ScamSense-v0.3.0 folder and run ScamSense.exe.
+3. If Windows SmartScreen appears: More info > Run anyway.
+4. Choose PLAY on the main menu. See README.txt for controls.

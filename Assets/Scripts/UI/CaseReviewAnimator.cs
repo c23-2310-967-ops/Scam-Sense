@@ -16,7 +16,7 @@ public class CaseReviewAnimator : MonoBehaviour
     const float Land = 0.3f, Settle = 0.55f, SceneStart = 0.42f, SceneTime = 0.8f, ScanTime = 0.55f, ChoiceGap = 0.08f, PartTime = 0.24f;
 
     /// <summary>One animated element. Its resting place is whatever the layout last gave it.</summary>
-    class Part
+    public class Part
     {
         readonly RectTransform rt;
         readonly CanvasGroup fade;
@@ -54,6 +54,10 @@ public class CaseReviewAnimator : MonoBehaviour
     Image stampEdge;
     TMP_Text stampText;
     Coroutine intro, stamping, release;
+
+    const float StampWait = 0.2f, StampFall = 0.16f;
+    /// <summary>Seconds from <see cref="Stamp"/> until it hits the sheet.</summary>
+    public const float StampLands = StampWait + StampFall;
 
     static bool ReducedEffects => QualitySettings.GetQualityLevel() == 0;
 
@@ -194,7 +198,7 @@ public class CaseReviewAnimator : MonoBehaviour
     {
         Color ink = solved ? new Color32(0x15, 0x80, 0x3D, 255) : new Color32(0xB9, 0x1C, 0x1C, 255);
         stampEdge.color = stampText.color = ink;
-        stampText.text = solved ? "CORRECT" : "NOT QUITE";   // same words as the answer feedback popup
+        stampText.text = solved ? "CORRECT" : "INCORRECT";   // same words as the answer feedback popup
         HideStamp();
         stamp.gameObject.SetActive(true);
         stamp.SetAsLastSibling();
@@ -212,10 +216,10 @@ public class CaseReviewAnimator : MonoBehaviour
 
     IEnumerator StampDown()
     {
-        for (float t = 0f; t < 0.2f; t += Time.unscaledDeltaTime) yield return null;   // after the answer sound starts
-        for (float t = 0f; t < 0.16f; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+        for (float t = 0f; t < StampWait; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f)) yield return null;   // after the answer sound starts
+        for (float t = 0f; t < StampFall; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
         {
-            PoseStamp(t / 0.16f);
+            PoseStamp(t / StampFall);
             yield return null;
         }
         PoseStamp(1f);
@@ -255,7 +259,7 @@ public class CaseReviewAnimator : MonoBehaviour
     void BuildStamp()
     {
         stamp = Overlay("Stamp");
-        UIKit.Place(stamp, new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-118f, -66f), new Vector2(212f, 68f));
+        UIKit.Place(stamp, new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-118f, -66f), new Vector2(236f, 68f));
         stampFade = stamp.gameObject.AddComponent<CanvasGroup>();
         stampFade.blocksRaycasts = false;
         stampEdge = UIKit.AddImage(stamp, Color.white, rounded: true);

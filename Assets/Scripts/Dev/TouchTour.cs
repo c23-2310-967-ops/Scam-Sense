@@ -17,7 +17,7 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 /// Development-only check of the phone version. Plays the whole game by itself with simulated finger touches and saves
 /// a screenshot of every screen plus a log (tour.txt) of what worked. Compiled out of release builds.
 /// Run by Tools > Scam Sense > Android > Build Touch Test (a separate "Scam Sense Tour" program, so real saves are
-/// never touched): ScamSenseTour.exe -touch -tour C:\folder [-tourlevel 2] [-tourkeep] [-tourkeys | -tourfurniture]
+/// never touched): ScamSenseTour.exe -touch -tour C:\folder [-tourlevel 2] [-tourkeep] [-tourkeys | -tourfurniture | -tourfit | -tourwrong [-tourquestions 3] [-tourask B13] [-tourstill] [-tourmute]]
 /// </summary>
 public class TouchTour : MonoBehaviour
 {
@@ -72,14 +72,20 @@ public class TouchTour : MonoBehaviour
         var menu = FindFirstObjectByType<MainMenuUI>();
         var scenes = menu.Catalog.levels.Select(l => l.sceneName).ToList();
         if (args.Contains("-tourkeys")) { yield return KeysTour(scenes); yield break; }
+        if (WrongOnly && !TouchMode.On) pcKeys = InputSystem.AddDevice<Keyboard>("TourKeys");   // the PC layout: Space skips the films
         if (args.Contains("-tourfurniture")) { yield return FurnitureTour(scenes, level); yield break; }
         if (level == 0) yield return TourMenu();
 
         for (int n = 0; n < scenes.Count; n++)
         {
             if (level > 0 && (n < level - 1 || (only2 && n > level - 1))) continue;
+            int ask = Array.IndexOf(args, "-tourask");
+            if (ask >= 0) AskOnly(args[ask + 1]);
             SceneLoader.LoadScene(scenes[n]);
             yield return new WaitForSecondsRealtime(1f);
+            // Said every time: the program remembers the level of its last run. 0 = reduced effects.
+            QualitySettings.SetQualityLevel(args.Contains("-tourstill") ? 0 : TouchMode.On ? AndroidQuality : QualitySettings.names.Length - 1, true);
+            if (args.Contains("-tourfit")) { yield return FitCheck(); break; }
             yield return PlayLevel(n + 1);
         }
         Log($"DONE  errors={errors} taps={taps}");
@@ -178,6 +184,7 @@ public class TouchTour : MonoBehaviour
             if (CutsceneDirector.IsPlaying)
             {
                 yield return new WaitForSecondsRealtime(1.5f);
+                if (pcKeys != null) { yield return Press(Key.Space, 3f); continue; }
                 yield return Shot(p + "film");
                 yield return Hold(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), 3f);
                 Log(p + "film " + (CutsceneDirector.IsPlaying ? "is STILL PLAYING after holding the screen" : "skipped by holding the screen"));
@@ -189,7 +196,7 @@ public class TouchTour : MonoBehaviour
                 yield return new WaitForSecondsRealtime(2.5f);
                 yield return Shot(p + "results");
                 Log($"{p} FINISHED in {Time.realtimeSinceStartup - start:0} s, {answered} answers, onward button: {new[] { "NEXT ROOM", "GET YOUR KEY", "GO TO THE DOOR" }.FirstOrDefault(x => Find(x) != null) ?? "none"}");
-                yield return KeyAndDoor(p);
+                if (!WrongOnly) yield return KeyAndDoor(p);
                 yield break;
             }
 
@@ -234,7 +241,7 @@ public class TouchTour : MonoBehaviour
                     yield return Shot($"{p}q{answered}_clue");
                 }
                 if (Find("SKIP CLUES") != null) { yield return TapLabel("SKIP CLUES"); continue; }
-                bool wrong = answered % 4 == 2 && !tried;   // some wrong answers, to see the wrong-answer card
+                bool wrong = (answered % 4 == 2 || WrongOnly) && !tried;   // some wrong answers, to see the wrong-answer card
                 tried = true;
                 string want = m.HasChoices ? UIKit.StripRichText(m.ChoiceText(wrong ? (m.correctChoice + 1) % m.choices.Length : m.correctChoice))
                                            : UIKit.VerdictWord(wrong ? (m.correctVerdict == MessageVerdict.Scam ? MessageVerdict.Legitimate : MessageVerdict.Scam) : m.correctVerdict);
@@ -242,6 +249,11 @@ public class TouchTour : MonoBehaviour
                 if (b != null)
                 {
                     yield return TapButton(b, want);
+                    if (wrong && WrongOnly)
+                    {
+                        yield return WrongAnswerFrames($"{p}q{answered}");
+                        if (answered >= MaxQuestions) yield break;
+                    }
                     yield return new WaitForSecondsRealtime(1.8f);
                     Log($"{p}answered {m.id} ({(wrong ? "wrong" : "right")}): {(quiz.IsAnswering ? "NOT ACCEPTED" : "accepted")}");
                     yield return Shot($"{p}q{answered}_feedback");
@@ -268,6 +280,7 @@ public class TouchTour : MonoBehaviour
             if (!checkedControls)
             {
                 checkedControls = true;
+                if (WrongOnly) continue;
                 yield return LockedDoor(p);
                 yield return CheckControls(p);
                 continue;
@@ -317,6 +330,248 @@ public class TouchTour : MonoBehaviour
         yield return Shot(p + "TIMEOUT");
         Log(p + " TIMED OUT; visible buttons: " + string.Join(" | ", ButtonLabels()));
     }
+
+    // ---------- Wrong answers (-tourwrong): every first answer is wrong, with frames of the event arriving and leaving.
+    // Skips the walking and door checks. Without -touch it shows the PC layout. -tourquestions N: stop after N of them;
+    // -tourstill: reduced effects; -tourmute: no sound. ----------
+
+    /// <summary>What an Android phone starts with (Project Settings > Quality).</summary>
+    const int AndroidQuality = 2;
+    static bool WrongOnly => Environment.GetCommandLineArgs().Contains("-tourwrong");
+    static readonly bool Muted = Environment.GetCommandLineArgs().Contains("-tourmute");
+
+    static int MaxQuestions
+    {
+        get
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-tourquestions");
+            return i >= 0 && i + 1 < args.Length ? int.Parse(args[i + 1]) : int.MaxValue;
+        }
+    }
+
+    /// <summary>-tourask B13: the room asks only this question, after the tutorial's guided one (in memory only).</summary>
+    static void AskOnly(string id)
+    {
+        var bank = QuestionBankRepository.Current;
+        var wanted = bank.data.questions.First(q => q.questionId == id);
+        string guided = bank.Level(wanted.levelId).firstQuestion;
+        foreach (var q in bank.data.questions) if (q != wanted && q.levelId == wanted.levelId && q.questionId != guided) q.isActive = false;
+    }
+
+    void LateUpdate() { if (Muted) AudioListener.volume = 0f; }
+
+    IEnumerator WrongAnswerFrames(string p)
+    {
+        var quiz = FindFirstObjectByType<QuizManager>();
+        var card = FindFirstObjectByType<WrongAnswerConsequences>();
+        var scene = card.Scene;
+        var m = quiz.OpenMessage;
+        string kind = quiz.OpenPresenter is IMistakeStage stage ? stage.Kind.ToString() : "none";
+        int recorded = quiz.Scoring.Results.Count, seen = mistakes.TryGetValue(kind, out int n) ? n : 0;
+        mistakes[kind] = seen + 1;
+        Camera cam = Camera.main;
+        float view = cam.fieldOfView;
+
+        // First of its kind: a frame every sixth of a second. Second: skipped with a tap or E. Later ones: three frames.
+        float next = -1f;
+        bool skipped = false;
+        if (Environment.GetCommandLineArgs().Contains("-tourtime")) yield return FrameTimes(p, scene);
+        while (scene.Playing)
+        {
+            if (seen == 1 && scene.Elapsed > 0.45f && !skipped)
+            {
+                skipped = true;
+                yield return Shot(p + "_before_skip");
+                if (TouchMode.On) yield return Touch(new Vector2(Screen.width * 0.72f, Screen.height * 0.12f)); else yield return Press(Key.E, 0.05f);
+                yield return null;
+                Log($"{p} skipped ahead: {!scene.Playing}; still open {card.IsShowing}");
+                break;
+            }
+            if (scene.Elapsed >= next)
+            {
+                next = Mathf.Max(0f, scene.Elapsed) + (seen == 0 ? 0.16f : 0.9f);
+                yield return Shot($"{p}_wrong_{scene.Elapsed * 1000f:0000}");
+            }
+            else yield return null;
+        }
+        yield return new WaitForSecondsRealtime(0.5f);
+        Log($"{p} {kind} {m.id}: open {card.IsShowing}; answers recorded {recorded} -> {quiz.Scoring.Results.Count}; score {quiz.Scoring.TotalScore}; " +
+            $"clues {WrongAnswerConsequences.Clues(m, null).Count}, pointed out in the message {scene.CluesMarked}");
+        yield return Shot(p + "_wrong_done");
+        Measure(p, scene);
+        if (WrongAnswerConsequences.Clues(m, null).Count > 1)
+        {
+            yield return TapButton(scene.Debrief.ClueButton, "next clue");
+            yield return new WaitForSecondsRealtime(0.8f);
+            Log($"{p} second clue on show: {scene.Debrief.Selected == 1}");
+            yield return Shot(p + "_clue2");
+        }
+        for (int i = 1; i <= scene.Debrief.PageCount; i++)
+        {
+            yield return TapButton(scene.Debrief.MoreButton, "more");
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Shot($"{p}_more{i}");
+            Measure($"{p} page {scene.Debrief.Page}/{scene.Debrief.PageCount}", scene);
+        }
+        if (scene.Debrief.PageCount > 0)
+        {
+            yield return TapButton(scene.Debrief.MoreButton, "back");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Log($"{p} back on the card: {scene.Debrief.Page == 0}");
+        }
+
+        bool offered = Label(scene.Debrief.PrimaryButton).Contains("TRY AGAIN"), secondChance = offered && !reviewed;
+        var go = offered && !secondChance ? Find("SKIP") : scene.Debrief.PrimaryButton;
+        yield return TapButton(go, Label(go));
+        for (int i = 0; i < (seen == 0 ? 6 : 2); i++) { yield return Shot($"{p}_leave{i}"); yield return new WaitForSecondsRealtime(0.04f); }
+        yield return new WaitForSecondsRealtime(0.7f);
+        Log($"{p} closed: {!card.IsShowing}; off the screen: {!card.OnScreen}; field of view {view:0.0} -> {cam.fieldOfView:0.0}");
+        if (!secondChance) yield break;
+
+        // The second chance, once: check the listed details, answer right, and see the result.
+        reviewed = true;
+        yield return new WaitForSecondsRealtime(1.5f);
+        foreach (var part in WrongAnswerConsequences.RecheckParts(m)) if (MessageInvestigation.Active != null) MessageInvestigation.Active.Inspect(part.id);
+        yield return new WaitForSecondsRealtime(1f);
+        yield return Shot(p + "_recheck");
+        var verdict = Find(UIKit.VerdictWord(m.correctVerdict));
+        if (verdict == null) { Log(p + " SECOND CHANCE: no verdict button; visible: " + string.Join(" | ", ButtonLabels())); yield break; }
+        yield return TapButton(verdict, Label(verdict));
+        yield return Shot(p + "_second_0");
+        yield return new WaitForSecondsRealtime(0.5f);
+        yield return Shot(p + "_second_1");
+        yield return new WaitForSecondsRealtime(2.5f);
+        Log($"{p} second chance open: {card.IsShowing}; recovered {quiz.Scoring.WasRecovered(m.id)}; score {quiz.Scoring.TotalScore}");
+        yield return Shot(p + "_second_done");
+        yield return TapButton(scene.Debrief.PrimaryButton, "continue");
+    }
+
+    /// <summary>Stands in for a message that ends at a given part of the screen.</summary>
+    class FakeStage : IMessagePresenter, IMistakeStage
+    {
+        public event Action<MessageVerdict> AnswerChosen { add { } remove { } }
+        public event Action ContinueClicked { add { } remove { } }
+        public void ShowMessage(ScamMessage msg) { }
+        public void SetTimer(float seconds, float allowance, int pointsIfCorrect) { }
+        public void ShowFeedback(ScoringSystem.AnswerResult result, int score, int maxScore, int reviewed, int total) { }
+        public void Hide() { }
+        public MistakeKind Kind { get; set; }
+        public RectTransform Evidence { get; set; }
+        public RectTransform FeedbackCard => null;
+        public void ShowEvidence() { }
+    }
+
+    /// <summary>
+    /// -tourfit: every question of the bank on the wrong-answer card, with its longest wrong answer, in a wide and in the
+    /// narrowest place. Logs what does not fit on this screen, and the smallest text and the longest first page.
+    /// </summary>
+    IEnumerator FitCheck()
+    {
+        WrongAnswerConsequences card = null;
+        while (card == null || SceneLoader.Busy) { yield return null; card = FindFirstObjectByType<WrongAnswerConsequences>(); }
+        yield return null;
+        var canvas = new GameObject("Fit").AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        var wide = UIKit.Rect("Wide", canvas.transform);
+        wide.anchorMin = new Vector2(0.05f, 0.1f); wide.anchorMax = new Vector2(0.4f, 0.9f); wide.sizeDelta = Vector2.zero;
+        var narrow = UIKit.Rect("Narrow", canvas.transform);
+        narrow.anchorMin = new Vector2(0.05f, 0.1f); narrow.anchorMax = new Vector2(0.75f, 0.9f); narrow.sizeDelta = Vector2.zero;
+        Canvas.ForceUpdateCanvases();
+        var stages = new[]
+        {
+            ("phone wide", MistakeKind.Phone, wide), ("phone narrow", MistakeKind.Phone, narrow), ("computer", MistakeKind.Computer, null),
+            ("sheet wide", MistakeKind.CaseSheet, wide), ("sheet narrow", MistakeKind.CaseSheet, narrow),
+        };
+        var c = new Vector3[4];
+        int bad = 0;
+        foreach (var (name, kind, evidence) in stages)
+        {
+            float small = 99f, tall = 0f; int most = 0, pages = 0, shrunk = 0, count = 0; string smallId = "", tallId = "", mostId = "";
+            float full = 0f;
+            foreach (var q in QuestionBankRepository.Current.data.questions)
+            {
+                var m = QuestionMapper.ToMessage(q, false);
+                m.id = q.questionId + " " + name;
+                int wrong = -1;
+                if (m.HasChoices) for (int i = 0; i < m.choices.Length; i++) if (i != m.correctChoice && (wrong < 0 || m.ChoiceText(i).Length > m.ChoiceText(wrong).Length)) wrong = i;
+                var r = new ScoringSystem.AnswerResult { message = m, chosenChoice = wrong, penalty = 10,
+                                                         chosen = m.correctVerdict == MessageVerdict.Scam ? MessageVerdict.Legitimate : MessageVerdict.Scam };
+                card.ShowMistake(r, new FakeStage { Kind = kind, Evidence = evidence }, null, !m.HasChoices, null, () => { });
+                card.Scene.Finish();
+                var d = card.Scene.Debrief;
+                int words = 0;
+                do
+                {
+                    Canvas.ForceUpdateCanvases();
+                    if (d.Page == 0) words = d.Column.GetComponentsInChildren<TMP_Text>().Where(t => t.GetComponentInParent<Button>() != d.PrimaryButton && t.GetComponentInParent<Button>() != d.MoreButton)
+                                                  .Sum(t => UIKit.StripRichText(t.text).Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries).Count(w => w.Any(char.IsLetterOrDigit)));
+                    d.Column.GetWorldCorners(c);
+                    float high = (c[2].y - c[0].y) / Screen.height;
+                    if (high > tall) { tall = high; tallId = q.questionId; }
+                    var cut = d.Column.GetComponentsInChildren<TMP_Text>().FirstOrDefault(t => t.preferredHeight > t.rectTransform.rect.height + 2f || (t.textWrappingMode == TextWrappingModes.NoWrap && !t.enableAutoSizing && t.preferredWidth > t.rectTransform.rect.width + 2f));
+                    if (c[0].y < 0f || c[2].y > Screen.height || c[0].x < 0f || c[2].x > Screen.width || cut != null)
+                    {
+                        bad++;
+                        Log($"FIT {name} {q.questionId} page {d.Page} DOES NOT FIT: {c[0].y:0}..{c[2].y:0} of {Screen.height}{(cut != null ? "; cut off: " + cut.name + " \"" + cut.text + "\"" : "")}");
+                    }
+                    if (d.PageCount == 0) break;
+                    d.TurnPage();
+                    d.StepTurn(9f);
+                } while (d.Page > 0);
+                pages = Mathf.Max(pages, d.PageCount);
+                float body = 25f * d.Column.lossyScale.y * 400f / Screen.height;
+                full = Mathf.Max(full, body);
+                if (body < small) { small = body; smallId = q.questionId; }
+                if (body < full - 0.1f) shrunk++;
+                if (words > most) { most = words; mostId = q.questionId; }
+                count++;
+                card.Close();
+                card.Scene.Stop();
+                yield return null;
+            }
+            Log($"FIT {name} {Screen.width}x{Screen.height}: {count} questions; body text {full:0.0} dp, {shrunk} smaller, down to {small:0.0} ({smallId}); tallest {tall:P0} ({tallId}); most words {most} ({mostId}); up to {pages} pages behind MORE");
+        }
+        Log($"FIT all: {bad} pages do not fit");
+        Destroy(canvas.gameObject);
+    }
+
+    /// <summary>
+    /// How much the debrief asks of a small screen: its share of the screen, words, text and button sizes. The sizes are in dp
+    /// (Android's unit; the short side of a phone is about 400 dp): text should have 12 or more, a button 48.
+    /// </summary>
+    void Measure(string p, MistakeScene scene)
+    {
+        var column = scene.Debrief.Column;
+        var canvas = column.GetComponentInParent<Canvas>();
+        float unit = canvas.scaleFactor, dp = 400f / Screen.height;
+        var c = new Vector3[4];
+        column.GetWorldCorners(c);
+        var texts = column.GetComponentsInChildren<TMP_Text>().Where(t => t.text.Trim().Length > 0 && t.GetComponentInParent<Button>() == null).ToList();
+        int words = texts.Sum(t => UIKit.StripRichText(t.text).Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries).Count(w => w.Any(char.IsLetterOrDigit)));
+        string sizes = string.Join(", ", texts.GroupBy(t => Mathf.RoundToInt(t.fontSize * t.rectTransform.lossyScale.y * dp * 10f) / 10f).OrderBy(g => g.Key).Select(g => $"{g.Key:0.#} x{g.Count()}"));
+        string buttons = string.Join(", ", column.GetComponentsInChildren<Button>().Select(b => { var r = (RectTransform)b.transform; return $"\"{Label(b)}\" {r.rect.width * r.lossyScale.x * dp:0} x {r.rect.height * r.lossyScale.y * dp:0}"; }));
+        Log($"{p} MEASURE {Screen.width}x{Screen.height}: column {(c[2].x - c[0].x) / Screen.width:P0} wide, {(c[2].y - c[0].y) / Screen.height:P0} high; {texts.Count} texts, {words} words; text dp {sizes}; buttons dp {buttons}");
+    }
+
+    /// <summary>Frame times while the event arrives, next to the same screen afterwards when nothing moves. No pictures meanwhile.</summary>
+    IEnumerator FrameTimes(string p, MistakeScene scene)
+    {
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = -1;
+        using var garbage = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+        List<float> busy = new List<float>(), calm = new List<float>();
+        double bytes = 0, calmBytes = 0;
+        yield return null;
+        while (scene.Playing) { yield return null; busy.Add(Time.unscaledDeltaTime * 1000f); bytes += garbage.LastValue; }
+        yield return new WaitForSecondsRealtime(0.5f);
+        for (float end = Time.unscaledTime + 1.5f; Time.unscaledTime < end;) { yield return null; calm.Add(Time.unscaledDeltaTime * 1000f); calmBytes += garbage.LastValue; }
+        string Line(List<float> f) { var s = f.OrderBy(x => x).ToList(); return $"middle {s[s.Count / 2]:0.00} ms, slow 5% {s[(int)(s.Count * 0.95f)]:0.00}, worst {s[s.Count - 1]:0.0}"; }
+        Log($"{p} FRAMES arriving: {Line(busy)}, {bytes / busy.Count / 1024:0.0} KB garbage a frame | at rest: {Line(calm)}, {calmBytes / calm.Count / 1024:0.0} KB");
+    }
+
+    readonly Dictionary<string, int> mistakes = new Dictionary<string, int>();
+    bool reviewed;
 
     // ---------- The key and the exit door ----------
 

@@ -9,6 +9,7 @@ using UnityEngine.UI;
 ///     dark vignette closes in. Trusting a scam (missed risk) raises it more than a false alarm.
 ///   - A correct answer (first try or follow-up re-check) lowers it again, with a brief warm lift.
 ///   - Tension also drifts back to calm over time, so the effect never lingers.
+///   - Flinch: the lights dip once, together with a hit (the wrong-answer event).
 /// Added automatically to any scene with a ScoringSystem; no scene or gameplay changes are needed.
 /// Costs nothing while calm: lights and ambient are only written while a transition is running, and the vignette
 /// is one full-screen image drawn under the HUD. Lights driven by other scripts (e.g. monitor flicker) are left alone.
@@ -22,6 +23,8 @@ public class AtmosphereDirector : MonoBehaviour
     const float FollowSeconds = 1.6f;        // how quickly the look follows the tension
     const float MaxLightDim = 0.28f, MaxAmbientDim = 0.35f, MaxCoolTint = 0.35f, MaxVignette = 0.42f;
     const float WarmLift = 0.06f, WarmTintAmount = 0.25f, WarmSeconds = 1.8f;
+
+    const float FlinchDim = 0.5f, FlinchSeconds = 0.75f;
 
     static readonly Color CoolTint = new Color(0.72f, 0.82f, 1f);
     static readonly Color WarmTint = new Color(1f, 0.93f, 0.82f);
@@ -37,7 +40,7 @@ public class AtmosphereDirector : MonoBehaviour
     }
 
     ScoringSystem scoring;
-    float tension, shown, warm;
+    float tension, shown, warm, flinch;
     bool active;   // base values captured and effects applied
     readonly List<LightState> lights = new List<LightState>();
     Color baseSky, baseEquator, baseGround, baseFlat;
@@ -88,6 +91,9 @@ public class AtmosphereDirector : MonoBehaviour
         }
     }
 
+    /// <summary>The room lights dip once and recover, like a power drop.</summary>
+    public void Flinch() => flinch = 1f;
+
     // ---------- Per frame ----------
 
     void Update()
@@ -97,7 +103,9 @@ public class AtmosphereDirector : MonoBehaviour
         shown = Mathf.MoveTowards(shown, tension, dt / FollowSeconds);
         warm = Mathf.MoveTowards(warm, 0f, dt / WarmSeconds);
 
-        bool calm = shown <= 0.001f && warm <= 0.001f;
+        flinch = Mathf.MoveTowards(flinch, 0f, dt / FlinchSeconds);
+
+        bool calm = shown <= 0.001f && warm <= 0.001f && flinch <= 0.001f;
         if (calm)
         {
             if (active) Restore();   // back to the room's own lighting, then stop writing anything
@@ -127,7 +135,7 @@ public class AtmosphereDirector : MonoBehaviour
 
     void Apply()
     {
-        float dim = 1f - MaxLightDim * shown + WarmLift * warm;
+        float dim = (1f - MaxLightDim * shown + WarmLift * warm) * (1f - FlinchDim * flinch * flinch);
         foreach (var s in lights)
         {
             if (s.external || s.light == null) continue;

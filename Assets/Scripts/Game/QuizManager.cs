@@ -550,7 +550,8 @@ public class QuizManager : MonoBehaviour
         // 2026-12-17 (plan C3): a trusted scam leaves a lasting mark in the room (scored already; never changes the score).
         if (!result.isCorrect && !Current.HasChoices && Current.correctVerdict == MessageVerdict.Scam && result.chosen != MessageVerdict.Scam) RoomConsequences.ScamTrusted(Current);
         int max = scoring.MaxScoreFor(Total);
-        if (levelAudio != null) levelAudio.PlayAnswer(result.isCorrect);
+        // A wrong answer brings its own sounds (WrongAnswerConsequences), except with reduced effects.
+        if (levelAudio != null && (result.isCorrect || consequences == null || !MistakeScene.Moves)) levelAudio.PlayAnswer(result.isCorrect);
         EvidenceCitations.Resolve(Current);   // decides the "cite evidence" result once; the feedback panels show it
         current.ShowFeedback(result, scoring.TotalScore, max, index + 1, Total);
         if (hud != null) hud.SetProgress(index + 1, Total, scoring.TotalScore, max);
